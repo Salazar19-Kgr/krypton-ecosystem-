@@ -32,29 +32,8 @@ type Body = {
   message?: string;
   history?: { role?: string; content?: string }[];
   images?: ImagePart[];
-  settings?: { forWhom?: string; age?: string; weight?: string; detail?: string };
 };
 type Verdict = { safe: boolean; problems: string[] };
-
-function settingsNote(s: Body["settings"]): string {
-  if (!s || typeof s !== "object") return "";
-  const parts: string[] = [];
-  const f = String(s.forWhom ?? "");
-  if (f === "child")
-    parts.push("La consulta es para un niño o niña. Evita cifras de dosis: indica que la dosis depende del peso y la edad y debe confirmarse con el pediatra o el prospecto.");
-  if (f === "elder")
-    parts.push("La consulta es para un adulto mayor: ten en cuenta mayor riesgo de interacciones y de efectos en riñón y estómago.");
-  if (f === "pregnant")
-    parts.push("La consulta es para una persona embarazada: evita cifras de dosis y recomienda confirmar cualquier medicamento con su médico.");
-  const age = String(s.age ?? "").replace(/[^0-9A-Za-zñáéíóúÑ ,.]/g, "").trim().slice(0, 20);
-  if (age) parts.push("Edad: " + age + ".");
-  const weight = String(s.weight ?? "").replace(/[^0-9.,]/g, "").slice(0, 6);
-  if (weight) parts.push("Peso: " + weight + " kg.");
-  if (s.detail === "short") parts.push("Responde breve y directo, máximo unas 120 palabras.");
-  if (s.detail === "long") parts.push("Responde de forma detallada y completa.");
-  if (!parts.length) return "";
-  return "\n\n[DATOS DE LA CONSULTA indicados por la persona en Ajustes: " + parts.join(" ") + " Úsalos como contexto y no los repitas.]\n";
-}
 
 function parseVerdict(t: string): Verdict | null {
   const m = t.match(/\{[\s\S]*\}/);
@@ -188,7 +167,7 @@ export async function POST(request: Request) {
             : "Responde completo con tratamiento y medicamentos; no derives al hospital salvo señales de alarma reales.")
         : "";
     const kbNote = await healthKbContext(supabase, userContext);
-    const system = HEALTH_SYSTEM_PROMPT + "\n\n" + HEALTH_SCOPE_PROMPT + triageNote + kbNote + settingsNote(body.settings);
+    const system = HEALTH_SYSTEM_PROMPT + "\n\n" + HEALTH_SCOPE_PROMPT + triageNote + kbNote;
     const messages: ChatMsg[] = [...history, { role: "user", content: message }];
 
     const produce = async (extra: string): Promise<string> => {
