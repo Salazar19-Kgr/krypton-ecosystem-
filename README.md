@@ -38,72 +38,134 @@
 
 ---
 
-## 01. VISIÓN
+## 01. Visión
 
-KRYTON ECOSYSTEM es una plataforma de inteligencia artificial concebida como un ecosistema modular.
+KRYTON ECOSYSTEM es una plataforma de inteligencia artificial concebida como un ecosistema modular: varios productos independientes (Core, Health, Tools, Sentinel) comparten un mismo cerebro central, la misma biblioteca de conocimiento y la misma cadena de proveedores de IA.
 
-Su arquitectura busca conectar diferentes capacidades de procesamiento, razonamiento, análisis y generación de información mediante una estructura central preparada para integrar múltiples servicios.
-
-## 02. ECOSISTEMA DE MÓDULOS
+## 02. Ecosistema de módulos
 
 | Módulo | Funcionalidad |
 |:---|:---|
 | **CORE** | Chat general, razonamiento, matemáticas, búsqueda y archivos. |
-| **HEALTH** | Asistencia especializada en información médica. |
-| **TOOLS** | Productividad, documentos, cuestionarios y PDF. |
-| **PLATFORM** | Entorno interno de pruebas y calidad. |
-| **SENTINEL** | Ciberseguridad defensiva y OSINT. |
+| **HEALTH** | Asistencia especializada en información médica, con su propia clave de IA aislada. |
+| **TOOLS** | Productividad, documentos, cuestionarios y PDF por plantilla según el tipo de documento. |
+| **PLATFORM** | Entorno interno de pruebas, calidad y conexiones de IA. |
+| **SENTINEL** | Ciberseguridad defensiva y OSINT, exclusivo de un plan superior. |
 
-*La disponibilidad de cada capacidad depende de su implementación y configuración.*
-
-## 03. ARQUITECTURA TECNOLÓGICA
+## 03. Arquitectura tecnológica
 
 | Tecnología | Responsabilidad |
 |:---|:---|
-| Next.js | Framework de aplicación |
+| Next.js (App Router) | Framework de aplicación |
 | React | Interfaz de usuario |
 | TypeScript | Desarrollo tipado |
 | Tailwind CSS | Sistema de estilos |
-| Supabase | Servicios de backend y persistencia |
-| Google GenAI | Integración de inteligencia artificial |
-| Cloudflare | Infraestructura de despliegue |
-| Python | Herramientas y procesamiento complementario |
+| Supabase (Postgres) | Cuentas, planes, pagos, conversaciones y biblioteca de conocimiento |
+| Google GenAI, DeepSeek, Groq, OpenRouter, OpenAI | Cadena de proveedores de inteligencia artificial |
+| Cloudflare Workers | Infraestructura de despliegue en producción |
 
-## 04. PRINCIPIOS DEL SISTEMA
+## 04. El cerebro y la cadena de respaldo
 
-- **Modularidad:** capacidades organizadas por responsabilidades.
-- **Escalabilidad:** arquitectura preparada para crecer.
-- **Interoperabilidad:** integración de diferentes proveedores.
-- **Multimodalidad:** soporte arquitectónico para diferentes tipos de información.
-- **Seguridad:** protección de sesiones, credenciales y datos.
-- **Mantenibilidad:** componentes y servicios organizados.
+Todo módulo llama a un mismo cerebro (`lib/krypton/brain.ts`), que arma el contexto y entrega la petición a la cadena de proveedores de IA (`lib/krypton/llm.ts`): Gemini, DeepSeek, Groq, OpenRouter y OpenAI, en ese orden. Si uno falla, se salta automáticamente al siguiente. Varias claves de Gemini se reparten al azar (`lib/krypton/keys.ts`) para soportar muchos usuarios a la vez.
 
-## 05. DIAGRAMA
+### Secuencia de una petición
+
+```mermaid
+sequenceDiagram
+    actor U as Usuario
+    participant C as Modulo
+    participant B as Cerebro
+    participant KB as Biblioteca
+    participant G as Gemini
+    participant D as DeepSeek
+    U->>C: Envia un mensaje
+    C->>B: runKrypton(mensaje, historial)
+    B->>KB: Consulta reglas y contexto
+    KB-->>B: Reglas + conocimiento relevante
+    B->>G: Intenta generar respuesta
+    G-->>B: Error o saturado
+    B->>D: Reintenta con el siguiente proveedor
+    D-->>B: Respuesta generada
+    B-->>C: Texto final
+    C-->>U: Respuesta mostrada
+```
+
+### Mapa de módulos y proveedores
 
 ```mermaid
 flowchart TD
-    U[Usuario] --> C[Core]
-    U --> H[Health]
-    U --> T[Tools]
-    U --> S[Sentinel]
-    C --> B[Cerebro - brain.ts]
-    H --> B
-    T --> B
-    S --> B
-    B --> P1[Gemini]
-    B --> P2[DeepSeek]
-    B --> P3[Groq]
-    B --> P4[OpenRouter]
-    B --> P5[OpenAI]
-    B --> KB[Biblioteca de conocimiento]
-    B --> DB[(Supabase)]KRYTON-ECOSYSTEM/
+    U[Usuario] --> CORE[Core]
+    U --> HEALTH[Health]
+    U --> TOOLS[Tools]
+    U --> SENTINEL[Sentinel]
+    CORE --> BRAIN[Cerebro - brain.ts]
+    HEALTH --> BRAIN
+    TOOLS --> BRAIN
+    SENTINEL --> BRAIN
+    BRAIN --> GEMINI[Gemini]
+    BRAIN --> DEEPSEEK[DeepSeek]
+    BRAIN --> GROQ[Groq]
+    BRAIN --> OPENROUTER[OpenRouter]
+    BRAIN --> OPENAI[OpenAI]
+    BRAIN --> KB[(Biblioteca de conocimiento)]
+    BRAIN --> DB[(Supabase)]
+```
+
+### Datos principales en Supabase
+
+```mermaid
+erDiagram
+    PROFILES ||--o{ CONVERSATIONS : tiene
+    CONVERSATIONS ||--o{ MESSAGES : contiene
+    PROFILES ||--o{ SUBSCRIPTIONS : tiene
+    PROFILES ||--o{ PAYMENTS : reporta
+    KB_DOCS }o--|| PROFILES : administrado_por
+```
+
+## 05. Principios del sistema
+
+- **Modularidad:** cada capacidad vive en su propio módulo.
+- **Resiliencia:** ningún proveedor de IA es un punto único de falla.
+- **Escalabilidad:** la carga se reparte entre varias claves y proveedores.
+- **Seguridad:** credenciales y sesiones aisladas por módulo.
+- **Mantenibilidad:** un cerebro central evita duplicar lógica.
+
+## 06. Estructura del repositorio
+
+```text
+KRYTON-ECOSYSTEM/
   app/
   components/
-  lib/
-  public/
-  scripts/
-  assets/ (logo y banner)
+  lib/krypton/
+  assets/
   docs/ARCHITECTURE.md
   README.md
   CONTRIBUTING.md
   SECURITY.md
+```
+
+## 07. Seguridad
+
+Políticas de manejo de claves y reporte de vulnerabilidades en [SECURITY.md](SECURITY.md).
+
+## 08. Contribuir
+
+Lineamientos de estilo y flujo de trabajo en [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## 09. Estado y licencia
+
+Proyecto privado en desarrollo activo — 2026. Todos los derechos reservados.
+
+---
+
+<div align="center">
+
+
+
+![Krypton Logo](assets/krypton-logo.png)
+
+
+
+<sub>© Krypton Ecosystem</sub>
+
+</div>
