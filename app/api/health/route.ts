@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { HEALTH_DAILY } from "@/lib/plans";
 import { createClient } from "@/lib/supabase/server";
 import { type ChatMsg } from "@/lib/krypton/llm";
-import { healthGenerate } from "@/lib/krypton/health/gemini";
+import { healthGenerate, healthVerifyGenerate } from "@/lib/krypton/health/gemini";
 import { analyzeImages, type ImagePart } from "@/lib/krypton/vision";
 import { triage, emergencyMessage } from "@/lib/krypton/health/triage";
 import { healthKbContext } from "@/lib/krypton/health/kb";
@@ -51,7 +51,7 @@ function parseVerdict(t: string): Verdict | null {
 
 async function verify(userContext: string, answer: string): Promise<Verdict | null> {
   try {
-    const r = await healthGenerate({
+    const r = await healthVerifyGenerate({
       system: HEALTH_VERIFIER_PROMPT,
       messages: [
         {

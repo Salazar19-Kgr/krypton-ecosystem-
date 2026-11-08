@@ -3,10 +3,21 @@ import type { ChatMsg } from "@/lib/krypton/llm";
 
 const DEFAULT_MODELS = "gemini-3.6-flash,gemini-3.5-flash,gemini-3.5-flash-lite,gemini-3.1-flash-lite";
 
-async function healthOnce(args: {
-  system: string;
-  messages: ChatMsg[];
-}): Promise<{ text: string }> {
+const DEFAULT_VERIFY_MODELS = "gemini-3.5-flash-lite,gemini-3.1-flash-lite";
+
+type Opts = {
+  models?: string;
+  maxModels?: number;
+  timeoutMs?: number;
+  maxOutputTokens?: number;
+  temperature?: number;
+  json?: boolean;
+};
+
+async function healthOnce(
+  args: { system: string; messages: ChatMsg[] },
+  opts: Opts = {}
+): Promise<{ text: string }> {
   const keys = keyPool(
     "GEMINI_KEY_KRYTON-HEALT",
     "GEMINI_KEY_KRYTON_HEALT",
@@ -14,11 +25,11 @@ async function healthOnce(args: {
     "GEMINI_KEY_KRYTON_HEALTH"
   );
   if (!keys.length) throw new Error("Falta la variable GEMINI_KEY_KRYTON-HEALT");
-  const models = (process.env.HEALTH_GEMINI_MODELS || DEFAULT_MODELS)
+  const models = (opts.models || process.env.HEALTH_GEMINI_MODELS || DEFAULT_MODELS)
     .split(",")
     .map((s) => s.trim())
     .filter(Boolean)
-    .slice(0, 3);
+    .slice(0, opts.maxModels ?? 3);
   const contents = args.messages.map((m) => ({
     role: m.role === "assistant" ? "model" : "user",
     parts: [{ text: m.content }],
@@ -38,11 +49,15 @@ async function healthOnce(args: {
           {
             method: "POST",
             headers: { "Content-Type": "application/json", "x-goog-api-key": key },
-            signal: AbortSignal.timeout(55000),
+            signal: AbortSignal.timeout(opts.timeoutMs ?? 40000),
             body: JSON.stringify({
               systemInstruction: { parts: [{ text: args.system }] },
               contents,
-              generationConfig: { temperature: 0.7, maxOutputTokens: 4096 },
+              generationConfig: {
+              temperature: opts.temperature ?? 0.7,
+              maxOutputTokens: opts.maxOutputTokens ?? 4096,
+              ...(opts.json ? { responseMimeType: "application/json" } : {}),
+            },
               safetySettings: cats.map((category) => ({ category, threshold: "BLOCK_ONLY_HIGH" })),
             }),
           }
@@ -73,5 +88,26 @@ export async function healthGenerate(args: {
   } catch {
     await new Promise((r) => setTimeout(r, 1500));
     return await healthOnce(args);
+  }
+}
+
+export async function healthVerifyGenerate(args: {
+  system: string;
+  messages: ChatMsg[];
+}): Promise<{ text: string }> {
+  const lite = process.env.HEALTH_VERIFY_MODELS || DEFAULT_VERIFY_MODELS;
+  const opts: Opts = {
+    models: lite + "," + (process.env.HEALTH_GEMINI_MODELS || DEFAULT_MODELS),
+    maxModels: 4,
+    timeoutMs: 12000,
+    maxOutputTokens: 400,
+    temperature: 0,
+    json: true,
+  };
+  try {
+    return await healthOnce(args, opts);
+  } catch {
+    await new Promise((r) => setTimeout(r, 800));
+    return await healthOnce(args, opts);
   }
 }
