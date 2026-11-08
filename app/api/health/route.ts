@@ -5,6 +5,7 @@ import { type ChatMsg } from "@/lib/krypton/llm";
 import { healthGenerate } from "@/lib/krypton/health/gemini";
 import { analyzeImages, type ImagePart } from "@/lib/krypton/vision";
 import { triage, emergencyMessage } from "@/lib/krypton/health/triage";
+import { healthKbContext } from "@/lib/krypton/health/kb";
 import {
   HEALTH_SYSTEM_PROMPT,
   HEALTH_SCOPE_PROMPT,
@@ -165,7 +166,8 @@ export async function POST(request: Request) {
             ? "Responde completo: causa más probable, tratamiento y medicamentos con dosis habituales. Cierra con una línea sobre qué señales concretas justificarían ir a urgencias."
             : "Responde completo con tratamiento y medicamentos; no derives al hospital salvo señales de alarma reales.")
         : "";
-    const system = HEALTH_SYSTEM_PROMPT + "\n\n" + HEALTH_SCOPE_PROMPT + triageNote;
+    const kbNote = await healthKbContext(supabase, userContext);
+    const system = HEALTH_SYSTEM_PROMPT + "\n\n" + HEALTH_SCOPE_PROMPT + triageNote + kbNote;
     const messages: ChatMsg[] = [...history, { role: "user", content: message }];
 
     const produce = async (extra: string): Promise<string> => {
