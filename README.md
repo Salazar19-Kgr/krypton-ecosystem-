@@ -1,6 +1,10 @@
 <div align="center">
 
-# ⚛️ KRYTON ECOSYSTEM
+
+
+![Krypton Banner](assets/krypton-banner.png)
+
+
 
 
 
@@ -28,50 +32,71 @@
 
 
 
-[REPOSITORIO](https://github.com/Salazar19-Kgr/krypton-ecosystem-) - [ARQUITECTURA](docs/ARCHITECTURE.md) - [SEGURIDAD](SECURITY.md) - [CONTRIBUIR](CONTRIBUTING.md)
+[REPOSITORIO](https://github.com/Salazar19-Kgr/krypton-ecosystem-) · [ARQUITECTURA](docs/ARCHITECTURE.md) · [SEGURIDAD](SECURITY.md) · [CONTRIBUIR](CONTRIBUTING.md)
 
 </div>
 
 ---
 
-## 01. VISION
+## 01. VISIÓN
 
 KRYTON ECOSYSTEM es una plataforma de inteligencia artificial concebida como un ecosistema modular.
 
-Su arquitectura busca conectar diferentes capacidades de procesamiento, razonamiento, analisis y generacion de informacion mediante una estructura central preparada para integrar multiples servicios.
+Su arquitectura busca conectar diferentes capacidades de procesamiento, razonamiento, análisis y generación de información mediante una estructura central preparada para integrar múltiples servicios.
 
-## 02. ECOSISTEMA DE MODULOS
+## 02. ECOSISTEMA DE MÓDULOS
 
-| Modulo | Funcionalidad |
+| Módulo | Funcionalidad |
 |:---|:---|
-| **CORE** | Chat general, razonamiento, matematicas, busqueda y archivos. |
-| **HEALTH** | Asistencia especializada en informacion medica. |
+| **CORE** | Chat general, razonamiento, matemáticas, búsqueda y archivos. |
+| **HEALTH** | Asistencia especializada en información médica. |
 | **TOOLS** | Productividad, documentos, cuestionarios y PDF. |
 | **PLATFORM** | Entorno interno de pruebas y calidad. |
 | **SENTINEL** | Ciberseguridad defensiva y OSINT. |
 
-## 03. ARQUITECTURA TECNOLOGICA
+*La disponibilidad de cada capacidad depende de su implementación y configuración.*
 
-| Tecnologia | Responsabilidad |
+## 03. ARQUITECTURA TECNOLÓGICA
+
+| Tecnología | Responsabilidad |
 |:---|:---|
-| Next.js | Framework de aplicacion |
+| Next.js | Framework de aplicación |
 | React | Interfaz de usuario |
 | TypeScript | Desarrollo tipado |
 | Tailwind CSS | Sistema de estilos |
 | Supabase | Servicios de backend y persistencia |
-| Google GenAI | Integracion de inteligencia artificial |
+| Google GenAI | Integración de inteligencia artificial |
 | Cloudflare | Infraestructura de despliegue |
+| Python | Herramientas y procesamiento complementario |
 
 ## 04. PRINCIPIOS DEL SISTEMA
 
-- Modularidad: capacidades organizadas por responsabilidades.
-- Escalabilidad: arquitectura preparada para crecer.
-- Interoperabilidad: integracion de diferentes proveedores.
-- Seguridad: proteccion de sesiones, credenciales y datos.
+- **Modularidad:** capacidades organizadas por responsabilidades.
+- **Escalabilidad:** arquitectura preparada para crecer.
+- **Interoperabilidad:** integración de diferentes proveedores.
+- **Multimodalidad:** soporte arquitectónico para diferentes tipos de información.
+- **Seguridad:** protección de sesiones, credenciales y datos.
+- **Mantenibilidad:** componentes y servicios organizados.
 
-## 05. ESTRUCTURA DEL REPOSITORIO
+## 05. DIAGRAMA
 
-KRYTON-ECOSYSTEM/
+```mermaid
+flowchart TD
+    U[Usuario] --> C[Core]
+    U --> H[Health]
+    U --> T[Tools]
+    U --> S[Sentinel]
+    C --> B[Cerebro - brain.ts]
+    H --> B
+    T --> B
+    S --> B
+    B --> P1[Gemini]
+    B --> P2[DeepSeek]
+    B --> P3[Groq]
+    B --> P4[OpenRouter]
+    B --> P5[OpenAI]
+    B --> KB[Biblioteca de conocimiento]
+    B --> DB[(Supabase)]KRYTON-ECOSYSTEM/
   app/
   components/
   lib/
@@ -82,15 +107,3 @@ KRYTON-ECOSYSTEM/
   README.md
   CONTRIBUTING.md
   SECURITY.md
-
-## 06. SEGURIDAD
-
-Politicas de manejo de claves y reporte de vulnerabilidades en SECURITY.md.
-
-## 07. CONTRIBUIR
-
-Lineamientos de estilo y flujo de trabajo en CONTRIBUTING.md.
-
-## 08. ESTADO
-
-Proyecto privado en desarrollo activo - 2026.
