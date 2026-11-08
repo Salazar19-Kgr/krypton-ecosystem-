@@ -4,6 +4,13 @@ import ThinkingLabel from "@/components/chat/ThinkingLabel";
 import { ChangeEvent, FormEvent, KeyboardEvent, useEffect, useRef, useState } from "react";
 import HealthBackground from "@/components/health/HealthBackground";
 import Markdown from "@/components/health/Markdown";
+import HealthSettingsPanel, {
+  DEFAULT_SETTINGS,
+  loadSettings,
+  saveSettings,
+  settingsSummary,
+  type HealthSettings,
+} from "@/components/health/HealthSettings";
 
 type Att = { name: string; mimeType: string; data: string; thumb?: string; isPdf: boolean };
 type AttMeta = { name: string; thumb?: string; isPdf: boolean };
@@ -90,6 +97,11 @@ export default function HealthPage() {
   const taRef = useRef<HTMLTextAreaElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const loaded = useRef(false);
+  const [settings, setSettings] = useState<HealthSettings>(DEFAULT_SETTINGS);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  useEffect(() => {
+    setSettings(loadSettings());
+  }, []);
 
   useEffect(() => {
     try {
@@ -163,6 +175,7 @@ export default function HealthPage() {
         body: JSON.stringify({
           message: text,
           history,
+          settings,
           images: files.map((f) => ({ mimeType: f.mimeType, data: f.data })),
         }),
       });
@@ -200,6 +213,9 @@ export default function HealthPage() {
   }
 
   function newConsult() {
+    const reset: HealthSettings = { ...settings, forWhom: "me", age: "", weight: "" };
+    setSettings(reset);
+    saveSettings(reset);
     setMessages([]);
     setPending([]);
     setAttError("");
@@ -231,6 +247,35 @@ export default function HealthPage() {
                 Nueva consulta
               </button>
             )}
+          <button
+              type="button"
+              aria-label="Ajustes de la consulta"
+              onClick={() => setSettingsOpen(true)}
+              className="relative flex h-10 w-10 items-center justify-center rounded-full border border-white/30 bg-white/10 backdrop-blur-xl"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                className="h-5 w-5"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <line x1="4" y1="21" x2="4" y2="14" />
+                <line x1="4" y1="10" x2="4" y2="3" />
+                <line x1="12" y1="21" x2="12" y2="12" />
+                <line x1="12" y1="8" x2="12" y2="3" />
+                <line x1="20" y1="21" x2="20" y2="16" />
+                <line x1="20" y1="12" x2="20" y2="3" />
+                <line x1="1" y1="14" x2="7" y2="14" />
+                <line x1="9" y1="8" x2="15" y2="8" />
+                <line x1="17" y1="16" x2="23" y2="16" />
+              </svg>
+              {settingsSummary(settings) && (
+                <span className="absolute right-0 top-0 h-2.5 w-2.5 rounded-full bg-emerald-300" />
+              )}
+            </button>
           </div>
           <div className="text-right">
             <p className="text-[10px] tracking-[0.3em] text-white/70">KRYPTON</p>
@@ -404,6 +449,15 @@ export default function HealthPage() {
           </p>
         </form>
       </main>
+      <HealthSettingsPanel
+        open={settingsOpen}
+        onClose={() => setSettingsOpen(false)}
+        value={settings}
+        onChange={(v) => {
+          setSettings(v);
+          saveSettings(v);
+        }}
+      />
     </>
   );
 }
