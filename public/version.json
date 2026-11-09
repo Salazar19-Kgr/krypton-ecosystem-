@@ -1,7 +1,7 @@
 {
-  "version": "1.0.43",
-  "build": 44,
-  "notes": "Quitar cerebro de Krypton",
+  "version": "1.0.44",
+  "build": 45,
+  "notes": "Sentinel: encabezado propio y menu ordenado",
   "apk": "",
   "apkSizeMB": 0
 }

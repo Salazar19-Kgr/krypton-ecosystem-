@@ -79,6 +79,8 @@ export default function SentinelPage() {
   const s = st?.state;
   const passOk = pass.length >= 14 && pass === pass2;
 
+  if (s === "ready") return <SentinelDashboard onState={load} />;
+
   return (
     <KryptonShell>
       <section className={"mx-auto px-1 pb-10 pt-4 " + (s === "ready" ? "max-w-7xl" : "max-w-5xl")}>
@@ -193,7 +195,7 @@ export default function SentinelPage() {
           </div>
         )}
 
-        {s === "ready" && <SentinelDashboard onState={load} />}
+        
       </section>
     </KryptonShell>
   );
