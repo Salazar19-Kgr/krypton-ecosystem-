@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import SentinelChat from "./SentinelChat";
+import SentinelFlights from "./SentinelFlights";
 import { Atom, Card, Cams, Flights, Globe, Ring, Row } from "./SentinelPanels";
 
 const SECTIONS = [
@@ -97,9 +98,8 @@ export default function SentinelDashboard({ onState }: { onState: () => void }) 
 
               {sel === "geo" && <Card title="Vista Global" badge="Vista previa"><Globe /></Card>}
               {sel === "vuelos" && (
-                <Card title="Seguimiento de Vuelos" badge="Vista previa">
-                  <Flights />
-                  <div className="mt-2 space-y-1"><Row a="Vuelos activos" /><Row a="Rutas globales" /><Row a="Altitud promedio" /></div>
+                <Card title="Seguimiento de Vuelos" badge="En vivo">
+                  <SentinelFlights />
                 </Card>
               )}
               {sel === "camaras" && (
