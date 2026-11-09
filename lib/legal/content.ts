@@ -1,6 +1,6 @@
 export type Section = { h: string; p: string[] };
 
-export const LEGAL_UPDATED = "1 de noviembre de 2026";
+export const LEGAL_UPDATED = "9 de noviembre de 2026";
 
 export const TERMS = {
   title: "Términos y condiciones",
@@ -12,7 +12,7 @@ export const TERMS = {
       h: "Qué es Krypton Ecosystem",
       p: [
         "Krypton Ecosystem («Krypton») es una plataforma web y aplicación instalable que ofrece asistentes de inteligencia artificial: Krypton Core (conversación, análisis de imágenes y archivos, generación de imágenes, búsqueda de información y matemáticas), Krypton Health (orientación general de salud), Krypton Tools (herramientas de trabajo con documentos) y otros módulos que se anuncien, como Krypton Code. Algunos módulos pueden estar en versión beta o marcados como «próximamente».",
-        "Krypton es operado por el equipo de Krypton Ecosystem («el equipo»). Puedes contactarnos por WhatsApp al +58 424 5095002.",
+        "Krypton es operado por el equipo de Krypton Ecosystem («el equipo»). Puedes contactarnos por WhatsApp al +58 424 5095002 o por correo a krytonecosistema@gmail.com.",
       ],
     },
     {
@@ -35,6 +35,9 @@ export const TERMS = {
         "Krypton Health ofrece orientación e información general sobre salud, medicamentos y resultados de exámenes. No es una consulta médica, no establece una relación médico-paciente y no reemplaza la valoración de un profesional de la salud.",
         "No lo uses en emergencias. Si presentas dolor de pecho, dificultad para respirar, pérdida de conocimiento, sangrado intenso, señales de ictus, pensamientos de hacerte daño u otra situación grave, llama a los servicios de emergencia de tu zona o acude de inmediato al centro de salud más cercano.",
         "Las dosis y recomendaciones son generales y pueden no ser adecuadas para tu caso (edad, peso, embarazo, alergias, enfermedades o medicamentos en uso). Antes de tomar o suspender un medicamento, confírmalo con un médico o farmacéutico. Tú decides y respondes por tus decisiones de salud y las de las personas a tu cargo.",
+        "Krypton Health se apoya en una biblioteca de información general sobre medicamentos y enfermedades elaborada por el equipo. Está pensada para orientarte, no para diagnosticar ni tratar: puede ser incompleta o no corresponder a la presentación exacta que compraste. Lee siempre el prospecto y consulta a un profesional de la salud.",
+        "Si indicas para quién es la consulta, su edad, peso, alergias, enfermedades o medicamentos, usamos esos datos únicamente para orientar mejor la respuesta. Para niños y embarazadas, Krypton Health se configura para ser especialmente prudente con las dosis y remitirte a su médico o al prospecto.",
+        "Krypton Health solo admite consultas escritas, para evitar errores de transcripción en temas de salud.",
       ],
     },
     {
@@ -64,8 +67,15 @@ export const TERMS = {
     {
       h: "Límites de uso y disponibilidad",
       p: [
-        "Para proteger el servicio, cada plan tiene límites de mensajes por minuto y por día, y funciones como la generación de imágenes pueden tener límites adicionales. Si llegas al límite, deberás esperar o mejorar tu plan.",
+        "Para proteger el servicio, cada plan tiene límites de mensajes por minuto y por día, y funciones como la generación de imágenes y las notas de voz pueden tener límites adicionales. Si llegas al límite, deberás esperar o mejorar tu plan.",
         "Krypton se ofrece «tal cual» y en versión beta. No garantizamos que funcione sin interrupciones, sin errores o con una velocidad concreta. Podemos realizar mantenimiento y cambiar o retirar funciones y modelos de inteligencia artificial.",
+      ],
+    },
+    {
+      h: "Notas de voz",
+      p: [
+        "En Krypton Core puedes dictar mensajes con el micrófono. El audio se envía a Google (modelos Gemini) únicamente para convertirlo en texto, y no lo guardamos en nuestros servidores. El texto resultante se envía como mensaje y se guarda en tu historial como cualquier otro. Revisa siempre que se haya entendido bien, porque la transcripción puede cometer errores.",
+        "Cada nota de voz puede durar hasta 2 minutos y cuenta para un límite por minuto y por día según tu plan.",
       ],
     },
     {
@@ -83,7 +93,7 @@ export const TERMS = {
     {
       h: "Suspensión y terminación",
       p: [
-        "Puedes dejar de usar Krypton cuando quieras y borrar tu historial desde Ajustes. Para eliminar tu cuenta y los datos asociados, escríbenos por WhatsApp.",
+        "Puedes dejar de usar Krypton cuando quieras y borrar tu historial desde Ajustes. Para eliminar tu cuenta y los datos asociados, escríbenos por WhatsApp o a krytonecosistema@gmail.com.",
         "Podemos suspender o cancelar tu acceso si incumples estos términos, si hay riesgo para la seguridad del servicio o si la ley lo exige. Si cancelamos una cuenta de pago por incumplimiento, no habrá reembolso del período restante.",
       ],
     },
@@ -102,7 +112,7 @@ export const TERMS = {
     {
       h: "Ley aplicable y contacto",
       p: [
-        "Estos términos se rigen por las leyes de la República Bolivariana de Venezuela. Para cualquier duda, reclamo o solicitud, contáctanos por WhatsApp al +58 424 5095002.",
+        "Estos términos se rigen por las leyes de la República Bolivariana de Venezuela. Para cualquier duda, reclamo o solicitud, contáctanos por WhatsApp al +58 424 5095002 o por correo a krytonecosistema@gmail.com.",
       ],
     },
   ] as Section[],
@@ -116,7 +126,7 @@ export const PRIVACY = {
   sections: [
     {
       h: "Quién es responsable",
-      p: ["El responsable del tratamiento de tus datos es el equipo de Krypton Ecosystem. Contacto: WhatsApp +58 424 5095002."],
+      p: ["El responsable del tratamiento de tus datos es el equipo de Krypton Ecosystem. Contacto: WhatsApp +58 424 5095002 o por correo a krytonecosistema@gmail.com."],
     },
     {
       h: "Datos que recopilamos",
@@ -126,6 +136,8 @@ export const PRIVACY = {
         "Planes y pagos: tu plan, su vigencia y los pagos que reportas (plan, método, referencia, monto y fecha). No recibimos ni guardamos números de tarjeta.",
         "Uso y datos técnicos: cantidad y fecha de tus mensajes para aplicar límites, errores del servicio y registros técnicos básicos del alojamiento (como la dirección IP y el tipo de dispositivo).",
         "Preferencias: tus ajustes de animaciones y color se guardan en tu dispositivo.",
+        "Voz: si usas el micrófono en Krypton Core, el audio se envía a Google (Gemini) solo para transcribirlo y no lo guardamos. Guardamos el texto resultante como cualquier otro mensaje y la cantidad de notas de voz para aplicar límites.",
+        "Datos del formulario de Krypton Health: si indicas para quién es la consulta, edad, peso, alergias, enfermedades o medicamentos, esa información se guarda solo en tu dispositivo y se envía junto con tu consulta para orientar la respuesta.",
       ],
     },
     {
@@ -148,6 +160,7 @@ export const PRIVACY = {
       p: [
         "Krypton Health puede recibir información de salud que tú escribes o adjuntas (síntomas, medicamentos, exámenes, radiografías). Es información sensible. La usamos solo para responderte y guardarla en tu historial, y se envía a los proveedores de inteligencia artificial indicados para procesarla. No la usamos para publicidad.",
         "Comparte únicamente lo necesario y no subas datos de salud de otras personas sin su permiso. Puedes borrar tu historial en cualquier momento.",
+        "Krypton Health usa una biblioteca propia de información sobre medicamentos y enfermedades para fundamentar sus respuestas; esa biblioteca no contiene datos de las personas. Los datos que indicas en el formulario de entrada y en Ajustes de Health se guardan solo en tu dispositivo, y puedes cambiarlos o borrarlos en cualquier momento.",
       ],
     },
     {
@@ -165,7 +178,7 @@ export const PRIVACY = {
     {
       h: "Tus derechos",
       p: [
-        "Puedes pedirnos acceder a tus datos, corregirlos, eliminarlos, limitar su uso, oponerte al tratamiento o retirar tu consentimiento. Para ejercer estos derechos o eliminar tu cuenta, escríbenos por WhatsApp al +58 424 5095002. Responderemos en un plazo razonable.",
+        "Puedes pedirnos acceder a tus datos, corregirlos, eliminarlos, limitar su uso, oponerte al tratamiento o retirar tu consentimiento. Para ejercer estos derechos o eliminar tu cuenta, escríbenos por WhatsApp al +58 424 5095002 o por correo a krytonecosistema@gmail.com. Responderemos en un plazo razonable.",
       ],
     },
     {
@@ -200,7 +213,7 @@ export const PRIVACY = {
     },
     {
       h: "Contacto",
-      p: ["Dudas o solicitudes sobre tus datos: WhatsApp +58 424 5095002."],
+      p: ["Dudas o solicitudes sobre tus datos: WhatsApp +58 424 5095002 o por correo a krytonecosistema@gmail.com."],
     },
   ] as Section[],
 };
