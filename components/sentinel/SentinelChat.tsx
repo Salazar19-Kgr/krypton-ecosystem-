@@ -133,21 +133,12 @@ export default function SentinelChat({ onState }: { onState: () => void }) {
     }
   }
 
-  async function lock() {
-    try {
-      await fetch("/api/sentinel/auth", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "lock" }) });
-    } catch {}
-    onState();
-  }
-
   return (
     <div>
       <div className="k-glass-card rounded-3xl p-4">
         <div className="flex items-center gap-2">
           <span className="h-2 w-2 rounded-full bg-emerald-400" />
-          <p className="flex-1 text-sm font-medium">Chat inteligente</p>
-          <button type="button" onClick={() => setMsgs([])} className="rounded-full border border-white/30 px-3 py-1 text-xs">Borrar</button>
-          <button type="button" onClick={lock} className="rounded-full border border-white/30 px-3 py-1 text-xs">Bloquear</button>
+          <p className="flex-1 text-xs font-medium tracking-[0.2em] text-white/70">INTELIGENCIA SENTINELA</p>
         </div>
 
         <div className="mt-4 min-h-[45vh] space-y-4">

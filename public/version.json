@@ -1,7 +1,7 @@
 {
-  "version": "1.0.44",
-  "build": 45,
-  "notes": "Sentinel: encabezado propio y menu ordenado",
+  "version": "1.0.45",
+  "build": 46,
+  "notes": "Sentinel: cabecera del chat simplificada",
   "apk": "",
   "apkSizeMB": 0
 }
