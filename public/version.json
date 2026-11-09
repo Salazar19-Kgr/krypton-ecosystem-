@@ -1,7 +1,7 @@
 {
-  "version": "1.0.46",
-  "build": 47,
-  "notes": "Vuelos reales via OpenSky",
+  "version": "1.0.47",
+  "build": 48,
+  "notes": "Mapa satelital real de vuelos con adsb.lol",
   "apk": "",
   "apkSizeMB": 0
 }

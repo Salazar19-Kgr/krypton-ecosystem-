@@ -3,7 +3,8 @@
 import { useState } from "react";
 import Link from "next/link";
 import SentinelChat from "./SentinelChat";
-import SentinelFlights from "./SentinelFlights";
+import dynamic from "next/dynamic";
+const SentinelFlights = dynamic(() => import("./SentinelFlights"), { ssr: false, loading: () => <p className="text-xs text-white/50">Cargando mapa…</p> });
 import { Atom, Card, Cams, Flights, Globe, Ring, Row } from "./SentinelPanels";
 
 const SECTIONS = [

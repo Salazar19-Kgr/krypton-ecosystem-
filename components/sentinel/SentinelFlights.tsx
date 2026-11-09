@@ -1,77 +1,82 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { MapContainer, TileLayer, CircleMarker, Tooltip, useMapEvents } from "react-leaflet";
+import "leaflet/dist/leaflet.css";
 
 type Flight = { lat: number; lon: number; callsign: string; altitude: number; heading: number };
 
-function project(lat: number, lon: number) {
-  const x = (lon + 180) * (900 / 360);
-  const y = (90 - lat) * (420 / 180);
-  return { x, y };
+function Watcher({ onMove }: { onMove: (lat: number, lon: number, dist: number) => void }) {
+  const map = useMapEvents({
+    moveend: () => {
+      const c = map.getCenter();
+      const bounds = map.getBounds();
+      const distKm = c.distanceTo(bounds.getNorthEast()) / 1000;
+      onMove(c.lat, c.lng, Math.min(250, Math.max(15, distKm * 0.54)));
+    },
+  });
+  return null;
 }
 
 export default function SentinelFlights() {
   const [flights, setFlights] = useState<Flight[]>([]);
   const [state, setState] = useState<"loading" | "ok" | "error">("loading");
+  const [source, setSource] = useState("");
   const [note, setNote] = useState("");
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  async function fetchArea(lat: number, lon: number, dist: number) {
+    try {
+      const r = await fetch(`/api/sentinel/flights?lat=${lat}&lon=${lon}&dist=${Math.round(dist)}`);
+      const d = await r.json();
+      if (d.ok) {
+        setFlights(d.flights);
+        setSource(d.source ?? "");
+        setState("ok");
+      } else {
+        setState("error");
+        setNote(d.error ?? "Error");
+      }
+    } catch {
+      setState("error");
+      setNote("Sin conexión.");
+    }
+  }
 
   useEffect(() => {
-    let alive = true;
-    async function load() {
-      try {
-        const r = await fetch("/api/sentinel/flights");
-        const d = await r.json();
-        if (!alive) return;
-        if (d.ok) {
-          setFlights(d.flights);
-          setState("ok");
-          setNote(d.note ?? "");
-        } else {
-          setState("error");
-          setNote(d.error ?? "Error");
-        }
-      } catch {
-        if (alive) {
-          setState("error");
-          setNote("Sin conexión.");
-        }
-      }
-    }
-    load();
-    const t = setInterval(load, 30000);
-    return () => {
-      alive = false;
-      clearInterval(t);
-    };
+    fetchArea(10, -66, 180);
   }, []);
 
-  const avgAlt = flights.length ? Math.round(flights.reduce((a, f) => a + f.altitude, 0) / flights.length) : 0;
+  function onMove(lat: number, lon: number, dist: number) {
+    if (timer.current) clearTimeout(timer.current);
+    timer.current = setTimeout(() => fetchArea(lat, lon, dist), 400);
+  }
 
   return (
     <div>
-      <svg viewBox="0 0 900 420" className="h-56 w-full rounded-xl bg-black">
-        {Array.from({ length: 9 }).map((_, i) => (
-          <line key={"v" + i} x1={(i * 900) / 8} y1={0} x2={(i * 900) / 8} y2={420} stroke="#ffffff12" />
-        ))}
-        {Array.from({ length: 5 }).map((_, i) => (
-          <line key={"h" + i} x1={0} y1={(i * 420) / 4} x2={900} y2={(i * 420) / 4} stroke="#ffffff12" />
-        ))}
-        <line x1={450} y1={0} x2={450} y2={420} stroke="#ff8fc733" />
-        <line x1={0} y1={210} x2={900} y2={210} stroke="#ff8fc733" />
-        {state === "ok" &&
-          flights.map((f, i) => {
-            const p = project(f.lat, f.lon);
-            return <circle key={i} cx={p.x} cy={p.y} r="1.6" fill="#ffd3ea" opacity="0.85" />;
-          })}
-      </svg>
+      <div className="h-64 w-full overflow-hidden rounded-xl border border-white/15">
+        <MapContainer center={[10, -66]} zoom={6} className="h-full w-full" preferCanvas>
+          <TileLayer
+            url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
+            attribution="Esri World Imagery"
+          />
+          <Watcher onMove={onMove} />
+          {flights.map((f, i) => (
+            <CircleMarker key={i} center={[f.lat, f.lon]} radius={3.2} pathOptions={{ color: "#ffd3ea", fillColor: "#ff2d8a", fillOpacity: 0.9, weight: 1 }}>
+              <Tooltip direction="top" offset={[0, -3]}>
+                {f.callsign} · {f.altitude} m
+              </Tooltip>
+            </CircleMarker>
+          ))}
+        </MapContainer>
+      </div>
       <div className="mt-2 space-y-1 text-xs text-white/70">
-        <div className="flex justify-between"><span className="text-white/55">Vuelos activos</span><span>{state === "ok" ? flights.length : "—"}</span></div>
-        <div className="flex justify-between"><span className="text-white/55">Altitud promedio</span><span>{state === "ok" && avgAlt ? avgAlt + " m" : "—"}</span></div>
-        <div className="flex justify-between"><span className="text-white/55">Fuente</span><span>OpenSky Network</span></div>
+        <div className="flex justify-between"><span className="text-white/55">Vuelos en esta zona</span><span>{state === "ok" ? flights.length : "—"}</span></div>
+        <div className="flex justify-between"><span className="text-white/55">Fuente</span><span>{source || "—"}</span></div>
       </div>
       {state === "loading" && <p className="mt-2 text-xs text-white/50">Cargando vuelos en vivo…</p>}
       {state === "error" && <p className="mt-2 text-xs text-amber-200">{note}</p>}
-      {note && state === "ok" && <p className="mt-2 text-xs text-white/40">{note}</p>}
+      <p className="mt-2 text-[11px] text-white/40">Mueve y pellizca el mapa para explorar otras zonas.</p>
     </div>
   );
 }
