@@ -76,13 +76,10 @@ export default function SentinelDashboard({ onState }: { onState: () => void }) 
       </div>
 
       <div className="mx-auto max-w-2xl px-4 py-5">
-        <div className="k-glass-card flex items-center justify-between gap-3 overflow-hidden rounded-3xl p-5">
-          <div>
-            <h2 className="text-3xl font-semibold italic leading-none sm:text-4xl">KRYPTON</h2>
-            <h2 className="text-4xl font-bold italic leading-none sm:text-5xl">SENTINEL</h2>
-            <p className="mt-3 text-xs text-white/70">Investiga • Analiza • Descubre • Protege</p>
-          </div>
-          <Atom size={78} />
+        <div className="border-b border-white/10 pb-5">
+          <p className="text-[11px] tracking-[0.45em] text-white/45">KRYPTON</p>
+          <h2 className="mt-1 text-4xl font-light tracking-tight text-white sm:text-5xl">SENTINEL</h2>
+          <p className="mt-2 text-xs tracking-wide text-white/50">Investiga · Analiza · Descubre · Protege</p>
         </div>
 
         <div className="mt-5">

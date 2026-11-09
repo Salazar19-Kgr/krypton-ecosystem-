@@ -148,11 +148,6 @@ export default function SentinelChat({ onState }: { onState: () => void }) {
               <p className="mx-auto mt-2 max-w-md text-sm text-white/65">
                 Describe lo que necesitas. Analizo, investigo y te entrego resultados con fuentes y nivel de confianza. Solo sobre lo tuyo o lo público.
               </p>
-              <div className="mt-4 flex flex-wrap justify-center gap-2">
-                {STARTERS.map((s) => (
-                  <button key={s} type="button" onClick={() => setInput(s)} className="k-glass-button rounded-full px-4 py-2 text-xs">{s}</button>
-                ))}
-              </div>
             </div>
           )}
           {msgs.map((m) =>

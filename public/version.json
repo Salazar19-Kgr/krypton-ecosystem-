@@ -1,7 +1,7 @@
 {
-  "version": "1.0.47",
-  "build": 48,
-  "notes": "Mapa satelital real de vuelos con adsb.lol",
+  "version": "1.0.48",
+  "build": 49,
+  "notes": "Sentinel: encabezado elegante sin tarjeta, sin pills",
   "apk": "",
   "apkSizeMB": 0
 }
