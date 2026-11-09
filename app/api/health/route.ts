@@ -101,7 +101,7 @@ async function verify(userContext: string, answer: string): Promise<Verdict | nu
   }
 }
 
-export async function POST(request: Request) {
+async function handle(request: Request, emit?: (stage: string) => void) {
   try {
     const supabase = await createClient();
     const {
@@ -200,8 +200,10 @@ export async function POST(request: Request) {
             ? "Responde completo: causa más probable, tratamiento y medicamentos con dosis habituales. Cierra con una línea sobre qué señales concretas justificarían ir a urgencias."
             : "Responde completo con tratamiento y medicamentos; no derives al hospital salvo señales de alarma reales.")
         : "";
+    emit?.("library");
     const kbNote = await healthKbContext(supabase, userContext);
     const system = HEALTH_SYSTEM_PROMPT + "\n\n" + HEALTH_SCOPE_PROMPT + triageNote + kbNote + settingsNote(body.settings);
+    emit?.("generating");
     const messages: ChatMsg[] = [...history, { role: "user", content: message }];
 
     const produce = async (extra: string): Promise<string> => {
@@ -237,8 +239,10 @@ export async function POST(request: Request) {
     // 5) Verificador solo cuando hay medicamentos o riesgo
     let verified: "ok" | "skipped" | "unavailable" = "skipped";
     if (VERIFY && (level >= 2 || NEEDS_CHECK.test(norm(answer)))) {
+      emit?.("verifying");
       let v = await verify(userContext, answer);
       if (v && !v.safe) {
+        emit?.("fixing");
         answer = await produce(
           "\n\nUna revisión de seguridad marcó estos puntos en tu borrador; corrígelos manteniendo el mismo tono útil y sin disculparte: " +
             v.problems.join("; ") +
@@ -267,4 +271,31 @@ export async function POST(request: Request) {
       { status: 500 }
     );
   }
+}
+
+export async function POST(request: Request) {
+  if (request.headers.get("x-krypton-stream") !== "1") return handle(request);
+
+  const enc = new TextEncoder();
+  const stream = new ReadableStream({
+    async start(controller) {
+      const send = (o: unknown) => controller.enqueue(enc.encode(JSON.stringify(o) + "\n"));
+      send({ stage: "analyzing" });
+      try {
+        const res = await handle(request, (s) => send({ stage: s }));
+        send({ final: await res.json() });
+      } catch {
+        send({
+          final: {
+            ok: false,
+            error: "Tu consulta tardó más de lo normal. Envíala de nuevo en unos segundos.",
+          },
+        });
+      }
+      controller.close();
+    },
+  });
+  return new Response(stream, {
+    headers: { "Content-Type": "application/x-ndjson; charset=utf-8", "Cache-Control": "no-store" },
+  });
 }

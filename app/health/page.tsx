@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
-import ThinkingLabel from "@/components/chat/ThinkingLabel";
+import HealthStatus from "@/components/health/HealthStatus";
+import { readHealthStream } from "@/components/health/readStream";
 import { ChangeEvent, FormEvent, KeyboardEvent, useEffect, useRef, useState } from "react";
 import HealthBackground from "@/components/health/HealthBackground";
 import Markdown from "@/components/health/Markdown";
@@ -90,6 +91,7 @@ export default function HealthPage() {
   const [messages, setMessages] = useState<Msg[]>([]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
+  const [stage, setStage] = useState("analyzing");
   const [pending, setPending] = useState<Att[]>([]);
   const [preparing, setPreparing] = useState(false);
   const [attError, setAttError] = useState("");
@@ -186,10 +188,11 @@ export default function HealthPage() {
     setInput("");
     if (taRef.current) taRef.current.style.height = "auto";
     setLoading(true);
+    setStage("analyzing");
     try {
       const res = await fetch("/api/health", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", "x-krypton-stream": "1" },
         body: JSON.stringify({
           message: text,
           history,
@@ -197,7 +200,7 @@ export default function HealthPage() {
           images: files.map((f) => ({ mimeType: f.mimeType, data: f.data })),
         }),
       });
-      const data = await res.json();
+      const data = await readHealthStream(res, setStage);
       setMessages((m) => [
         ...m,
         {
@@ -381,7 +384,7 @@ export default function HealthPage() {
           {loading && (
             <div className="flex">
               <div className="flex items-center gap-1.5 rounded-3xl border border-white/20 bg-black/25 px-5 py-4 backdrop-blur-xl">
-                <ThinkingLabel /></div>
+                <HealthStatus stage={stage} /></div>
             </div>
           )}
           <div ref={endRef} />
