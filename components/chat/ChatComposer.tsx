@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import VoiceBar from "./VoiceBar";
 
 export type Attachment = {
   id: string;
@@ -41,6 +42,15 @@ export default function ChatComposer({
 }: Props) {
   const [text, setText] = useState("");
   const [menu, setMenu] = useState(false);
+  const [voice, setVoice] = useState(false);
+  const [voiceMsg, setVoiceMsg] = useState("");
+  const [canVoice, setCanVoice] = useState(false);
+  useEffect(() => {
+    const w = window as unknown as { webkitAudioContext?: unknown };
+    setCanVoice(
+      !!navigator.mediaDevices?.getUserMedia && (typeof AudioContext !== "undefined" || !!w.webkitAudioContext)
+    );
+  }, []);
   const area = useRef<HTMLTextAreaElement>(null);
   const wrap = useRef<HTMLDivElement>(null);
   const gallery = useRef<HTMLInputElement>(null);
@@ -110,6 +120,24 @@ export default function ChatComposer({
     event.target.value = "";
   };
 
+  function startVoice() {
+    setMenu(false);
+    setVoiceMsg("");
+    setVoice(true);
+  }
+
+  function onVoiceText(t: string) {
+    setVoice(false);
+    setText((prev) => (prev.trim() ? prev.trim() + " " : "") + t);
+    window.setTimeout(() => area.current?.focus(), 50);
+  }
+
+  function onVoiceFail(m: string) {
+    setVoice(false);
+    setVoiceMsg(m);
+    window.setTimeout(() => setVoiceMsg(""), 6000);
+  }
+
   return (
     <div className="krypton-composer-wrap" ref={wrap}>
       {menu && (
@@ -139,6 +167,11 @@ export default function ChatComposer({
       )}
 
       <div className="k-glass-panel krypton-composer">
+        {voiceMsg && (
+          <p className="krypton-voice-msg" role="status">
+            {voiceMsg}
+          </p>
+        )}
         {attachments.length > 0 && (
           <div className="krypton-attachments">
             {attachments.map((item) =>
@@ -165,6 +198,9 @@ export default function ChatComposer({
           </div>
         )}
 
+        {voice ? (
+          <VoiceBar onCancel={() => setVoice(false)} onText={onVoiceText} onError={onVoiceFail} />
+        ) : (
         <div className="krypton-composer-row">
           <button
             type="button"
@@ -193,6 +229,20 @@ export default function ChatComposer({
             onKeyDown={onKeyDown}
           />
 
+          {canVoice && (
+            <button
+              type="button"
+              className="k-glass-button krypton-icon-btn"
+              onClick={startVoice}
+              disabled={disabled}
+              aria-label="Hablar"
+            >
+              <svg {...icon}>
+                <rect x="9" y="3" width="6" height="11" rx="3" />
+                <path d="M5 11a7 7 0 0 0 14 0M12 18v3" />
+              </svg>
+            </button>
+          )}
           <button
             type="button"
             className="k-glass-button krypton-icon-btn krypton-send"
@@ -205,6 +255,7 @@ export default function ChatComposer({
             </svg>
           </button>
         </div>
+        )}
       </div>
     </div>
   );

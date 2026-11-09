@@ -1,0 +1,99 @@
+import { NextResponse } from "next/server";
+import { createClient } from "@/lib/supabase/server";
+
+const MAX_BYTES = 5_000_000;
+
+const PROMPT =
+  "Transcribe literalmente este audio en español (puede haber acento venezolano). " +
+  "Devuelve SOLO el texto que se dice, con puntuación natural, sin comillas, sin comentarios y sin traducir. " +
+  "Si no hay voz clara, devuelve exactamente: [sin voz]";
+
+function b64(bytes: Uint8Array): string {
+  let s = "";
+  for (let i = 0; i < bytes.length; i += 0x4000) {
+    s += String.fromCharCode.apply(null, Array.from(bytes.subarray(i, i + 0x4000)));
+  }
+  return btoa(s);
+}
+
+type GeminiReply = {
+  candidates?: { content?: { parts?: { text?: string }[] } }[];
+};
+
+export async function POST(request: Request) {
+  try {
+    const supabase = await createClient();
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+    if (!user) {
+      return NextResponse.json({ ok: false, error: "Debes iniciar sesión." }, { status: 401 });
+    }
+
+    const form = await request.formData();
+    const file = form.get("audio");
+    if (!(file instanceof Blob)) {
+      return NextResponse.json({ ok: false, error: "No llegó el audio." }, { status: 400 });
+    }
+    if (file.size < 2000) {
+      return NextResponse.json({ ok: false, error: "El audio fue muy corto." }, { status: 400 });
+    }
+    if (file.size > MAX_BYTES) {
+      return NextResponse.json({ ok: false, error: "El audio es muy largo. Máximo 2 minutos." }, { status: 413 });
+    }
+
+    const key = process.env.GEMINI_API_KEY;
+    if (!key) {
+      return NextResponse.json({ ok: false, error: "La transcripción no está configurada." }, { status: 500 });
+    }
+
+    const data = b64(new Uint8Array(await file.arrayBuffer()));
+    const models = (process.env.TRANSCRIBE_MODELS || "gemini-3.5-flash-lite,gemini-3.1-flash-lite")
+      .split(",")
+      .map((s) => s.trim())
+      .filter(Boolean);
+    if (process.env.GEMINI_MODEL) models.push(process.env.GEMINI_MODEL);
+
+    for (const m of models) {
+      try {
+        const res = await fetch(
+          "https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(m) + ":generateContent",
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "x-goog-api-key": key },
+            body: JSON.stringify({
+              contents: [
+                {
+                  role: "user",
+                  parts: [{ text: PROMPT }, { inline_data: { mime_type: "audio/wav", data } }],
+                },
+              ],
+              generationConfig: { temperature: 0, maxOutputTokens: 2048 },
+            }),
+            signal: AbortSignal.timeout(30000),
+          }
+        );
+        if (!res.ok) continue;
+        const j = (await res.json()) as GeminiReply;
+        const text = (j.candidates?.[0]?.content?.parts ?? [])
+          .map((p) => p.text ?? "")
+          .join("")
+          .trim();
+        if (!text) continue;
+        if (text.toLowerCase().includes("[sin voz]")) {
+          return NextResponse.json({ ok: true, text: "" });
+        }
+        return NextResponse.json({ ok: true, text });
+      } catch {
+        continue;
+      }
+    }
+
+    return NextResponse.json(
+      { ok: false, error: "No pude transcribir el audio ahora. Inténtalo de nuevo." },
+      { status: 502 }
+    );
+  } catch {
+    return NextResponse.json({ ok: false, error: "Error al procesar el audio." }, { status: 500 });
+  }
+}
