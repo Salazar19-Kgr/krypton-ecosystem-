@@ -98,7 +98,25 @@ export default function HealthPage() {
   const fileRef = useRef<HTMLInputElement>(null);
   const loaded = useRef(false);
   const [settings, setSettings] = useState<HealthSettings>(DEFAULT_SETTINGS);
-  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(true);
+  const [intake, setIntake] = useState(true);
+  const [attachOpen, setAttachOpen] = useState(false);
+  const pickFile = (kind: "gallery" | "camera" | "files") => {
+    const el = fileRef.current;
+    if (!el) return;
+    if (kind === "files") {
+      el.accept = "application/pdf,image/*";
+      el.removeAttribute("capture");
+    } else if (kind === "gallery") {
+      el.accept = "image/*";
+      el.removeAttribute("capture");
+    } else {
+      el.accept = "image/*";
+      el.setAttribute("capture", "environment");
+    }
+    setAttachOpen(false);
+    el.click();
+  };
   useEffect(() => {
     setSettings(loadSettings());
   }, []);
@@ -213,9 +231,14 @@ export default function HealthPage() {
   }
 
   function newConsult() {
-    const reset: HealthSettings = { ...settings, forWhom: "me", age: "", weight: "" };
+    const reset: HealthSettings =
+      settings.forWhom === "me"
+        ? settings
+        : { ...settings, forWhom: "me", sex: "", age: "", weight: "", allergies: "", conditions: "", meds: "" };
     setSettings(reset);
     saveSettings(reset);
+    setIntake(true);
+    setSettingsOpen(true);
     setMessages([]);
     setPending([]);
     setAttError("");
@@ -233,7 +256,7 @@ export default function HealthPage() {
         <header className="flex items-center justify-between gap-2 px-4 pb-2 pt-4">
           <div className="flex gap-2">
             <Link
-              href="/"
+              href="/dashboard"
               className="rounded-full border border-white/30 bg-white/10 px-4 py-2 text-sm backdrop-blur-xl"
             >
               ← Volver
@@ -306,7 +329,7 @@ export default function HealthPage() {
               ))}
               <button
                 type="button"
-                onClick={() => fileRef.current?.click()}
+                onClick={() => setAttachOpen((v) => !v)}
                 className="rounded-full border border-white/30 bg-white/10 px-4 py-2 text-sm backdrop-blur-xl"
               >
                 Subir examen o radiografía
@@ -407,7 +430,7 @@ export default function HealthPage() {
             <button
               type="button"
               aria-label="Adjuntar foto o PDF"
-              onClick={() => fileRef.current?.click()}
+              onClick={() => setAttachOpen((v) => !v)}
               disabled={loading || preparing}
               className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-white/30 bg-white/15 backdrop-blur-xl disabled:opacity-50"
             >
@@ -449,9 +472,55 @@ export default function HealthPage() {
           </p>
         </form>
       </main>
+      {attachOpen && (
+        <div className="fixed inset-0 z-40" onClick={() => setAttachOpen(false)}>
+          <div
+            className="absolute bottom-32 left-4 w-64 rounded-3xl border border-white/25 bg-black/60 p-2 text-white backdrop-blur-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              type="button"
+              onClick={() => pickFile("gallery")}
+              className="flex w-full items-center gap-3 rounded-2xl px-4 py-3 text-left text-base"
+            >
+              <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <rect x="3" y="3" width="18" height="18" rx="2" />
+                <circle cx="9" cy="9" r="2" />
+                <path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21" />
+              </svg>
+              Galería
+            </button>
+            <button
+              type="button"
+              onClick={() => pickFile("camera")}
+              className="flex w-full items-center gap-3 rounded-2xl px-4 py-3 text-left text-base"
+            >
+              <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z" />
+                <circle cx="12" cy="13" r="3" />
+              </svg>
+              Cámara
+            </button>
+            <button
+              type="button"
+              onClick={() => pickFile("files")}
+              className="flex w-full items-center gap-3 rounded-2xl px-4 py-3 text-left text-base"
+            >
+              <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48" />
+              </svg>
+              Archivos y PDF
+            </button>
+          </div>
+        </div>
+      )}
       <HealthSettingsPanel
+        intake={intake}
         open={settingsOpen}
-        onClose={() => setSettingsOpen(false)}
+        onClose={() => {
+          setSettingsOpen(false);
+          setIntake(false);
+        }}
         value={settings}
         onChange={(v) => {
           setSettings(v);

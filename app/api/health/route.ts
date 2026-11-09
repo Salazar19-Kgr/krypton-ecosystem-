@@ -32,28 +32,41 @@ type Body = {
   message?: string;
   history?: { role?: string; content?: string }[];
   images?: ImagePart[];
-  settings?: { forWhom?: string; age?: string; weight?: string; detail?: string };
+  settings?: { forWhom?: string; sex?: string; age?: string; weight?: string; allergies?: string; conditions?: string; meds?: string; detail?: string };
 };
 type Verdict = { safe: boolean; problems: string[] };
 
 function settingsNote(s: Body["settings"]): string {
-  if (!s || typeof s !== "object") return "";
+  const clean = (v: unknown, n: number) =>
+    String(v ?? "").replace(/[^0-9A-Za-zñáéíóúÑÁÉÍÓÚüÜ ,.;:()\/+%-]/g, "").trim().slice(0, n);
   const parts: string[] = [];
-  const f = String(s.forWhom ?? "");
-  if (f === "child")
-    parts.push("La consulta es para un niño o niña. Evita cifras de dosis: indica que la dosis depende del peso y la edad y debe confirmarse con el pediatra o el prospecto.");
-  if (f === "elder")
-    parts.push("La consulta es para un adulto mayor: ten en cuenta mayor riesgo de interacciones y de efectos en riñón y estómago.");
-  if (f === "pregnant")
-    parts.push("La consulta es para una persona embarazada: evita cifras de dosis y recomienda confirmar cualquier medicamento con su médico.");
-  const age = String(s.age ?? "").replace(/[^0-9A-Za-zñáéíóúÑ ,.]/g, "").trim().slice(0, 20);
-  if (age) parts.push("Edad: " + age + ".");
-  const weight = String(s.weight ?? "").replace(/[^0-9.,]/g, "").slice(0, 6);
-  if (weight) parts.push("Peso: " + weight + " kg.");
-  if (s.detail === "short") parts.push("Responde breve y directo, máximo unas 120 palabras.");
-  if (s.detail === "long") parts.push("Responde de forma detallada y completa.");
-  if (!parts.length) return "";
-  return "\n\n[DATOS DE LA CONSULTA indicados por la persona en Ajustes: " + parts.join(" ") + " Úsalos como contexto y no los repitas.]\n";
+  if (s && typeof s === "object") {
+    const f = String(s.forWhom ?? "");
+    if (f === "child")
+      parts.push("La consulta es para un niño o niña. Evita cifras de dosis: indica que la dosis depende del peso y la edad y debe confirmarse con el pediatra o el prospecto.");
+    if (f === "elder")
+      parts.push("La consulta es para un adulto mayor: ten en cuenta mayor riesgo de interacciones y de efectos en riñón y estómago.");
+    if (f === "pregnant")
+      parts.push("La consulta es para una persona embarazada: evita cifras de dosis y recomienda confirmar cualquier medicamento con su médico.");
+    if (s.sex === "m") parts.push("Sexo: hombre.");
+    if (s.sex === "f") parts.push("Sexo: mujer.");
+    const age = clean(s.age, 20);
+    if (age) parts.push("Edad: " + age + ".");
+    const weight = String(s.weight ?? "").replace(/[^0-9.,]/g, "").slice(0, 6);
+    if (weight) parts.push("Peso: " + weight + " kg.");
+    const al = clean(s.allergies, 200);
+    if (al) parts.push("Alergias: " + al + ".");
+    const co = clean(s.conditions, 200);
+    if (co) parts.push("Enfermedades o condiciones: " + co + ".");
+    const me = clean(s.meds, 200);
+    if (me) parts.push("Medicamentos que toma: " + me + ". Revisa posibles interacciones.");
+    if (al || co || me)
+      parts.push("Usa alergias, enfermedades y medicamentos actuales para descartar opciones peligrosas (por ejemplo antiinflamatorios con gastritis, úlcera, asma, enfermedad renal, anticoagulantes o embarazo; paracetamol con enfermedad hepática).");
+    if (s.detail === "short") parts.push("Responde breve y directo, máximo unas 120 palabras.");
+    if (s.detail === "long") parts.push("Responde de forma detallada y completa.");
+  }
+  parts.push("Si la persona pide algo para un síntoma, nombra opciones concretas de venta en Venezuela con su precaución principal y a quién no convienen, usando los datos de la consulta; no te limites a medidas generales. Pregunta lo que falte (sexo, edad, alergias, enfermedades, medicamentos) solo si cambia la recomendación.");
+  return "\n\n[DATOS DE LA CONSULTA indicados por la persona: " + parts.join(" ") + " Úsalos como contexto y no los repitas.]\n";
 }
 
 function parseVerdict(t: string): Verdict | null {

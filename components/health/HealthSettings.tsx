@@ -4,19 +4,29 @@ import { useEffect } from "react";
 
 export type HealthSettings = {
   forWhom: "me" | "child" | "elder" | "pregnant";
+  sex: "" | "m" | "f";
   age: string;
   weight: string;
+  allergies: string;
+  conditions: string;
+  meds: string;
   detail: "short" | "normal" | "long";
 };
 
 export const DEFAULT_SETTINGS: HealthSettings = {
   forWhom: "me",
+  sex: "",
   age: "",
   weight: "",
+  allergies: "",
+  conditions: "",
+  meds: "",
   detail: "normal",
 };
 
 const KEY = "krypton-health-settings";
+
+const txt = (v: unknown, n: number) => (typeof v === "string" ? v.slice(0, n) : "");
 
 export function loadSettings(): HealthSettings {
   try {
@@ -25,8 +35,12 @@ export function loadSettings(): HealthSettings {
     const j = JSON.parse(raw);
     return {
       forWhom: ["me", "child", "elder", "pregnant"].includes(j.forWhom) ? j.forWhom : "me",
-      age: typeof j.age === "string" ? j.age.slice(0, 20) : "",
-      weight: typeof j.weight === "string" ? j.weight.slice(0, 6) : "",
+      sex: j.sex === "m" || j.sex === "f" ? j.sex : "",
+      age: txt(j.age, 20),
+      weight: txt(j.weight, 6),
+      allergies: txt(j.allergies, 200),
+      conditions: txt(j.conditions, 200),
+      meds: txt(j.meds, 200),
       detail: ["short", "normal", "long"].includes(j.detail) ? j.detail : "normal",
     };
   } catch {
@@ -47,6 +61,11 @@ const WHOM = [
   { id: "pregnant", label: "Embarazada" },
 ] as const;
 
+const SEX = [
+  { id: "m", label: "Hombre" },
+  { id: "f", label: "Mujer" },
+] as const;
+
 const DETAIL = [
   { id: "short", label: "Breve" },
   { id: "normal", label: "Normal" },
@@ -63,11 +82,13 @@ export default function HealthSettingsPanel({
   onClose,
   value,
   onChange,
+  intake = false,
 }: {
   open: boolean;
   onClose: () => void;
   value: HealthSettings;
   onChange: (v: HealthSettings) => void;
+  intake?: boolean;
 }) {
   useEffect(() => {
     if (!open) return;
@@ -91,20 +112,25 @@ export default function HealthSettingsPanel({
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50" onClick={onClose}>
       <div
         role="dialog"
-        aria-label="Ajustes de la consulta"
-        className="w-full max-w-xl rounded-t-3xl border-t border-white/25 bg-black/60 px-5 pb-8 pt-5 text-white backdrop-blur-2xl"
+        aria-label={intake ? "Antes de empezar" : "Ajustes de la consulta"}
+        className="max-h-[92vh] w-full max-w-xl overflow-y-auto rounded-t-3xl border-t border-white/25 bg-black/60 px-5 pb-8 pt-5 text-white backdrop-blur-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="mb-1 flex items-center justify-between">
-          <h2 className="text-lg font-medium">Ajustes</h2>
+          <h2 className="text-lg font-medium">{intake ? "Antes de empezar" : "Ajustes"}</h2>
           <button
             type="button"
             onClick={onClose}
             className="rounded-full border border-white/30 bg-white/10 px-4 py-1.5 text-sm"
           >
-            Listo
+            {intake ? "Continuar" : "Listo"}
           </button>
         </div>
+        {intake && (
+          <p className="text-sm text-white/70">
+            Todo es opcional. Con esto Health orienta mejor y evita sugerirte algo que no te convenga.
+          </p>
+        )}
 
         <div className="divide-y divide-white/15">
           <section className="py-4">
@@ -124,7 +150,19 @@ export default function HealthSettingsPanel({
           </section>
 
           <section className="py-4">
-            <p className="mb-3 text-sm text-white/70">Edad y peso (opcional)</p>
+            <p className="mb-3 text-sm text-white/70">Sexo, edad y peso</p>
+            <div className="mb-4 flex gap-2">
+              {SEX.map((o) => (
+                <button
+                  key={o.id}
+                  type="button"
+                  onClick={() => onChange({ ...value, sex: value.sex === o.id ? "" : o.id })}
+                  className={pill(value.sex === o.id)}
+                >
+                  {o.label}
+                </button>
+              ))}
+            </div>
             <div className="flex gap-4">
               <input
                 value={value.age}
@@ -142,6 +180,39 @@ export default function HealthSettingsPanel({
                 className={field}
               />
             </div>
+          </section>
+
+          <section className="py-4">
+            <p className="mb-3 text-sm text-white/70">Alergias a medicamentos u otras</p>
+            <input
+              value={value.allergies}
+              maxLength={200}
+              onChange={(e) => onChange({ ...value, allergies: e.target.value })}
+              placeholder="Ej.: penicilina, aspirina"
+              className={field}
+            />
+          </section>
+
+          <section className="py-4">
+            <p className="mb-3 text-sm text-white/70">Enfermedades o condiciones</p>
+            <input
+              value={value.conditions}
+              maxLength={200}
+              onChange={(e) => onChange({ ...value, conditions: e.target.value })}
+              placeholder="Ej.: gastritis, hipertensión, diabetes, asma"
+              className={field}
+            />
+          </section>
+
+          <section className="py-4">
+            <p className="mb-3 text-sm text-white/70">Medicamentos que toma actualmente</p>
+            <input
+              value={value.meds}
+              maxLength={200}
+              onChange={(e) => onChange({ ...value, meds: e.target.value })}
+              placeholder="Ej.: losartán, metformina"
+              className={field}
+            />
           </section>
 
           <section className="py-4">
