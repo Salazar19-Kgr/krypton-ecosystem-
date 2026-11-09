@@ -5,6 +5,9 @@ const MAX_BYTES = 5_000_000;
 
 const PROMPT =
   "Transcribe literalmente este audio en español (puede haber acento venezolano). " +
+  "Contexto: es un mensaje dirigido a un asistente llamado Krypton (módulos: Krypton Core, Krypton Health, Krypton Tools, Krypton Platform, Sentinel). " +
+  "Si oyes algo parecido a Krypton (criptón, kriptón, cripton), escribe Krypton. " +
+  "No cambies palabras por otras que suenen parecido: escribe solo lo que realmente se dice. " +
   "Devuelve SOLO el texto que se dice, con puntuación natural, sin comillas, sin comentarios y sin traducir. " +
   "Si no hay voz clara, devuelve exactamente: [sin voz]";
 
@@ -48,11 +51,14 @@ export async function POST(request: Request) {
     }
 
     const data = b64(new Uint8Array(await file.arrayBuffer()));
-    const models = (process.env.TRANSCRIBE_MODELS || "gemini-3.5-flash-lite,gemini-3.1-flash-lite")
+    const models = (process.env.TRANSCRIBE_MODELS || "")
       .split(",")
       .map((s) => s.trim())
       .filter(Boolean);
-    if (process.env.GEMINI_MODEL) models.push(process.env.GEMINI_MODEL);
+    if (!models.length) {
+      if (process.env.GEMINI_MODEL) models.push(process.env.GEMINI_MODEL);
+      models.push("gemini-3.5-flash-lite", "gemini-3.1-flash-lite");
+    }
 
     for (const m of models) {
       try {
