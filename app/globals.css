@@ -1402,3 +1402,10 @@ html .krypton-md p + .katex-display { margin-top: 1.2rem !important; }
 .krypton-voice-status { flex: 1; padding-left: 6px; font-size: 14px; color: rgba(235, 248, 255, 0.88); }
 .krypton-voice-msg { margin: 4px 8px 2px; font-size: 13px; color: rgba(255, 228, 228, 0.95); }
 @keyframes k-voice-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+
+/* Puntos de proceso de la nota de voz */
+.krypton-voice-dots { flex: 1; display: flex; align-items: center; justify-content: center; gap: 7px; }
+.krypton-voice-dots i { width: 8px; height: 8px; border-radius: 50%; background: rgba(255, 255, 255, 0.88); animation: k-voice-dot 1s ease-in-out infinite; }
+.krypton-voice-dots i:nth-child(2) { animation-delay: 0.15s; }
+.krypton-voice-dots i:nth-child(3) { animation-delay: 0.3s; }
+@keyframes k-voice-dot { 0%, 80%, 100% { transform: scale(0.5); opacity: 0.4; } 40% { transform: scale(1); opacity: 1; } }

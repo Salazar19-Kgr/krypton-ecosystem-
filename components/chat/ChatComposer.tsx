@@ -128,8 +128,13 @@ export default function ChatComposer({
 
   function onVoiceText(t: string) {
     setVoice(false);
-    setText((prev) => (prev.trim() ? prev.trim() + " " : "") + t);
-    window.setTimeout(() => area.current?.focus(), 50);
+    const full = (text.trim() ? text.trim() + " " : "") + t;
+    if (disabled) {
+      setText(full);
+      return;
+    }
+    onSend(full);
+    setText("");
   }
 
   function onVoiceFail(m: string) {

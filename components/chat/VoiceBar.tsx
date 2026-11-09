@@ -208,7 +208,7 @@ export default function VoiceBar({
         </svg>
       </button>
       {busy ? (
-        <span className="krypton-voice-status">Transcribiendo…</span>
+        <span className="krypton-voice-dots" role="status" aria-label="Procesando audio"><i /><i /><i /></span>
       ) : (
         <>
           <canvas ref={canvas} className="krypton-voice-wave" />
