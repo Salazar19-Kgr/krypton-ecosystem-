@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { VOICE_LIMITS } from "@/lib/plans";
 
 const MAX_BYTES = 5_000_000;
 
@@ -32,6 +33,53 @@ export async function POST(request: Request) {
     if (!user) {
       return NextResponse.json({ ok: false, error: "Debes iniciar sesión." }, { status: 401 });
     }
+
+    let plan = "free";
+    try {
+      const r = await supabase.rpc("my_plan");
+      if (typeof r.data === "string") plan = r.data;
+    } catch {}
+    const [perMin, perDay] = VOICE_LIMITS[plan] ?? VOICE_LIMITS.free;
+    try {
+      const since = (ms: number) => new Date(Date.now() - ms).toISOString();
+      const [m, d] = await Promise.all([
+        supabase
+          .from("usage_events")
+          .select("id", { count: "exact", head: true })
+          .eq("user_id", user.id)
+          .eq("kind", "voice")
+          .gte("created_at", since(60000)),
+        supabase
+          .from("usage_events")
+          .select("id", { count: "exact", head: true })
+          .eq("user_id", user.id)
+          .eq("kind", "voice")
+          .gte("created_at", since(86400000)),
+      ]);
+      if ((m.count ?? 0) >= perMin) {
+        return NextResponse.json(
+          { ok: false, error: "Vas muy rápido con las notas de voz. Espera un momento e inténtalo de nuevo." },
+          { status: 429 }
+        );
+      }
+      if ((d.count ?? 0) >= perDay) {
+        return NextResponse.json(
+          {
+            ok: false,
+            error:
+              "Llegaste al límite diario de notas de voz de tu plan (" +
+              perDay +
+              "). Se reinicia en 24 horas, o mejora tu plan en Planes. Mientras tanto puedes escribir.",
+          },
+          { status: 429 }
+        );
+      }
+    } catch {}
+    const track = async () => {
+      try {
+        await supabase.from("usage_events").insert({ user_id: user.id, kind: "voice" });
+      } catch {}
+    };
 
     const form = await request.formData();
     const file = form.get("audio");
@@ -86,6 +134,7 @@ export async function POST(request: Request) {
           .join("")
           .trim();
         if (!text) continue;
+        await track();
         if (text.toLowerCase().includes("[sin voz]")) {
           return NextResponse.json({ ok: true, text: "" });
         }

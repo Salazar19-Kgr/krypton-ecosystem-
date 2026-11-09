@@ -11,3 +11,11 @@ export const PLAN_NAMES: Record<string, string> = { free: "Free", basic: "Básic
 export const IMAGE_DAILY: Record<string, number> = { free: 2, basic: 5, pro: 12, max: 25 };
 // consultas de Krypton Health por día
 export const HEALTH_DAILY: Record<string, number> = { free: 10, basic: 60, pro: 150, max: 400 };
+
+// notas de voz (transcripción): [por minuto, por día] de cada plan
+export const VOICE_LIMITS: Record<string, number[]> = {
+  free: [4, 10],
+  basic: [8, 60],
+  pro: [12, 200],
+  max: [20, 500],
+};
