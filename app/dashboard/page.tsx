@@ -89,50 +89,45 @@ export default function DashboardPage() {
         </p>
       </div>
         </div>
-
-        <div className="mt-12 flex items-end justify-between">
-          <h2 className="text-2xl font-semibold">Continuar</h2>
-          <Link href="/memory" className="text-sm text-white/75">
-            Ver conversaciones →
-          </Link>
-        </div>
-
-        <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <Link href="/chat" className="k-glass-card block rounded-3xl p-6">
-            <h3 className="text-lg font-medium">Nueva conversación</h3>
-            <p className="mt-2 text-sm text-white/75">
-              Comienza algo nuevo con Krypton.
-            </p>
-            <p className="mt-6 text-xs text-white/70">Abrir →</p>
-          </Link>
-
-          <Link href="/memory" className="k-glass-card block rounded-3xl p-6">
-            <h3 className="text-lg font-medium">Continuar conversación</h3>
-            <p className="mt-2 text-sm text-white/75">
-              Retoma una conversación anterior.
-            </p>
-            <p className="mt-6 text-xs text-white/70">Abrir →</p>
-          </Link>
-        </div>
-
-        <div className="mt-5 grid grid-cols-2 gap-4">
-          <div className="k-glass-card rounded-3xl p-5">
-            <p className="krypton-eyebrow">SESIÓN</p>
-            <p className="mt-3 font-medium">Activa</p>
-            <p className="mt-1 text-xs leading-5 text-white/70">
-              Tu cuenta de Google está conectada.
-            </p>
-          </div>
-
-          <div className="k-glass-card rounded-3xl p-5">
-            <p className="krypton-eyebrow">MEMORIA</p>
-            <p className="mt-3 font-medium">Activa</p>
-            <p className="mt-1 text-xs leading-5 text-white/70">
-              Tus conversaciones se guardan en tu historial.
-            </p>
-          </div>
-        </div>
       </section>
+      <footer className="mx-auto max-w-5xl px-5 pb-12 pt-6">
+        <nav
+          aria-label="Enlaces legales"
+          className="flex flex-wrap justify-center gap-x-5 gap-y-2 border-t border-white/10 pt-8 text-sm text-white/60"
+        >
+          <Link href="/terms" className="hover:text-white">
+            Términos
+          </Link>
+          <Link href="/privacy" className="hover:text-white">
+            Privacidad
+          </Link>
+          <Link href="/plans" className="hover:text-white">
+            Planes
+          </Link>
+          <a href="mailto:krytonecosistema@gmail.com" className="hover:text-white">
+            Contacto
+          </a>
+        </nav>
+        <div className="mt-6 flex items-center justify-center gap-3 text-sm text-white/50">
+          <svg
+            viewBox="0 0 32 32"
+            className="h-7 w-7 text-white/80"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.2"
+            aria-hidden="true"
+          >
+            <circle cx="16" cy="16" r="13" />
+            <ellipse cx="16" cy="16" rx="5.5" ry="13" />
+            <path d="M3.5 12h25M3.5 20h25" />
+            <circle cx="16" cy="3.2" r="1.4" fill="currentColor" />
+            <circle cx="9" cy="12" r="1.4" fill="currentColor" />
+            <circle cx="23" cy="20" r="1.4" fill="currentColor" />
+            <circle cx="16" cy="28.8" r="1.4" fill="currentColor" />
+          </svg>
+          <span>© 2026 Krypton Ecosystem</span>
+        </div>
+      </footer>
     </KryptonShell>
   );
 }
