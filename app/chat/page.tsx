@@ -161,12 +161,18 @@ export default function ChatPage() {
           has_image: boolean;
         }[];
         setMessages(
-          rows.map((row) => ({
-            id: row.id,
-            role: row.role,
-            content: row.content,
-            hadImage: row.has_image,
-          }))
+          rows.map((row, i) => ({
+          id: row.id,
+          role: row.role,
+          content:
+            row.role === "model" &&
+            i > 0 &&
+            rows[i - 1].role === "user" &&
+            wantsDoc(rows[i - 1].content)
+              ? DOC_MARK + row.content
+              : row.content,
+          hadImage: row.has_image,
+        }))
         );
       });
   }, []);
