@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { createClient } from "@/lib/supabase/client";
 
 type Recent = { id: string; title: string | null };
 type Me = { plan?: string; admin?: boolean; email?: string; name?: string };
@@ -40,8 +41,67 @@ export default function SideDrawer({ open, onClose }: { open: boolean; onClose: 
   const [mounted, setMounted] = useState(false);
   const [me, setMe] = useState<Me>({});
   const [recent, setRecent] = useState<Recent[]>([]);
+  const [dialog, setDialog] = useState<{
+    kind: "menu" | "rename" | "delete";
+    item: Recent;
+  } | null>(null);
+  const [name, setName] = useState("");
+  const [busy, setBusy] = useState(false);
+  const timer = useRef<number | null>(null);
+  const fired = useRef(false);
+  const origin = useRef({ x: 0, y: 0 });
   const closeRef = useRef(onClose);
   closeRef.current = onClose;
+
+  function cancelPress() {
+    if (timer.current) window.clearTimeout(timer.current);
+    timer.current = null;
+  }
+  function press(item: Recent, event: React.PointerEvent<HTMLAnchorElement>) {
+    fired.current = false;
+    origin.current = { x: event.clientX, y: event.clientY };
+    cancelPress();
+    timer.current = window.setTimeout(() => {
+      fired.current = true;
+      setDialog({ kind: "menu", item });
+    }, 450);
+  }
+  function moved(event: React.PointerEvent<HTMLAnchorElement>) {
+    if (
+      Math.abs(event.clientX - origin.current.x) > 10 ||
+      Math.abs(event.clientY - origin.current.y) > 10
+    ) {
+      cancelPress();
+    }
+  }
+  async function saveName(item: Recent) {
+    const base = name.trim().slice(0, 80);
+    if (!base || busy) return;
+    const prefix = (item.title ?? "").trim().startsWith("Tools · ") ? "Tools · " : "";
+    const title = prefix + base;
+    setBusy(true);
+    const { error } = await createClient()
+      .from("conversations")
+      .update({ title })
+      .eq("id", item.id);
+    setBusy(false);
+    if (!error) {
+      setRecent((cur) => cur.map((c) => (c.id === item.id ? { ...c, title } : c)));
+    }
+    setDialog(null);
+  }
+  async function confirmDelete(item: Recent) {
+    if (busy) return;
+    setBusy(true);
+    const db = createClient();
+    await db.from("messages").delete().eq("conversation_id", item.id);
+    const { error } = await db.from("conversations").delete().eq("id", item.id);
+    setBusy(false);
+    setDialog(null);
+    if (error) return;
+    setRecent((cur) => cur.filter((c) => c.id !== item.id));
+    if (window.location.search.includes("c=" + item.id)) window.location.href = "/chat";
+  }
 
   useEffect(() => {
     setMounted(true);
@@ -137,11 +197,134 @@ export default function SideDrawer({ open, onClose }: { open: boolean; onClose: 
             const t = (r.title ?? "Conversación").trim();
             const tools = t.startsWith("Tools · ");
             return (
-              <Link key={r.id} href={(tools ? "/tools?c=" : "/chat?c=") + r.id} onClick={close} className="block truncate rounded-xl px-3 py-3 text-[15px] text-white/75 active:bg-white/10">
+              <Link
+                key={r.id}
+                href={(tools ? "/tools?c=" : "/chat?c=") + r.id}
+                onClick={(e) => {
+                  if (fired.current) {
+                    e.preventDefault();
+                    fired.current = false;
+                    return;
+                  }
+                  close();
+                }}
+                onPointerDown={(e) => press(r, e)}
+                onPointerMove={moved}
+                onPointerUp={cancelPress}
+                onPointerLeave={cancelPress}
+                onPointerCancel={cancelPress}
+                onContextMenu={(e) => {
+                  e.preventDefault();
+                  cancelPress();
+                  fired.current = true;
+                  setDialog({ kind: "menu", item: r });
+                }}
+                style={{ WebkitTouchCallout: "none", userSelect: "none" }}
+                className="block truncate rounded-xl px-3 py-3 text-[15px] text-white/75 active:bg-white/10"
+              >
                 {tools ? t.replace("Tools · ", "") : t}
               </Link>
             );
           })}
+          {dialog &&
+            createPortal(
+              <div
+                className="fixed inset-0 flex items-center justify-center bg-black/60 p-4"
+                style={{ zIndex: 3000 }}
+                onClick={() => !busy && setDialog(null)}
+              >
+                <div
+                  className="w-full max-w-sm rounded-3xl border border-white/15 bg-neutral-900 p-5 text-white"
+                  role="dialog"
+                  aria-modal="true"
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  {dialog.kind === "menu" && (
+                    <>
+                      <p className="truncate text-sm text-white/60">
+                        {(dialog.item.title ?? "Conversación").replace(/^Tools · /, "")}
+                      </p>
+                      <button
+                        type="button"
+                        className="mt-3 block w-full rounded-2xl px-4 py-3 text-left text-sm active:bg-white/10"
+                        onClick={() => {
+                          setName((dialog.item.title ?? "Conversación").replace(/^Tools · /, ""));
+                          setDialog({ kind: "rename", item: dialog.item });
+                        }}
+                      >
+                        Cambiar nombre
+                      </button>
+                      <button
+                        type="button"
+                        className="block w-full rounded-2xl px-4 py-3 text-left text-sm text-red-300 active:bg-white/10"
+                        onClick={() => setDialog({ kind: "delete", item: dialog.item })}
+                      >
+                        Eliminar
+                      </button>
+                    </>
+                  )}
+                  {dialog.kind === "rename" && (
+                    <>
+                      <p className="text-base font-medium">Cambiar nombre</p>
+                      <input
+                        autoFocus
+                        value={name}
+                        maxLength={80}
+                        onChange={(e) => setName(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter") saveName(dialog.item);
+                        }}
+                        className="mt-4 w-full rounded-2xl bg-white/10 px-4 py-3 text-sm outline-none"
+                      />
+                      <div className="mt-4 flex gap-3">
+                        <button
+                          type="button"
+                          className="flex-1 rounded-full border border-white/20 px-4 py-3 text-sm"
+                          onClick={() => setDialog(null)}
+                        >
+                          Cancelar
+                        </button>
+                        <button
+                          type="button"
+                          disabled={busy || !name.trim()}
+                          className="flex-1 rounded-full bg-white px-4 py-3 text-sm font-medium text-black disabled:opacity-50"
+                          onClick={() => saveName(dialog.item)}
+                        >
+                          Guardar
+                        </button>
+                      </div>
+                    </>
+                  )}
+                  {dialog.kind === "delete" && (
+                    <>
+                      <p className="text-base font-medium">¿Eliminar conversación?</p>
+                      <p className="mt-2 text-sm text-white/70">
+                        Esta acción no se puede deshacer.
+                      </p>
+                      <div className="mt-4 flex gap-3">
+                        <button
+                          type="button"
+                          className="flex-1 rounded-full border border-white/20 px-4 py-3 text-sm"
+                          onClick={() => setDialog(null)}
+                        >
+                          Cancelar
+                        </button>
+                        <button
+                          type="button"
+                          disabled={busy}
+                          className="flex-1 rounded-full bg-red-500 px-4 py-3 text-sm font-medium text-white disabled:opacity-50"
+                          onClick={() => confirmDelete(dialog.item)}
+                        >
+                          Eliminar
+                        </button>
+                      </div>
+                    </>
+                  )}
+                </div>
+              </div>,
+              document.body
+            )}
+
 
           <p className="px-3 pb-1 pt-5 text-xs tracking-widest text-white/45">CUENTA</p>
           <Link href="/settings" onClick={close} className={ROW + (on("/settings") ? " bg-white/10 text-white" : "")}>
