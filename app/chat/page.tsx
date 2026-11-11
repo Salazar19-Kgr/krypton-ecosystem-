@@ -150,16 +150,42 @@ export default function ChatPage() {
   }, []);
   useEffect(() => {
     document.documentElement.style.setProperty("--k-reply", String(replyScale));
-  }, [replyScale]);
-  function cycleReplyScale() {
-    const steps = [1, 1.15, 1.3, 1.5];
-    const at = steps.findIndex((s) => Math.abs(s - replyScale) < 0.01);
-    const next = steps[(at + 1) % steps.length];
-    setReplyScale(next);
     try {
-      localStorage.setItem("krypton-reply-scale", String(next));
+      localStorage.setItem("krypton-reply-scale", String(replyScale));
     } catch {}
-  }
+  }, [replyScale]);
+  // Pellizco con dos dedos: solo agranda el texto de las respuestas
+  useEffect(() => {
+    const el = document.querySelector<HTMLElement>(".krypton-chat-scroll");
+    if (!el) return;
+    let startDist = 0;
+    let startScale = 1;
+    const dist = (t: TouchList) =>
+      Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+    const onStart = (e: TouchEvent) => {
+      if (e.touches.length === 2) {
+        startDist = dist(e.touches);
+        startScale =
+          Number(document.documentElement.style.getPropertyValue("--k-reply")) || 1;
+      }
+    };
+    const onMove = (e: TouchEvent) => {
+      if (e.touches.length !== 2 || !startDist) return;
+      const next = Math.min(1.6, Math.max(1, startScale * (dist(e.touches) / startDist)));
+      setReplyScale(Math.round(next * 100) / 100);
+    };
+    const onEnd = () => {
+      startDist = 0;
+    };
+    el.addEventListener("touchstart", onStart, { passive: true });
+    el.addEventListener("touchmove", onMove, { passive: true });
+    el.addEventListener("touchend", onEnd);
+    return () => {
+      el.removeEventListener("touchstart", onStart);
+      el.removeEventListener("touchmove", onMove);
+      el.removeEventListener("touchend", onEnd);
+    };
+  }, []);
 
   // Abrir una conversación guardada (/chat?c=ID)
   useEffect(() => {
@@ -381,14 +407,6 @@ export default function ChatPage() {
               <ClockIcon />
               Historial
           </Link>
-          <button
-            type="button"
-            onClick={cycleReplyScale}
-            aria-label="Tamaño del texto de las respuestas"
-            className="k-glass-button rounded-full px-3 py-2 text-xs"
-          >
-            Aa {Math.round(replyScale * 100)}%
-          </button>
           </div>
         </div>
 
