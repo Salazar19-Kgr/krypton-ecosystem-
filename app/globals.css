@@ -1420,3 +1420,6 @@ html, body { touch-action: pan-x pan-y; }
 
 /* Intro: oculta la app mientras se prepara la animacion de entrada */
 html[data-krypton-intro] body { visibility: hidden; }
+
+/* Fondo negro total (sin franja azul en PWA) */
+html, body { background: #000 !important; }
