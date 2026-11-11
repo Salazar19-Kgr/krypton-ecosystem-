@@ -230,7 +230,7 @@ export default function SideDrawer({ open, onClose }: { open: boolean; onClose: 
             createPortal(
               <div
                 className="fixed inset-0 flex items-center justify-center bg-black/60 p-4"
-                style={{ zIndex: 3000 }}
+                style={{ zIndex: 2147483640 }}
                 onClick={() => !busy && setDialog(null)}
               >
                 <div
