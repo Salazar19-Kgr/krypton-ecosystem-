@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import VoiceBar from "./VoiceBar";
+import { prepareVideo } from "./video";
 
 export type Attachment = {
   id: string;
@@ -56,6 +57,7 @@ export default function ChatComposer({
   const gallery = useRef<HTMLInputElement>(null);
   const camera = useRef<HTMLInputElement>(null);
   const files = useRef<HTMLInputElement>(null);
+  const video = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (prefill) {
@@ -94,7 +96,7 @@ export default function ChatComposer({
     };
   }, [menu]);
 
-  const full = attachments.length >= 4;
+  const full = attachments.length >= 20;
   const canSend = !disabled && (text.trim().length > 0 || attachments.length > 0);
 
   function submit() {
@@ -119,6 +121,42 @@ export default function ChatComposer({
     onAddFiles(event.target.files);
     event.target.value = "";
   };
+
+  async function onVideoPicked(event: React.ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+    if (attachments.length > 17) {
+      onVoiceFail("Quita algunas imágenes: el video necesita espacio.");
+      return;
+    }
+    try {
+      setVoiceMsg("Preparando el video…");
+      const r = await prepareVideo(file, setVoiceMsg);
+      const dt = new DataTransfer();
+      r.sheets.forEach((f) => dt.items.add(f));
+      onAddFiles(dt.files);
+      const audio = r.transcript
+        ? "Audio transcrito: " + r.transcript
+        : "No se detectó audio hablado.";
+      const note =
+        "[Video de " + Math.round(r.duration) + " s. Los fotogramas van en la(s) imagen(es) adjunta(s), en orden y con su tiempo. " + audio + "]\n\n";
+      setText((t) => (t ? t + "\n\n" : "") + note);
+      setVoiceMsg("");
+      area.current?.focus();
+    } catch (e) {
+      onVoiceFail(e instanceof Error ? e.message : "No pude procesar el video.");
+    }
+  }
+
+  function onPaste(event: React.ClipboardEvent<HTMLTextAreaElement>) {
+    const pasted = event.clipboardData.getData("text");
+    if (pasted.length < 3000 || attachments.length >= 20) return;
+    event.preventDefault();
+    const dt = new DataTransfer();
+    dt.items.add(new File([pasted], "texto-pegado.txt", { type: "text/plain" }));
+    onAddFiles(dt.files);
+  }
 
   function startVoice() {
     setMenu(false);
@@ -167,7 +205,14 @@ export default function ChatComposer({
               <path d="M21 12.5l-8.6 8.6a5.5 5.5 0 01-7.8-7.8l9-9a3.7 3.7 0 015.2 5.2l-9 9a1.8 1.8 0 01-2.6-2.6l8.3-8.3" />
             </svg>
             Archivos y PDF
-          </button>
+            </button>
+            <button type="button" role="menuitem" onClick={() => pick(video)}>
+              <svg {...icon}>
+                <rect x="3" y="6" width="12" height="12" rx="2" />
+                <path d="M15 10l5-3v10l-5-3z" />
+              </svg>
+              Video
+            </button>
         </div>
       )}
 
@@ -224,6 +269,7 @@ export default function ChatComposer({
           <input ref={gallery} type="file" accept="image/*" multiple hidden onChange={onPicked} />
           <input ref={camera} type="file" accept="image/*" capture="environment" hidden onChange={onPicked} />
           <input ref={files} type="file" accept={FILE_TYPES} multiple hidden onChange={onPicked} />
+        <input ref={video} type="file" accept="video/*" hidden onChange={onVideoPicked} />
 
           <textarea
             ref={area}
@@ -232,6 +278,7 @@ export default function ChatComposer({
             placeholder="Escribe un mensaje…"
             onChange={(event) => setText(event.target.value)}
             onKeyDown={onKeyDown}
+          onPaste={onPaste}
           />
 
           {canVoice && (

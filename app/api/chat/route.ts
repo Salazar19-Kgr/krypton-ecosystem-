@@ -9,9 +9,10 @@ import { analyzeImages, type ImagePart } from "@/lib/krypton/vision";
 import { wantsImage, createImageLimited } from "@/lib/krypton/imagegen";
 import type { ChatMsg } from "@/lib/krypton/llm";
 
-const MAX_MESSAGE = 4000;
+const MAX_MESSAGE = 12000;
 const MAX_HISTORY = 20;
-const MAX_IMAGES = 4;
+const MAX_IMAGES = 20;
+const MAX_TOTAL_B64 = 18_000_000;
 const MAX_IMAGE_B64 = 14_000_000;
 
 type Body = {
@@ -83,7 +84,15 @@ export async function POST(request: Request) {
       )
       .slice(0, MAX_IMAGES);
 
-    if (!message && images.length === 0) {
+    const totalB64 = images.reduce((n, i) => n + i.data.length, 0);
+  if (totalB64 > MAX_TOTAL_B64) {
+    return NextResponse.json(
+      { ok: false, error: "Las imágenes pesan demasiado juntas. Envía menos o más livianas." },
+      { status: 400 }
+    );
+  }
+
+  if (!message && images.length === 0) {
       return NextResponse.json(
         { ok: false, error: "Escribe un mensaje o adjunta una imagen." },
         { status: 400 }
