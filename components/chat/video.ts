@@ -1,3 +1,5 @@
+import type { Attachment } from "./ChatComposer";
+
 export type VideoPrep = { sheets: File[]; transcript: string; duration: number };
 
 export const MAX_VIDEO_SECONDS = 60;
@@ -149,6 +151,37 @@ export async function prepareVideo(
     const wav = await audioToWav(file);
     const transcript = wav ? await transcribe(wav) : "";
     return { sheets, transcript, duration };
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
+export async function videoThumb(file: File): Promise<Attachment> {
+  if (file.size > 150 * 1024 * 1024) throw new Error("El video pesa más de 150 MB.");
+  const url = URL.createObjectURL(file);
+  try {
+    const v = await loadVideo(url);
+    if (!isFinite(v.duration) || v.duration <= 0) throw new Error("No pude leer ese video.");
+    if (v.duration > MAX_VIDEO_SECONDS)
+      throw new Error(
+        `El video dura ${fmt(v.duration)} y el máximo ahora es ${fmt(MAX_VIDEO_SECONDS)}.`
+      );
+    await seek(v, Math.min(1, v.duration / 2));
+    const w = 240;
+    const h = Math.round((w * v.videoHeight) / v.videoWidth) || 135;
+    const cv = document.createElement("canvas");
+    cv.width = w;
+    cv.height = h;
+    cv.getContext("2d")?.drawImage(v, 0, 0, w, h);
+    return {
+      id: crypto.randomUUID(),
+      dataUrl: cv.toDataURL("image/jpeg", 0.7),
+      mimeType: file.type || "video/mp4",
+      data: "",
+      name: file.name,
+      kind: "image",
+      video: file,
+    };
   } finally {
     URL.revokeObjectURL(url);
   }

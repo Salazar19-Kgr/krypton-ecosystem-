@@ -1,5 +1,7 @@
 "use client";
 
+import { videoThumb, prepareVideo } from "@/components/chat/video";
+
 import { memo, useEffect, useRef, useState } from "react";
 import DocCard from "@/components/chat/DocCard";
 import { DOC_MARK, chatToMarkdown } from "@/lib/docs/mdpdf";
@@ -32,7 +34,7 @@ const SUGGESTIONS = [
 ];
 
 const MAX_SIDE = 1280;
-const MAX_FILES = 4;
+const MAX_FILES = 20;
 
 async function fetchWithRetry(url: string, init: RequestInit): Promise<Response> {
   let last: Response | null = null;
@@ -199,7 +201,13 @@ export default function ChatPage() {
     const ready: Attachment[] = [];
     for (const file of picked) {
       try {
-        ready.push(file.type.startsWith("image/") ? await prepareImage(file) : await prepareFile(file));
+        ready.push(
+          file.type.startsWith("video/")
+            ? await videoThumb(file)
+            : file.type.startsWith("image/")
+              ? await prepareImage(file)
+              : await prepareFile(file)
+        );
       } catch (error) {
         setNotice(error instanceof Error ? error.message : "No pude leer uno de los archivos.");
       }
@@ -249,18 +257,38 @@ export default function ChatPage() {
         return;
       }
     }
+        let apiText = text;
+    let apiImages = sent.filter((a) => !a.video);
+    const vids = sent.filter((a) => a.video);
+    if (vids.length) {
+      try {
+        const notes: string[] = [];
+        for (const a of vids) {
+          const r = await prepareVideo(a.video as File);
+          for (const f of r.sheets) apiImages = [...apiImages, await prepareImage(f)];
+          notes.push(
+            '[Contexto interno del video "' + a.name + '" (' + Math.round(r.duration) + " s). Las últimas imágenes adjuntas son cuadrículas de fotogramas del video, en orden cronológico; cada fotograma lleva su tiempo (m:ss). Primero describe con detalle lo que ocurre visualmente (personas, acciones, lugar, texto en pantalla, cambios entre fotogramas), luego lo que se dice, y después responde lo que pide el usuario. " +
+              (r.transcript
+                ? 'Audio transcrito: "' + r.transcript.slice(0, 3000) + '"'
+                : "No se detectó audio hablado.") +
+              "]"
+          );
+        }
+        apiText = (text || "Analiza este video.") + "\n\n" + notes.join("\n\n");
+      } catch (error) {
+        push("model", error instanceof Error ? error.message : "No pude procesar el video.", { error: true });
+        return;
+      }
+    }
     liveStamp.t = Date.now();
     const response = await fetchWithRetry("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          message: text,
+          message: apiText,
           conversationId,
           history,
-          images: sent.map((item) => ({
-            mimeType: item.mimeType,
-            data: item.data,
-          })),
+          images: apiImages.map((item) => ({ mimeType: item.mimeType, data: item.data })),
         }),
       });
 

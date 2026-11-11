@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState } from "react";
 import VoiceBar from "./VoiceBar";
-import { prepareVideo } from "./video";
 
 export type Attachment = {
   id: string;
@@ -11,6 +10,7 @@ export type Attachment = {
   data: string;
   name?: string;
   kind?: "image" | "file";
+  video?: File;
 };
 
 type Props = {
@@ -121,33 +121,6 @@ export default function ChatComposer({
     onAddFiles(event.target.files);
     event.target.value = "";
   };
-
-  async function onVideoPicked(event: React.ChangeEvent<HTMLInputElement>) {
-    const file = event.target.files?.[0];
-    event.target.value = "";
-    if (!file) return;
-    if (attachments.length > 17) {
-      onVoiceFail("Quita algunas imágenes: el video necesita espacio.");
-      return;
-    }
-    try {
-      setVoiceMsg("Preparando el video…");
-      const r = await prepareVideo(file, setVoiceMsg);
-      const dt = new DataTransfer();
-      r.sheets.forEach((f) => dt.items.add(f));
-      onAddFiles(dt.files);
-      const audio = r.transcript
-        ? "Audio transcrito: " + r.transcript
-        : "No se detectó audio hablado.";
-      const note =
-        "[Video de " + Math.round(r.duration) + " s. Los fotogramas van en la(s) imagen(es) adjunta(s), en orden y con su tiempo. " + audio + "]\n\n";
-      setText((t) => (t ? t + "\n\n" : "") + note);
-      setVoiceMsg("");
-      area.current?.focus();
-    } catch (e) {
-      onVoiceFail(e instanceof Error ? e.message : "No pude procesar el video.");
-    }
-  }
 
   function onPaste(event: React.ClipboardEvent<HTMLTextAreaElement>) {
     const pasted = event.clipboardData.getData("text");
@@ -269,7 +242,7 @@ export default function ChatComposer({
           <input ref={gallery} type="file" accept="image/*" multiple hidden onChange={onPicked} />
           <input ref={camera} type="file" accept="image/*" capture="environment" hidden onChange={onPicked} />
           <input ref={files} type="file" accept={FILE_TYPES} multiple hidden onChange={onPicked} />
-        <input ref={video} type="file" accept="video/*" hidden onChange={onVideoPicked} />
+        <input ref={video} type="file" accept="video/*" hidden onChange={onPicked} />
 
           <textarea
             ref={area}
