@@ -10,6 +10,7 @@ type Recent = { id: string; title: string | null };
 type Me = { plan?: string; admin?: boolean; email?: string; name?: string };
 
 const ICON: Record<string, string> = {
+  cap: "M12 3 2 8l10 5 10-5-10-5zM6 10.5V15c0 1.5 3 3 6 3s6-1.5 6-3v-4.5M22 8v6",
   home: "M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z",
   chat: "M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z",
   heart: "M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 1 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z",
@@ -77,7 +78,8 @@ export default function SideDrawer({ open, onClose }: { open: boolean; onClose: 
   async function saveName(item: Recent) {
     const base = name.trim().slice(0, 80);
     if (!base || busy) return;
-    const prefix = (item.title ?? "").trim().startsWith("Tools · ") ? "Tools · " : "";
+    const _t = (item.title ?? "").trim();
+    const prefix = _t.startsWith("Tools · ") ? "Tools · " : _t.startsWith("Marusa · ") ? "Marusa · " : "";
     const title = prefix + base;
     setBusy(true);
     const { error } = await createClient()
@@ -139,6 +141,7 @@ export default function SideDrawer({ open, onClose }: { open: boolean; onClose: 
     { label: "Krypton Health", href: "/health", icon: ICON.heart },
     { label: "Krypton Tools", href: "/tools", icon: ICON.grid },
     { label: "Krypton Platform", href: "/platform", icon: ICON.layers },
+    { label: "Krypton Marusa", href: "/marusa", icon: ICON.cap },
   ];
   const soon = [
     { label: "Krypton Code", icon: ICON.code },
@@ -196,10 +199,11 @@ export default function SideDrawer({ open, onClose }: { open: boolean; onClose: 
           {recent.map((r) => {
             const t = (r.title ?? "Conversación").trim();
             const tools = t.startsWith("Tools · ");
+              const marusa = t.startsWith("Marusa · ");
             return (
               <Link
                 key={r.id}
-                href={(tools ? "/tools?c=" : "/chat?c=") + r.id}
+                href={(marusa ? "/marusa?c=" : tools ? "/tools?c=" : "/chat?c=") + r.id}
                 onClick={(e) => {
                   if (fired.current) {
                     e.preventDefault();
@@ -222,7 +226,7 @@ export default function SideDrawer({ open, onClose }: { open: boolean; onClose: 
                 style={{ WebkitTouchCallout: "none", userSelect: "none" }}
                 className="block truncate rounded-xl px-3 py-3 text-[15px] text-white/75 active:bg-white/10"
               >
-                {tools ? t.replace("Tools · ", "") : t}
+                {marusa ? t.replace("Marusa · ", "") : tools ? t.replace("Tools · ", "") : t}
               </Link>
             );
           })}
@@ -242,13 +246,13 @@ export default function SideDrawer({ open, onClose }: { open: boolean; onClose: 
                   {dialog.kind === "menu" && (
                     <>
                       <p className="truncate text-sm text-white/60">
-                        {(dialog.item.title ?? "Conversación").replace(/^Tools · /, "")}
+                        {(dialog.item.title ?? "Conversación").replace(/^(Tools|Marusa) · /, "")}
                       </p>
                       <button
                         type="button"
                         className="mt-3 block w-full rounded-2xl px-4 py-3 text-left text-sm active:bg-white/10"
                         onClick={() => {
-                          setName((dialog.item.title ?? "Conversación").replace(/^Tools · /, ""));
+                          setName((dialog.item.title ?? "Conversación").replace(/^(Tools|Marusa) · /, ""));
                           setDialog({ kind: "rename", item: dialog.item });
                         }}
                       >

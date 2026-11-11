@@ -2,6 +2,7 @@
 
 import HealthCard from "@/components/health/HealthCard";
 import ToolsCard from "@/components/tools/ToolsCard";
+import MarusaCard from "@/components/marusa/MarusaCard";
 import Link from "next/link";
 import KryptonShell from "@/components/layout/KryptonShell";
 
@@ -66,6 +67,8 @@ export default function DashboardPage() {
           <HealthCard />
 
           <ToolsCard />
+
+      <MarusaCard />
 
       <div className="k-glass-card rounded-3xl p-6">
         <div className="flex items-center justify-between">

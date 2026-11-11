@@ -179,13 +179,15 @@ export default function ChatComposer({
             </svg>
             Archivos y PDF
             </button>
-            <button type="button" role="menuitem" onClick={() => pick(video)}>
+            {!(typeof window !== "undefined" && window.location.pathname.startsWith("/marusa")) && (
+          <button type="button" role="menuitem" onClick={() => pick(video)}>
               <svg {...icon}>
                 <rect x="3" y="6" width="12" height="12" rx="2" />
                 <path d="M15 10l5-3v10l-5-3z" />
               </svg>
               Video
             </button>
+        )}
         </div>
       )}
 

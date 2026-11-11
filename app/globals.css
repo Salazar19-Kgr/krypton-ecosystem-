@@ -1423,3 +1423,18 @@ html[data-krypton-intro] body { visibility: hidden; }
 
 /* Fondo negro total (sin franja azul en PWA) */
 html, body { background: #000 !important; }
+
+/* ===== KRYPTON MARUSA: tema claro cálido (solo /marusa) ===== */
+.marusa-bg{position:fixed;inset:0;z-index:1;background:#faf9f5}
+.marusa-shell{position:relative;z-index:2;background:transparent !important;color:#1f1e1d !important}
+.marusa-shell::before,.marusa-shell::after{display:none !important}
+.marusa-shell .text-white{color:#1f1e1d !important}
+.marusa-shell [class*="text-white/"]{color:#6b6860 !important}
+.marusa-shell .text-red-200{color:#b42318 !important}
+.marusa-shell .krypton-eyebrow{color:#c96442 !important}
+.marusa-shell h1,.marusa-shell h2,.marusa-shell h3,.marusa-shell .krypton-hello{font-family:Georgia,"Times New Roman",serif;color:#1f1e1d !important}
+.marusa-shell .k-glass-button,.marusa-shell .k-glass-panel,.marusa-shell .k-glass-card{background:#ffffff !important;border:1px solid #e6e3da !important;color:#1f1e1d !important;box-shadow:0 1px 2px rgba(31,30,29,.06) !important;backdrop-filter:none !important;-webkit-backdrop-filter:none !important}
+.marusa-shell textarea,.marusa-shell input{color:#1f1e1d !important}
+.marusa-shell textarea::placeholder{color:#8a867c !important}
+.marusa-shell .krypton-msg-bot{background:transparent !important;border:0 !important;box-shadow:none !important;color:#1f1e1d !important}
+.marusa-shell [class*="krypton-msg-user"]{background:#efece4 !important;border:0 !important;box-shadow:none !important;color:#1f1e1d !important}
