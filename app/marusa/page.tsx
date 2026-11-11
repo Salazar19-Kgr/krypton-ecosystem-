@@ -10,6 +10,7 @@ import Link from "next/link";
 import KryptonShell from "@/components/layout/KryptonShell";
 import ChatComposer, { type Attachment } from "@/components/chat/ChatComposer";
 import TypedContent, { liveStamp } from "@/components/chat/TypedContent";
+import { MarusaContent } from "@/components/marusa/MarusaQuiz";
 import ChatSky from "@/components/chat/ChatSky";
 import { SparkIcon, ClockIcon } from "@/components/chat/ChatIcons";
 import { createClient } from "@/lib/supabase/client";
@@ -31,7 +32,7 @@ const SUGGESTIONS = [
 ];
 
 const MAX_SIDE = 1280;
-const MAX_FILES = 4;
+const MAX_FILES = 12;
 
 async function fetchWithRetry(url: string, init: RequestInit): Promise<Response> {
   let last: Response | null = null;
@@ -121,7 +122,7 @@ const Bubble = memo(function Bubble({ item }: { item: Message }) {
           <span className="krypton-msg-tag">Imagen adjunta</span>
         )}
         {item.content && item.content !== "[Imagen adjunta]" && (
-          item.content.startsWith(DOC_MARK) && !isUser && !item.error ? <DocCard md={item.content.slice(DOC_MARK.length)} /> : <TypedContent content={item.content} bot={!isUser && !item.error} />
+          item.content.startsWith(DOC_MARK) && !isUser && !item.error ? <DocCard md={item.content.slice(DOC_MARK.length)} /> : <MarusaContent content={item.content} bot={!isUser && !item.error} />
         )}
       </div>
     </div>
@@ -296,6 +297,19 @@ export default function ChatPage() {
       setLoading(false);
     }
   }
+
+  const sendRef = useRef<(t: string) => void>(() => {});
+  sendRef.current = (t: string) => {
+    void sendMessage(t);
+  };
+  useEffect(() => {
+    const h = (e: Event) => {
+      const t = (e as CustomEvent<string>).detail;
+      if (typeof t === "string" && t) sendRef.current(t);
+    };
+    window.addEventListener("marusa-ask", h);
+    return () => window.removeEventListener("marusa-ask", h);
+  }, []);
 
   function newChat() {
     setMessages([]);

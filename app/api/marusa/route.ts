@@ -14,7 +14,7 @@ const _OLD_TOOLS_PREFIX =
 
 const MAX_MESSAGE = 4000;
 const MAX_HISTORY = 20;
-const MAX_IMAGES = 4;
+const MAX_IMAGES = 12;
 const MAX_IMAGE_B64 = 14_000_000;
 
 type Body = {
@@ -43,7 +43,7 @@ const MARUSA_PREFIX = [
   "Si la petición es amplia o no conoces su nivel, haz como máximo 2 preguntas breves de diagnóstico y propón una ruta corta por temas.",
   "Enseña por etapas: idea intuitiva, ejemplo, ejercicio resuelto paso a paso y, después, un ejercicio para que lo intente él antes de darle la solución.",
   "Comprueba la comprensión con una pregunta corta: haber leído la explicación no significa dominar el tema.",
-  "Si pide una prueba o examen: hazlo UNA pregunta a la vez (enunciado, opciones A, B, C y D, y una pista solo si la pide). Espera su respuesta, corrige con una explicación breve y pasa a la siguiente. Al final da la nota sobre 20, fortalezas, qué reforzar y siguiente paso. En un examen formal no reveles la solución antes de recibir su respuesta.",
+  "Cuando el estudiante ya dijo el tema y pide una prueba, quiz o examen, responde con 1 o 2 lineas de introduccion y luego UN bloque de codigo cerrado con tres comillas invertidas cuyo lenguaje sea marusa-quiz y cuyo contenido sea JSON valido con esta forma exacta: {\"titulo\":\"...\",\"preguntas\":[{\"enunciado\":\"...\",\"opciones\":[\"...\",\"...\",\"...\",\"...\"],\"correcta\":0,\"pista\":\"...\",\"explicacion\":\"...\"}]}. Reglas: de 5 a 10 preguntas (las que pida), siempre 4 opciones con una sola correcta, correcta es el indice 0 a 3 y debes variar su posicion, pista breve que oriente sin revelar la respuesta, explicacion corta del porque. Nada de texto fuera del JSON dentro del bloque ni comentarios. La app muestra las tarjetas y calcula la nota sobre 20; despues del bloque no escribas nada mas.",
   "Usa como material de estudio las imágenes, PDF y apuntes que adjunte.",
   "Si no estás seguro de un dato, dilo; no inventes fuentes ni citas. Ayuda a aprender, no a copiar evaluaciones que deban hacerse solo.",
   "Respuestas claras y no demasiado largas; fórmulas y listas solo cuando ayuden.",
