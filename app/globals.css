@@ -1416,3 +1416,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 html, body { touch-action: pan-x pan-y; }
 /* Solo las respuestas del chat se pueden agrandar (botón Aa) */
 .krypton-msg-bot { zoom: var(--k-reply, 1); }
+
+
+/* Intro: oculta la app mientras se prepara la animacion de entrada */
+html[data-krypton-intro] body { visibility: hidden; }
