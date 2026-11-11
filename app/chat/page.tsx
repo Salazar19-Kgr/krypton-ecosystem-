@@ -141,6 +141,25 @@ export default function ChatPage() {
     null
   );
   const endRef = useRef<HTMLDivElement>(null);
+  const [replyScale, setReplyScale] = useState(1);
+  useEffect(() => {
+    try {
+      const saved = Number(localStorage.getItem("krypton-reply-scale"));
+      if (saved >= 1 && saved <= 1.6) setReplyScale(saved);
+    } catch {}
+  }, []);
+  useEffect(() => {
+    document.documentElement.style.setProperty("--k-reply", String(replyScale));
+  }, [replyScale]);
+  function cycleReplyScale() {
+    const steps = [1, 1.15, 1.3, 1.5];
+    const at = steps.findIndex((s) => Math.abs(s - replyScale) < 0.01);
+    const next = steps[(at + 1) % steps.length];
+    setReplyScale(next);
+    try {
+      localStorage.setItem("krypton-reply-scale", String(next));
+    } catch {}
+  }
 
   // Abrir una conversación guardada (/chat?c=ID)
   useEffect(() => {
@@ -337,7 +356,7 @@ export default function ChatPage() {
       <ChatSky />
       <KryptonShell>
       <section className="mx-auto flex krypton-chat-page max-w-3xl flex-col pb-2 pt-4">
-        <div className="mb-2 flex items-center justify-between">
+        <div className="mb-2 flex flex-wrap items-center justify-between gap-y-2">
           <div className="flex items-center gap-3">
             <div>
             <p className="krypton-eyebrow">KRYPTON CORE</p>
@@ -361,7 +380,15 @@ export default function ChatPage() {
             >
               <ClockIcon />
               Historial
-            </Link>
+          </Link>
+          <button
+            type="button"
+            onClick={cycleReplyScale}
+            aria-label="Tamaño del texto de las respuestas"
+            className="k-glass-button rounded-full px-3 py-2 text-xs"
+          >
+            Aa {Math.round(replyScale * 100)}%
+          </button>
           </div>
         </div>
 

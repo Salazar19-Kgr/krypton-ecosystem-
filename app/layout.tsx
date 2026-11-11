@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import AquaticBackground from "@/components/layout/AquaticBackground";
 import PerformanceGuard from "@/components/layout/PerformanceGuard";
@@ -10,6 +10,13 @@ export const metadata: Metadata = {
   title: "Krypton Ecosystem",
   description:
     "Ecosistema multifuncional diseñado para adaptarse a tus límites y capacidades.",
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  maximumScale: 1,
+  userScalable: false,
 };
 
 export default function RootLayout({
