@@ -1440,3 +1440,6 @@ html, body { background: #000 !important; }
 .marusa-shell textarea::placeholder{color:#8b867b !important}
 .marusa-shell .krypton-msg-bot{background:transparent !important;border:0 !important;box-shadow:none !important;color:#ece9e1 !important}
 .marusa-shell [class*="krypton-msg-user"]{background:#2b2a28 !important;border:0 !important;box-shadow:none !important;color:#ece9e1 !important}
+
+/* MARUSA: cuadro de escribir más abajo */
+.marusa-shell .krypton-chat-page{height:calc(var(--vvh,100dvh) - 72px) !important;padding-bottom:4px !important}
