@@ -129,11 +129,11 @@ const Bubble = memo(function Bubble({ item }: { item: Message }) {
 });
 
 const QUICK = [
-  { t: "Explícame un tema", p: "Quiero que me expliques un tema paso a paso. Pregúntame qué materia y qué nivel tengo." },
-  { t: "Hazme una prueba", p: "Hazme una prueba corta de 5 preguntas sobre: " },
-  { t: "Examen de práctica", p: "Quiero un examen de práctica de 10 preguntas sobre: " },
-  { t: "Plan de estudio", p: "Organízame un plan de estudio semanal para: " },
-  { t: "Estudiar mi PDF", p: "Voy a adjuntar mis apuntes. Explícamelos y luego hazme preguntas para comprobar que los entendí." },
+  { t: "Explícame un tema", p: "Quiero que me expliques un tema." },
+  { t: "Hazme una prueba", p: "Quiero hacer una prueba para practicar." },
+  { t: "Examen de práctica", p: "Quiero un examen de práctica." },
+  { t: "Plan de estudio", p: "Quiero un plan de estudio." },
+  { t: "Estudiar mi PDF", p: "Quiero estudiar con mis apuntes." },
 ];
 
 export default function ChatPage() {
@@ -347,7 +347,7 @@ export default function ChatPage() {
                   <button
                     key={q.t}
                     type="button"
-                    onClick={() => setPrefill({ text: q.p, n: Date.now() })}
+                    onClick={() => sendMessage(q.p)}
                     className="k-glass-button rounded-full px-4 py-2 text-xs"
                   >
                     {q.t}
