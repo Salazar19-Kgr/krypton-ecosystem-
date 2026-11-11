@@ -229,7 +229,7 @@ export default function SideDrawer({ open, onClose }: { open: boolean; onClose: 
           {dialog &&
             createPortal(
               <div
-                className="fixed inset-0 flex items-center justify-center bg-black/60 p-4"
+                className="fixed inset-0 flex select-none items-center justify-center bg-black/60 p-4"
                 style={{ zIndex: 2147483640 }}
                 onClick={() => !busy && setDialog(null)}
               >
@@ -274,7 +274,7 @@ export default function SideDrawer({ open, onClose }: { open: boolean; onClose: 
                         onKeyDown={(e) => {
                           if (e.key === "Enter") saveName(dialog.item);
                         }}
-                        className="mt-4 w-full rounded-2xl bg-white/10 px-4 py-3 text-sm outline-none"
+                        className="mt-4 w-full select-text rounded-2xl bg-white/10 px-4 py-3 text-sm outline-none"
                       />
                       <div className="mt-4 flex gap-3">
                         <button

@@ -165,7 +165,7 @@ export default function MemoryPage() {
 
       {dialog && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"
+          className="fixed inset-0 z-50 flex select-none items-center justify-center bg-black/60 p-4"
           onClick={() => !busy && setDialog(null)}
         >
           <div
@@ -208,7 +208,7 @@ export default function MemoryPage() {
                   onKeyDown={(e) => {
                     if (e.key === "Enter") saveName(dialog.item);
                   }}
-                  className="mt-4 w-full rounded-2xl bg-white/10 px-4 py-3 text-sm outline-none"
+                  className="mt-4 w-full select-text rounded-2xl bg-white/10 px-4 py-3 text-sm outline-none"
                 />
                 <div className="mt-4 flex gap-3">
                   <button
