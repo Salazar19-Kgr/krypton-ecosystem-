@@ -9,6 +9,7 @@ export async function GET() {
     const { data } = await supabase
       .from("conversations")
       .select("id,title,updated_at")
+      .not("title", "like", "Marusa%")
       .order("updated_at", { ascending: false })
       .limit(8);
     return NextResponse.json({ ok: true, items: data ?? [] });
