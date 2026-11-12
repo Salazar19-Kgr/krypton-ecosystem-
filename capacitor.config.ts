@@ -7,6 +7,7 @@ const config: CapacitorConfig = {
   appId: "app.krypton.ecosystem",
   appName: "Krypton",
   webDir: "capacitor-www",
+  backgroundColor: "#000000",
   server: { url, cleartext: false, allowNavigation: [new URL(url).host] },
 };
 

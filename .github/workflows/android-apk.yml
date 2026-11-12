@@ -37,9 +37,10 @@ jobs:
       - name: Sincronizar Capacitor
         run: npx cap sync android
 
-      - name: Iconos de Krypton
-        continue-on-error: true
+      - name: Iconos y pantalla de inicio de Krypton
         run: |
+          sudo apt-get update -y
+          sudo apt-get install -y imagemagick
           RES=android/app/src/main/res
           for d in mdpi:48:108 hdpi:72:162 xhdpi:96:216 xxhdpi:144:324 xxxhdpi:192:432; do
             n=${d%%:*}; r=${d#*:}; a=${r%%:*}; f=${r#*:}
@@ -48,6 +49,13 @@ jobs:
             convert public/icons/icon-maskable-512.png -resize ${f}x${f} $RES/mipmap-$n/ic_launcher_foreground.png
           done
           sed -i 's/#FFFFFF/#000000/I' $RES/values/ic_launcher_background.xml
+          for f in $(find $RES -name 'splash.png'); do
+            s=$(identify -format "%wx%h" "$f")
+            w=${s%x*}; h=${s#*x}
+            m=$(( w < h ? w : h ))
+            i=$(( m * 36 / 100 ))
+            convert -size "$s" xc:black \( public/icons/icon-512.png -resize "${i}x${i}" \) -gravity center -composite "$f"
+          done
 
       - name: Compilar APK
         working-directory: android
