@@ -3,6 +3,10 @@ name: Build Krypton APK
 on:
   workflow_dispatch:
 
+permissions:
+  contents: write
+  actions: write
+
 jobs:
   apk:
     runs-on: ubuntu-latest
@@ -24,8 +28,11 @@ jobs:
       - name: Instalar dependencias
         run: npm install --legacy-peer-deps
 
+      - name: Asegurar Capacitor
+        run: npm install --no-save --legacy-peer-deps @capacitor/cli @capacitor/core @capacitor/android @capacitor/app @capacitor/browser @capacitor/local-notifications
+
       - name: Comprobar direccion
-        run: test -n "$KRYPTON_URL" || (echo "Falta la variable KRYPTON_URL en GitHub" && exit 1)
+        run: test -n "$KRYPTON_URL" || (echo "Falta KRYPTON_URL en GitHub" && exit 1)
 
       - name: Sincronizar Capacitor
         run: npx cap sync android
@@ -47,6 +54,20 @@ jobs:
         run: |
           chmod +x gradlew
           ./gradlew assembleDebug
+
+      - name: Publicar APK en la web de Krypton
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p public/downloads
+          cp android/app/build/outputs/apk/debug/app-debug.apk public/downloads/krypton.apk
+          git config user.name "krypton-ci"
+          git config user.email "ci@krypton.local"
+          git add -f public/downloads/krypton.apk
+          git commit -m "chore: nueva version del APK" || echo "sin cambios"
+          git pull --rebase origin main
+          git push origin HEAD:main
+          gh workflow run cloudflare-deploy.yml --ref main
 
       - uses: actions/upload-artifact@v4
         with:
