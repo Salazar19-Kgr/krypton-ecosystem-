@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import TypedContent from "@/components/chat/TypedContent";
+import MarusaPlan, { splitPlan } from "@/components/marusa/MarusaPlan";
 
 export type QuizQ = {
   tipo: "opcion" | "vf" | "completar" | "abierta";
@@ -86,6 +87,16 @@ export function MarusaContent({ content, bot }: { content: string; bot: boolean 
   if (!bot && content.startsWith(RESULT_MARK)) {
     const first = content.slice(RESULT_MARK.length).split("\n")[0].trim();
     return <span>{first}</span>;
+  }
+  const pl = bot ? splitPlan(content) : null;
+  if (pl) {
+    return (
+      <div>
+        {pl.before && <TypedContent content={pl.before} bot={bot} />}
+        <MarusaPlan plan={pl.plan} />
+        {pl.after && <TypedContent content={pl.after} bot={bot} />}
+      </div>
+    );
   }
   const sp = bot ? splitQuiz(content) : null;
   if (!sp) return <TypedContent content={content} bot={bot} />;
