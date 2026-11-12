@@ -31,13 +31,10 @@ export default function InstallButton() {
   return (
     <div>
       <button type="button" onClick={install} className="k-glass-button mt-5 rounded-full px-5 py-2.5 text-sm">
-        {ready ? "Instalar ahora" : "Cómo instalar"}
+        Instalar Krypton
       </button>
       {hint && (
-        <p className="mt-3 text-sm leading-6 text-white/80">
-          En Chrome toca ⋮ y elige «Instalar aplicación» o «Añadir a la pantalla de inicio». En iPhone usa
-          Compartir y «Añadir a pantalla de inicio».
-        </p>
+        <p className="mt-3 text-sm leading-6 text-white/80">Tu navegador no deja instalar con un toque (o ya la tienes instalada). Abre el menú del navegador y elige «Instalar aplicación». En iPhone: Compartir y «Añadir a pantalla de inicio».</p>
       )}
     </div>
   );
