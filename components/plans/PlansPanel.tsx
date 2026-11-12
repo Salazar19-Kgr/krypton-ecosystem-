@@ -8,10 +8,10 @@ const WA = "584245095002";
 type Plan = { id: string; name: string; price: string; tag: string; feats: string[]; soon?: string[] };
 
 const PLANS: Plan[] = [
-  { id: "free", name: "Free", price: "$0", tag: "Para conocer Krypton", feats: ["40 mensajes por día", "Core, Health (10 consultas al día) y Tools", "Lectura de fotos, PDF y archivos", "2 imágenes por día"] },
-  { id: "basic", name: "Básico", price: "$4.99", tag: "Completo para el día a día", feats: ["300 mensajes por día", "Core, Health (60 consultas al día) y Tools", "Krypton Marusa: profesor virtual con pruebas y exámenes", "Lectura de fotos, PDF y archivos", "PDF y documentos descargables", "5 imágenes por día"] },
-  { id: "pro", name: "Pro", price: "$9.99", tag: "Con todo disponible", feats: ["1000 mensajes por día", "Health: 150 consultas al día", "12 imágenes por día", "Todo lo del plan Básico"], soon: ["Prioridad en horas de alta demanda"] },
-  { id: "max", name: "Max", price: "$14.99", tag: "Disponibilidad total", feats: ["3000 mensajes por día", "Health: 400 consultas al día", "25 imágenes por día", "Acceso anticipado a Krypton Code", "Acceso a Krypton Sentinel", "Todo lo del plan Pro"], soon: ["Ver y escuchar audios y videos"] },
+  { id: "free", name: "Free", price: "$0", tag: "Para conocer Krypton", feats: ["40 mensajes al día (hasta 10 por minuto)", "Core, Tools y Health (10 consultas al día)", "Lectura de fotos, PDF y archivos", "2 imágenes al día", "10 notas de voz al día"] },
+  { id: "basic", name: "Básico", price: "$4.99", tag: "Completo para el día a día", feats: ["300 mensajes al día (hasta 15 por minuto)", "Krypton Marusa: tu profesor virtual con pruebas y exámenes", "Marusa estudia contigo con tus fotos y PDF de clase", "Health con 60 consultas al día", "PDF y documentos descargables", "5 imágenes al día", "60 notas de voz al día"] },
+  { id: "pro", name: "Pro", price: "$9.99", tag: "Para estudiar y trabajar a diario", feats: ["1000 mensajes al día (hasta 20 por minuto)", "Ideal para estudiar con Marusa casi todo el día", "Health con 150 consultas al día", "12 imágenes al día", "200 notas de voz al día"], soon: ["Prioridad en horas de alta demanda"] },
+  { id: "max", name: "Max", price: "$14.99", tag: "Para jornadas largas y trabajo intenso", feats: ["3000 mensajes al día (hasta 30 por minuto): pensado para trabajar horas extra", "Health con 400 consultas al día", "25 imágenes al día", "500 notas de voz al día", "Acceso anticipado a Krypton Code", "Acceso a Krypton Sentinel"], soon: ["Razonamiento profundo en tareas largas", "Ver y escuchar audios y videos"] },
 ];
 
 const wa = (t: string) => "https://wa.me/" + WA + "?text=" + encodeURIComponent(t);

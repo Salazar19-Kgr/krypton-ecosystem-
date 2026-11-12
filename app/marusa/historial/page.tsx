@@ -162,11 +162,11 @@ export default function MarusaHistoryPage() {
         createPortal(
           <div
             onClick={() => setDialog(null)}
-            style={{ position: "fixed", inset: 0, zIndex: 2147483000, background: "rgba(0,0,0,.6)", display: "flex", alignItems: "center", justifyContent: "center", padding: 16 }}
+            style={{ position: "fixed", inset: 0, zIndex: 2147483000, userSelect: "none", WebkitUserSelect: "none", WebkitTouchCallout: "none", background: "rgba(0,0,0,.6)", display: "flex", alignItems: "center", justifyContent: "center", padding: 16 }}
           >
             <div
               onClick={(e) => e.stopPropagation()}
-              style={{ width: "min(92vw, 22rem)", background: C.card, border: "1px solid " + C.line, borderRadius: 24, padding: 20, color: C.ink }}
+              style={{ width: "min(92vw, 22rem)", userSelect: "none", WebkitUserSelect: "none", WebkitTouchCallout: "none", background: C.card, border: "1px solid " + C.line, borderRadius: 24, padding: 20, color: C.ink }}
             >
               <p className="truncate" style={{ fontFamily: SERIF, fontSize: 18 }}>{clean(dialog.item.title)}</p>
 
