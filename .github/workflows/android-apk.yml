@@ -20,7 +20,7 @@ jobs:
           node-version: 24
           cache: npm
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: 21
@@ -82,7 +82,7 @@ jobs:
           git config user.email "ci@krypton.local"
           git add -f public/downloads/krypton.apk public/version.json
           git commit -m "chore: nueva version del APK" || echo "sin cambios"
-          git pull --rebase origin main
+          git pull --rebase --autostash origin main
           git push origin HEAD:main
           gh workflow run cloudflare-deploy.yml --ref main
 
