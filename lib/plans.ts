@@ -19,3 +19,11 @@ export const VOICE_LIMITS: Record<string, number[]> = {
   pro: [12, 200],
   max: [20, 500],
 };
+
+// imágenes: [cantidad, horas] de cada plan. Ventana móvil: pasadas las horas se libera el cupo.
+export const IMAGE_WINDOW: Record<string, [number, number]> = {
+  free: [2, 12],
+  basic: [5, 12],
+  pro: [10, 8],
+  max: [20, 8],
+};

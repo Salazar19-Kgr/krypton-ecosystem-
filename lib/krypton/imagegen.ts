@@ -1,3 +1,4 @@
+import { IMAGE_WINDOW } from "@/lib/plans";
 import { geminiKey } from "./keys";
 import { openaiImage } from "./openai";
 import { generate, UA } from "./llm";
@@ -252,23 +253,35 @@ async function cloudflareImage(prompt: string): Promise<Img> {
   return { mime: "image/jpeg", data: image };
 }
 
-/** Límite diario de imágenes por persona (por defecto 5; se cambia con IMAGE_DAILY_LIMIT). */
+/** Límite de imágenes por persona en una ventana móvil, según el plan (IMAGE_WINDOW). */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export async function createImageLimited(supabase: any, userId: string, message: string) {
-  const limit = Number(process.env.IMAGE_DAILY_LIMIT ?? 5);
+  let plan = "free";
   try {
-    const start = new Date();
-    start.setUTCHours(0, 0, 0, 0);
-    const { count } = await supabase
+    const r = await supabase.rpc("my_plan");
+    if (typeof r.data === "string") plan = r.data;
+  } catch {}
+  const [limit, hours] = IMAGE_WINDOW[plan] ?? IMAGE_WINDOW.free;
+  try {
+    const since = new Date(Date.now() - hours * 3600000).toISOString();
+    const { data } = await supabase
       .from("messages")
-      .select("id", { count: "exact", head: true })
+      .select("created_at")
       .eq("user_id", userId)
       .eq("role", "model")
       .ilike("content", "%Imagen generada%")
-      .gte("created_at", start.toISOString());
-    if ((count ?? 0) >= limit) {
+      .gte("created_at", since)
+      .order("created_at", { ascending: true })
+      .limit(500);
+    const rows = (data ?? []) as { created_at: string }[];
+    if (rows.length >= limit) {
+      const freeAt = new Date(rows[rows.length - limit].created_at).getTime() + hours * 3600000;
+      const mins = Math.max(1, Math.ceil((freeAt - Date.now()) / 60000));
+      const wait = mins >= 60 ? Math.floor(mins / 60) + " h " + (mins % 60) + " min" : mins + " min";
       return {
-        text: `Llegaste al límite de ${limit} imágenes por día. El contador se reinicia a medianoche (hora UTC). Mientras tanto puedo seguir ayudándote con todo lo demás.`,
+        text:
+          "Llegaste al límite de " + limit + " imágenes cada " + hours + " horas de tu plan. Podrás generar otra en aproximadamente " + wait +
+          ". Mientras tanto puedo seguir ayudándote con todo lo demás, o puedes mejorar tu plan en el menú ☰ Planes.",
         provider: "limite",
       };
     }
