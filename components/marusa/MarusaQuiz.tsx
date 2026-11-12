@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import TypedContent from "@/components/chat/TypedContent";
 
 export type QuizQ = {
@@ -13,6 +13,7 @@ export type QuizQ = {
 export type Quiz = { titulo?: string; preguntas: QuizQ[] };
 
 const FENCE = /```marusa-quiz\s*([\s\S]*?)```/;
+const RESULT_MARK = "[RESULTADO DE PRUEBA]";
 
 function parseQuiz(raw: string): Quiz | null {
   try {
@@ -53,6 +54,10 @@ export function splitQuiz(content: string) {
 }
 
 export function MarusaContent({ content, bot }: { content: string; bot: boolean }) {
+  if (!bot && content.startsWith(RESULT_MARK)) {
+    const first = content.slice(RESULT_MARK.length).split("\n")[0].trim();
+    return <span>{first}</span>;
+  }
   const sp = bot ? splitQuiz(content) : null;
   if (!sp) return <TypedContent content={content} bot={bot} />;
   return (
@@ -98,6 +103,20 @@ export default function MarusaQuiz({ quiz }: { quiz: Quiz }) {
     .map((qq, k) => ({ qq, k, a: answers[k] }))
     .filter((x) => x.a !== null && x.a !== x.qq.correcta);
 
+  const sent = useRef(false);
+  useEffect(() => {
+    if (!done || sent.current) return;
+    sent.current = true;
+    const okList = qs.map((qq, k) => (answers[k] === qq.correcta ? k + 1 : 0)).filter((n) => n > 0);
+    const detail = wrong
+      .map((w) => "Pregunta " + (w.k + 1) + ": «" + w.qq.enunciado + "». Elegí «" + (w.a !== null ? w.qq.opciones[w.a] : "") + "» y la correcta era «" + w.qq.opciones[w.qq.correcta] + "».")
+      .join("\n");
+    ask(
+      RESULT_MARK + " «" + (quiz.titulo ?? "de práctica") + "»: " + nota + "/20 (" + correct + " de " + total + " correctas).\n" +
+        (okList.length ? "Acerté las preguntas: " + okList.join(", ") + ".\n" : "") + detail
+    );
+  }, [done]);
+
   function pick(n: number) {
     if (answered) return;
     setAnswers((prev) => prev.map((a, k) => (k === i ? n : a)));
@@ -115,6 +134,7 @@ export default function MarusaQuiz({ quiz }: { quiz: Quiz }) {
     setAnswers(qs.map(() => null));
     setHint(false);
     setDone(false);
+    sent.current = false;
   }
   function refuerzo() {
     const fails = wrong.map((w) => (w.k + 1) + ") " + w.qq.enunciado).join(" | ");
@@ -159,22 +179,10 @@ export default function MarusaQuiz({ quiz }: { quiz: Quiz }) {
             ))}
           </div>
         )}
-        <div style={{ display: "flex", gap: 10, marginTop: 16, flexWrap: "wrap" }}>
-          {wrong.length > 0 ? (
-            <button type="button" onClick={refuerzo} style={{ background: C.accent, color: "#1f1e1d", borderRadius: 999, padding: "10px 18px", fontSize: 14, fontWeight: 600 }}>
-              Plan de refuerzo
-            </button>
-          ) : (
-            <button
-              type="button"
-              onClick={() => ask("Hazme otra prueba del mismo tema, con preguntas nuevas y un poco más difíciles.")}
-              style={{ background: C.accent, color: "#1f1e1d", borderRadius: 999, padding: "10px 18px", fontSize: 14, fontWeight: 600 }}
-            >
-              Otra más difícil
-            </button>
-          )}
-          <button type="button" onClick={reset} style={{ border: "1px solid " + C.line, color: C.ink, borderRadius: 999, padding: "10px 18px", fontSize: 14 }}>
-            Repetir
+        <div style={{ marginTop: 14 }}>
+          <p style={{ color: C.mute, fontSize: 13, whiteSpace: "nowrap", flexShrink: 0 }}>MARUSA está revisando tus respuestas y te escribe abajo…</p>
+          <button type="button" onClick={reset} style={{ marginTop: 10, border: "1px solid " + C.line, color: C.ink, borderRadius: 999, padding: "8px 16px", fontSize: 13 }}>
+            Repetir la prueba
           </button>
         </div>
       </div>
