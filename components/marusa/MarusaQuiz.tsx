@@ -175,7 +175,7 @@ export default function MarusaQuiz({ quiz }: { quiz: Quiz }) {
     sent.current = true;
     const okList = qs.map((_, k) => (isOk(k) ? k + 1 : 0)).filter((n) => n > 0);
     const openDetail = opens.length
-      ? "\n" + opens.map((o) => "Pregunta " + (o.k + 1) + " (abierta): «" + o.qq.enunciado + "». Mi respuesta: «" + (texts[o.k] ?? "") + "»." + (o.qq.respuesta ? " Puntos clave esperados: " + o.qq.respuesta + "." : "")).join("\n") + "\nEvalúa mis respuestas abiertas como profesora: dime qué estuvo bien, qué me falta y corrígeme con claridad; si hay abiertas, al final dame mi nota global."
+      ? "\n" + opens.map((o) => "Pregunta " + (o.k + 1) + " (abierta): «" + o.qq.enunciado + "». Mi respuesta: «" + (texts[o.k] ?? "") + "»." + (o.qq.respuesta ? " Puntos clave esperados: " + o.qq.respuesta + "." : "")).join("\n") + "\nEvalúa mis respuestas abiertas como profesor: dime qué estuvo bien, qué me falta y corrígeme con claridad; si hay abiertas, al final dame mi nota global."
       : "";
     const detail = wrong
       .map((w) => "Pregunta " + (w.k + 1) + ": «" + w.qq.enunciado + "». Respondí «" + given(w.k) + "» y lo correcto era «" + rightText(w.k) + "».")
