@@ -24,41 +24,17 @@ export default function DownloadPage() {
         </Link>
 
         <p className="krypton-eyebrow mt-10">DESCARGAR</p>
-        <h1 className="mt-4 text-4xl font-light sm:text-5xl">Krypton para Android</h1>
+        <h1 className="mt-4 text-4xl font-light sm:text-5xl">Instala Krypton</h1>
         <p className="mt-4 text-sm leading-7 text-white/80">
           La app se actualiza sola: cada mejora que publicamos llega a tu teléfono sin que tengas que descargar nada otra vez.
         </p>
 
         <div className="mt-8 space-y-4">
           <div className="k-glass-card rounded-3xl p-6">
-            <p className="krypton-eyebrow">ANDROID</p>
-            <h2 className="mt-3 text-lg font-medium">Descargar el APK</h2>
-            {info?.apk ? (
-              <>
-                <p className="mt-2 text-sm leading-6 text-white/75">
-                  Versión {info.version}
-                  {info.apkSizeMB ? ` · ${info.apkSizeMB} MB` : ""}
-                  {info.notes ? ` · ${info.notes}` : ""}
-                </p>
-                <a href={info.apk} download className="k-glass-button mt-5 inline-flex rounded-full px-5 py-2.5 text-sm">
-                  Descargar APK
-                </a>
-              </>
-            ) : (
-              <p className="mt-2 text-sm leading-6 text-white/75">El APK estará disponible muy pronto.</p>
-            )}
-            <ol className="mt-5 list-decimal space-y-1 pl-5 text-sm leading-6 text-white/75">
-              <li>Descarga el archivo y ábrelo.</li>
-              <li>Si Android lo pide, permite «Instalar apps desconocidas» para tu navegador.</li>
-              <li>Abre Krypton e inicia sesión con Google.</li>
-            </ol>
-          </div>
-
-          <div className="k-glass-card rounded-3xl p-6">
-            <p className="krypton-eyebrow">IPHONE Y OTROS</p>
-            <h2 className="mt-3 text-lg font-medium">Instalar desde el navegador</h2>
+            <p className="krypton-eyebrow">INSTALAR</p>
+            <h2 className="mt-3 text-lg font-medium">Instalar la app de Krypton</h2>
             <p className="mt-2 text-sm leading-6 text-white/75">
-              Si no puedes usar el APK, instala Krypton desde tu navegador. Siempre abre la versión más nueva.
+              Instálala con un toque desde tu navegador. Se abre como una app, a pantalla completa, y siempre tiene la versión más nueva.
             </p>
             <InstallButton />
           </div>
