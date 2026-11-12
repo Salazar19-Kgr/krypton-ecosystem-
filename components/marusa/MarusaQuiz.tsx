@@ -4,9 +4,12 @@ import { useEffect, useRef, useState } from "react";
 import TypedContent from "@/components/chat/TypedContent";
 
 export type QuizQ = {
+  tipo: "opcion" | "vf" | "completar";
   enunciado: string;
   opciones: string[];
   correcta: number;
+  respuesta?: string;
+  aceptadas?: string[];
   pista?: string;
   explicacion?: string;
 };
@@ -23,16 +26,36 @@ function parseQuiz(raw: string): Quiz | null {
     for (const p of d.preguntas.slice(0, 20) as Record<string, unknown>[]) {
       if (!p || typeof p !== "object") continue;
       const en = p.enunciado;
+      if (typeof en !== "string" || !en.trim()) continue;
+      const tipo = String(p.tipo ?? "opcion").toLowerCase();
+      const pista = typeof p.pista === "string" ? p.pista : undefined;
+      const explicacion = typeof p.explicacion === "string" ? p.explicacion : undefined;
+
+      if (tipo === "completar") {
+        const r = typeof p.respuesta === "string" ? p.respuesta.trim() : "";
+        if (!r) continue;
+        const alt = Array.isArray(p.aceptadas) ? (p.aceptadas as unknown[]).map((x) => String(x)) : [];
+        preguntas.push({ tipo: "completar", enunciado: en, opciones: [], correcta: 0, respuesta: r, aceptadas: alt, pista, explicacion });
+        continue;
+      }
+
+      if (tipo === "vf") {
+        const v = p.correcta;
+        let c = -1;
+        if (typeof v === "boolean") c = v ? 0 : 1;
+        else if (typeof v === "string") {
+          const t = v.toLowerCase();
+          c = t.startsWith("v") || t === "true" ? 0 : t.startsWith("f") ? 1 : -1;
+        } else if (typeof v === "number" && (v === 0 || v === 1)) c = v;
+        if (c < 0) continue;
+        preguntas.push({ tipo: "vf", enunciado: en, opciones: ["Verdadero", "Falso"], correcta: c, pista, explicacion });
+        continue;
+      }
+
       const ops = Array.isArray(p.opciones) ? (p.opciones as unknown[]).map((o) => String(o)).slice(0, 6) : [];
       const c = Number(p.correcta);
-      if (typeof en !== "string" || ops.length < 2 || !Number.isInteger(c) || c < 0 || c >= ops.length) continue;
-      preguntas.push({
-        enunciado: en,
-        opciones: ops,
-        correcta: c,
-        pista: typeof p.pista === "string" ? p.pista : undefined,
-        explicacion: typeof p.explicacion === "string" ? p.explicacion : undefined,
-      });
+      if (ops.length < 2 || !Number.isInteger(c) || c < 0 || c >= ops.length) continue;
+      preguntas.push({ tipo: "opcion", enunciado: en, opciones: ops, correcta: c, pista, explicacion });
     }
     if (!preguntas.length) return null;
     return { titulo: typeof d.titulo === "string" ? d.titulo : undefined, preguntas };
@@ -81,6 +104,22 @@ const C = {
 const LETTERS = ["A", "B", "C", "D", "E", "F"];
 const SERIF = 'Georgia, "Times New Roman", serif';
 
+function norm(t: string) {
+  return t
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9\s]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+function matches(text: string, q: QuizQ) {
+  const t = norm(text);
+  if (!t) return false;
+  const targets = [q.respuesta ?? "", ...(q.aceptadas ?? [])].map(norm).filter(Boolean);
+  return targets.some((o) => t === o || (o.length >= 4 && (" " + t + " ").includes(" " + o + " ")));
+}
+
 function ask(t: string) {
   window.dispatchEvent(new CustomEvent("marusa-ask", { detail: t }));
 }
@@ -90,26 +129,34 @@ export default function MarusaQuiz({ quiz }: { quiz: Quiz }) {
   const total = qs.length;
   const [i, setI] = useState(0);
   const [answers, setAnswers] = useState<(number | null)[]>(() => qs.map(() => null));
+  const [texts, setTexts] = useState<(string | null)[]>(() => qs.map(() => null));
+  const [draft, setDraft] = useState("");
   const [hint, setHint] = useState(false);
   const [done, setDone] = useState(false);
 
+  const isDone = (k: number) => (qs[k].tipo === "completar" ? texts[k] !== null : answers[k] !== null);
+  const isOk = (k: number) =>
+    qs[k].tipo === "completar" ? texts[k] !== null && matches(texts[k] as string, qs[k]) : answers[k] === qs[k].correcta;
+  const given = (k: number) =>
+    qs[k].tipo === "completar" ? texts[k] ?? "" : answers[k] !== null ? qs[k].opciones[answers[k] as number] : "";
+  const rightText = (k: number) =>
+    qs[k].tipo === "completar" ? qs[k].respuesta ?? "" : qs[k].opciones[qs[k].correcta];
+
   const q = qs[i];
-  const chosen = answers[i];
-  const answered = chosen !== null;
-  const correct = answers.filter((a, k) => a === qs[k].correcta).length;
+  const answered = isDone(i);
+  const ok = answered && isOk(i);
+  const correct = qs.filter((_, k) => isOk(k)).length;
   const nota = Math.round((correct / total) * 200) / 10;
   const pct = Math.round((correct / total) * 100);
-  const wrong = qs
-    .map((qq, k) => ({ qq, k, a: answers[k] }))
-    .filter((x) => x.a !== null && x.a !== x.qq.correcta);
+  const wrong = qs.map((qq, k) => ({ qq, k })).filter((x) => isDone(x.k) && !isOk(x.k));
 
   const sent = useRef(false);
   useEffect(() => {
     if (!done || sent.current) return;
     sent.current = true;
-    const okList = qs.map((qq, k) => (answers[k] === qq.correcta ? k + 1 : 0)).filter((n) => n > 0);
+    const okList = qs.map((_, k) => (isOk(k) ? k + 1 : 0)).filter((n) => n > 0);
     const detail = wrong
-      .map((w) => "Pregunta " + (w.k + 1) + ": «" + w.qq.enunciado + "». Elegí «" + (w.a !== null ? w.qq.opciones[w.a] : "") + "» y la correcta era «" + w.qq.opciones[w.qq.correcta] + "».")
+      .map((w) => "Pregunta " + (w.k + 1) + ": «" + w.qq.enunciado + "». Respondí «" + given(w.k) + "» y lo correcto era «" + rightText(w.k) + "».")
       .join("\n");
     ask(
       RESULT_MARK + " «" + (quiz.titulo ?? "de práctica") + "»: " + nota + "/20 (" + correct + " de " + total + " correctas).\n" +
@@ -121,27 +168,28 @@ export default function MarusaQuiz({ quiz }: { quiz: Quiz }) {
     if (answered) return;
     setAnswers((prev) => prev.map((a, k) => (k === i ? n : a)));
   }
+  function submitText() {
+    const t = draft.trim();
+    if (!t || answered) return;
+    setTexts((prev) => prev.map((x, k) => (k === i ? t : x)));
+  }
   function next() {
     if (i + 1 >= total) {
       setDone(true);
     } else {
       setI(i + 1);
       setHint(false);
+      setDraft("");
     }
   }
   function reset() {
     setI(0);
     setAnswers(qs.map(() => null));
+    setTexts(qs.map(() => null));
+    setDraft("");
     setHint(false);
     setDone(false);
     sent.current = false;
-  }
-  function refuerzo() {
-    const fails = wrong.map((w) => (w.k + 1) + ") " + w.qq.enunciado).join(" | ");
-    ask(
-      "Terminé la prueba «" + (quiz.titulo ?? "de práctica") + "» y saqué " + nota + "/20. Fallé: " + fails +
-        ". Explícame lo que me falta y dame un plan de refuerzo corto."
-    );
   }
 
   const box: React.CSSProperties = {
@@ -154,7 +202,8 @@ export default function MarusaQuiz({ quiz }: { quiz: Quiz }) {
   };
 
   if (done) {
-    const msg = pct >= 90 ? "¡Excelente trabajo!" : pct >= 70 ? "Muy bien, vas por buen camino." : pct >= 50 ? "Buen intento, hay que reforzar algunos puntos." : "No pasa nada: vamos a repasar paso a paso.";
+    const msg =
+      pct >= 90 ? "¡Excelente trabajo!" : pct >= 70 ? "Muy bien, vas por buen camino." : pct >= 50 ? "Buen intento, hay que reforzar algunos puntos." : "No pasa nada: vamos a repasar paso a paso.";
     return (
       <div style={box}>
         <p style={{ color: C.accent, fontSize: 11, letterSpacing: ".25em" }}>RESULTADO</p>
@@ -172,7 +221,8 @@ export default function MarusaQuiz({ quiz }: { quiz: Quiz }) {
                   {w.k + 1}. {w.qq.enunciado}
                 </p>
                 <p style={{ color: C.ok, marginTop: 2 }}>
-                  Correcta: {LETTERS[w.qq.correcta]}. {w.qq.opciones[w.qq.correcta]}
+                  Correcta: {w.qq.tipo === "opcion" ? LETTERS[w.qq.correcta] + ". " : ""}
+                  {rightText(w.k)}
                 </p>
                 {w.qq.explicacion && <p style={{ color: C.mute, marginTop: 2 }}>{w.qq.explicacion}</p>}
               </div>
@@ -180,7 +230,7 @@ export default function MarusaQuiz({ quiz }: { quiz: Quiz }) {
           </div>
         )}
         <div style={{ marginTop: 14 }}>
-          <p style={{ color: C.mute, fontSize: 13, whiteSpace: "nowrap", flexShrink: 0 }}>MARUSA está revisando tus respuestas y te escribe abajo…</p>
+          <p style={{ color: C.mute, fontSize: 13 }}>MARUSA está revisando tus respuestas y te escribe abajo…</p>
           <button type="button" onClick={reset} style={{ marginTop: 10, border: "1px solid " + C.line, color: C.ink, borderRadius: 999, padding: "8px 16px", fontSize: 13 }}>
             Repetir la prueba
           </button>
@@ -189,11 +239,14 @@ export default function MarusaQuiz({ quiz }: { quiz: Quiz }) {
     );
   }
 
+  const label =
+    q.tipo === "completar" ? "«" + (q.respuesta ?? "") + "»" : q.tipo === "vf" ? q.opciones[q.correcta] : "la " + LETTERS[q.correcta];
+
   return (
     <div style={box}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
         <p style={{ color: C.accent, fontSize: 11, letterSpacing: ".2em", textTransform: "uppercase" }}>{quiz.titulo ?? "Prueba"}</p>
-        <p style={{ color: C.mute, fontSize: 13 }}>
+        <p style={{ color: C.mute, fontSize: 13, whiteSpace: "nowrap", flexShrink: 0 }}>
           {i + 1} de {total}
         </p>
       </div>
@@ -201,39 +254,78 @@ export default function MarusaQuiz({ quiz }: { quiz: Quiz }) {
         <div style={{ height: 4, borderRadius: 4, background: C.accent, width: ((i + (answered ? 1 : 0)) / total) * 100 + "%", transition: "width .3s" }} />
       </div>
 
-      <p style={{ fontFamily: SERIF, fontSize: 19, lineHeight: 1.45, marginTop: 16 }}>{q.enunciado}</p>
+      <p style={{ color: C.mute, fontSize: 11, letterSpacing: ".15em", marginTop: 14 }}>
+        {q.tipo === "completar" ? "COMPLETA LA FRASE" : q.tipo === "vf" ? "VERDADERO O FALSO" : "ELIGE UNA OPCIÓN"}
+      </p>
+      <p style={{ fontFamily: SERIF, fontSize: 19, lineHeight: 1.45, marginTop: 6 }}>{q.enunciado}</p>
 
-      <div style={{ display: "grid", gap: 8, marginTop: 14 }}>
-        {q.opciones.map((op, k) => {
-          const isRight = answered && k === q.correcta;
-          const isWrong = answered && k === chosen && k !== q.correcta;
-          return (
+      {q.tipo === "completar" ? (
+        <div style={{ marginTop: 14 }}>
+          <input
+            value={answered ? texts[i] ?? "" : draft}
+            disabled={answered}
+            onChange={(e) => setDraft(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") submitText();
+            }}
+            placeholder="Escribe tu respuesta"
+            className="select-text"
+            style={{
+              width: "100%",
+              background: "#2d2c2a",
+              border: "1px solid " + (answered ? (ok ? C.ok : C.bad) : C.line),
+              borderRadius: 14,
+              padding: "12px 14px",
+              color: C.ink,
+              fontSize: 16,
+              userSelect: "text",
+            }}
+          />
+          {!answered && (
             <button
-              key={k}
               type="button"
-              onClick={() => pick(k)}
-              style={{
-                display: "flex",
-                gap: 10,
-                alignItems: "flex-start",
-                textAlign: "left",
-                width: "100%",
-                padding: "12px 14px",
-                borderRadius: 14,
-                fontSize: 15,
-                lineHeight: 1.4,
-                color: C.ink,
-                border: "1px solid " + (isRight ? C.ok : isWrong ? C.bad : C.line),
-                background: isRight ? "rgba(90,164,105,.15)" : isWrong ? "rgba(217,105,95,.15)" : "#2d2c2a",
-                opacity: answered && !isRight && !isWrong ? 0.6 : 1,
-              }}
+              onClick={submitText}
+              disabled={!draft.trim()}
+              style={{ marginTop: 10, background: C.accent, color: "#1f1e1d", borderRadius: 999, padding: "10px 22px", fontSize: 14, fontWeight: 600, opacity: draft.trim() ? 1 : 0.5 }}
             >
-              <span style={{ color: isRight ? C.ok : isWrong ? C.bad : C.mute, fontWeight: 600 }}>{LETTERS[k]}</span>
-              <span>{op}</span>
+              Comprobar
             </button>
-          );
-        })}
-      </div>
+          )}
+        </div>
+      ) : (
+        <div style={{ display: "grid", gap: 8, marginTop: 14, gridTemplateColumns: q.tipo === "vf" ? "1fr 1fr" : "1fr" }}>
+          {q.opciones.map((op, k) => {
+            const isRight = answered && k === q.correcta;
+            const isWrong = answered && k === answers[i] && k !== q.correcta;
+            return (
+              <button
+                key={k}
+                type="button"
+                onClick={() => pick(k)}
+                style={{
+                  display: "flex",
+                  gap: 10,
+                  alignItems: "flex-start",
+                  justifyContent: q.tipo === "vf" ? "center" : "flex-start",
+                  textAlign: q.tipo === "vf" ? "center" : "left",
+                  width: "100%",
+                  padding: "12px 14px",
+                  borderRadius: 14,
+                  fontSize: 15,
+                  lineHeight: 1.4,
+                  color: C.ink,
+                  border: "1px solid " + (isRight ? C.ok : isWrong ? C.bad : C.line),
+                  background: isRight ? "rgba(90,164,105,.15)" : isWrong ? "rgba(217,105,95,.15)" : "#2d2c2a",
+                  opacity: answered && !isRight && !isWrong ? 0.6 : 1,
+                }}
+              >
+                {q.tipo === "opcion" && <span style={{ color: isRight ? C.ok : isWrong ? C.bad : C.mute, fontWeight: 600 }}>{LETTERS[k]}</span>}
+                <span>{op}</span>
+              </button>
+            );
+          })}
+        </div>
+      )}
 
       {!answered && q.pista && (
         <div style={{ marginTop: 12 }}>
@@ -246,9 +338,7 @@ export default function MarusaQuiz({ quiz }: { quiz: Quiz }) {
 
       {answered && (
         <div style={{ marginTop: 14, fontSize: 14, lineHeight: 1.55 }}>
-          <p style={{ color: chosen === q.correcta ? C.ok : C.bad, fontWeight: 600 }}>
-            {chosen === q.correcta ? "¡Correcto!" : "Casi. La correcta es la " + LETTERS[q.correcta] + "."}
-          </p>
+          <p style={{ color: ok ? C.ok : C.bad, fontWeight: 600 }}>{ok ? "¡Correcto!" : "Casi. Lo correcto es " + label + "."}</p>
           {q.explicacion && <p style={{ color: C.mute, marginTop: 4 }}>{q.explicacion}</p>}
           <button
             type="button"

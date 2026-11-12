@@ -37,7 +37,7 @@ export default function MarusaCard() {
       <button type="button" onClick={() => setOpen(true)} className="k-glass-card block w-full rounded-3xl p-6 text-left">
         <div className="flex items-center justify-between">
           <p className="krypton-eyebrow">KRYPTON MARUSA</p>
-          <span className="rounded-full bg-fuchsia-200/25 px-3 py-1 text-[10px] tracking-wide">Desde Básico</span>
+          <span className="rounded-full bg-fuchsia-200/25 px-3 py-1 text-[10px] tracking-wide">Conocimiento</span>
         </div>
         <h3 className="mt-4 text-lg font-medium">Tu profesor virtual</h3>
         <p className="mt-2 text-sm leading-6 text-white/75">
