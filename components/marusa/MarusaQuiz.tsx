@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import TypedContent from "@/components/chat/TypedContent";
 
 export type QuizQ = {
-  tipo: "opcion" | "vf" | "completar";
+  tipo: "opcion" | "vf" | "completar" | "abierta";
   enunciado: string;
   opciones: string[];
   correcta: number;
@@ -30,6 +30,12 @@ function parseQuiz(raw: string): Quiz | null {
       const tipo = String(p.tipo ?? "opcion").toLowerCase();
       const pista = typeof p.pista === "string" ? p.pista : undefined;
       const explicacion = typeof p.explicacion === "string" ? p.explicacion : undefined;
+
+      if (tipo === "abierta") {
+        const r = typeof p.respuesta === "string" ? p.respuesta.trim() : "";
+        preguntas.push({ tipo: "abierta", enunciado: en, opciones: [], correcta: 0, respuesta: r || undefined, pista, explicacion });
+        continue;
+      }
 
       if (tipo === "completar") {
         const r = typeof p.respuesta === "string" ? p.respuesta.trim() : "";
@@ -134,9 +140,9 @@ export default function MarusaQuiz({ quiz }: { quiz: Quiz }) {
   const [hint, setHint] = useState(false);
   const [done, setDone] = useState(false);
 
-  const isDone = (k: number) => (qs[k].tipo === "completar" ? texts[k] !== null : answers[k] !== null);
+  const isDone = (k: number) => (qs[k].tipo === "completar" || qs[k].tipo === "abierta" ? texts[k] !== null : answers[k] !== null);
   const isOk = (k: number) =>
-    qs[k].tipo === "completar" ? texts[k] !== null && matches(texts[k] as string, qs[k]) : answers[k] === qs[k].correcta;
+    qs[k].tipo === "abierta" ? false : qs[k].tipo === "completar" ? texts[k] !== null && matches(texts[k] as string, qs[k]) : answers[k] === qs[k].correcta;
   const given = (k: number) =>
     qs[k].tipo === "completar" ? texts[k] ?? "" : answers[k] !== null ? qs[k].opciones[answers[k] as number] : "";
   const rightText = (k: number) =>
@@ -146,20 +152,25 @@ export default function MarusaQuiz({ quiz }: { quiz: Quiz }) {
   const answered = isDone(i);
   const ok = answered && isOk(i);
   const correct = qs.filter((_, k) => isOk(k)).length;
-  const nota = Math.round((correct / total) * 200) / 10;
-  const pct = Math.round((correct / total) * 100);
-  const wrong = qs.map((qq, k) => ({ qq, k })).filter((x) => isDone(x.k) && !isOk(x.k));
+  const gtotal = qs.filter((x) => x.tipo !== "abierta").length;
+  const opens = qs.map((qq, k) => ({ qq, k })).filter((x) => x.qq.tipo === "abierta");
+  const nota = gtotal ? Math.round((correct / gtotal) * 200) / 10 : 0;
+  const pct = gtotal ? Math.round((correct / gtotal) * 100) : 0;
+  const wrong = qs.map((qq, k) => ({ qq, k })).filter((x) => x.qq.tipo !== "abierta" && isDone(x.k) && !isOk(x.k));
 
   const sent = useRef(false);
   useEffect(() => {
     if (!done || sent.current) return;
     sent.current = true;
     const okList = qs.map((_, k) => (isOk(k) ? k + 1 : 0)).filter((n) => n > 0);
+    const openDetail = opens.length
+      ? "\n" + opens.map((o) => "Pregunta " + (o.k + 1) + " (abierta): «" + o.qq.enunciado + "». Mi respuesta: «" + (texts[o.k] ?? "") + "»." + (o.qq.respuesta ? " Puntos clave esperados: " + o.qq.respuesta + "." : "")).join("\n") + "\nEvalúa mis respuestas abiertas como profesora: dime qué estuvo bien, qué me falta y corrígeme con claridad; si hay abiertas, al final dame mi nota global."
+      : "";
     const detail = wrong
       .map((w) => "Pregunta " + (w.k + 1) + ": «" + w.qq.enunciado + "». Respondí «" + given(w.k) + "» y lo correcto era «" + rightText(w.k) + "».")
-      .join("\n");
+      .join("\n") + openDetail;
     ask(
-      RESULT_MARK + " «" + (quiz.titulo ?? "de práctica") + "»: " + nota + "/20 (" + correct + " de " + total + " correctas).\n" +
+      RESULT_MARK + " «" + (quiz.titulo ?? "de práctica") + "»: " + (gtotal ? nota + "/20 (" + correct + " de " + gtotal + " correctas).\n" : "(prueba de preguntas abiertas).\n") +
         (okList.length ? "Acerté las preguntas: " + okList.join(", ") + ".\n" : "") + detail
     );
   }, [done]);
@@ -203,13 +214,13 @@ export default function MarusaQuiz({ quiz }: { quiz: Quiz }) {
 
   if (done) {
     const msg =
-      pct >= 90 ? "¡Excelente trabajo!" : pct >= 70 ? "Muy bien, vas por buen camino." : pct >= 50 ? "Buen intento, hay que reforzar algunos puntos." : "No pasa nada: vamos a repasar paso a paso.";
+      !gtotal ? "Gracias por responder con tus palabras." : pct >= 90 ? "¡Excelente trabajo!" : pct >= 70 ? "Muy bien, vas por buen camino." : pct >= 50 ? "Buen intento, hay que reforzar algunos puntos." : "No pasa nada: vamos a repasar paso a paso.";
     return (
       <div style={box}>
         <p style={{ color: C.accent, fontSize: 11, letterSpacing: ".25em" }}>RESULTADO</p>
-        <p style={{ fontFamily: SERIF, fontSize: 48, lineHeight: 1.1, marginTop: 6 }}>{nota}/20</p>
+        <p style={{ fontFamily: SERIF, fontSize: 48, lineHeight: 1.1, marginTop: 6 }}>{gtotal ? nota + "/20" : "Listo"}</p>
         <p style={{ color: C.mute, fontSize: 14, marginTop: 4 }}>
-          {correct} de {total} correctas · {pct} %
+          {gtotal ? correct + " de " + gtotal + " correctas · " + pct + " %" : opens.length + " respuestas abiertas"}
         </p>
         <p style={{ marginTop: 10, fontSize: 15 }}>{msg}</p>
         {wrong.length > 0 && (
@@ -255,11 +266,11 @@ export default function MarusaQuiz({ quiz }: { quiz: Quiz }) {
       </div>
 
       <p style={{ color: C.mute, fontSize: 11, letterSpacing: ".15em", marginTop: 14 }}>
-        {q.tipo === "completar" ? "COMPLETA LA FRASE" : q.tipo === "vf" ? "VERDADERO O FALSO" : "ELIGE UNA OPCIÓN"}
+        {q.tipo === "abierta" ? "RESPONDE CON TUS PALABRAS" : q.tipo === "completar" ? "COMPLETA LA FRASE" : q.tipo === "vf" ? "VERDADERO O FALSO" : "ELIGE UNA OPCIÓN"}
       </p>
       <p style={{ fontFamily: SERIF, fontSize: 19, lineHeight: 1.45, marginTop: 6 }}>{q.enunciado}</p>
 
-      {q.tipo === "completar" ? (
+      {q.tipo === "completar" || q.tipo === "abierta" ? (
         <div style={{ marginTop: 14 }}>
           <input
             value={answered ? texts[i] ?? "" : draft}
@@ -268,12 +279,12 @@ export default function MarusaQuiz({ quiz }: { quiz: Quiz }) {
             onKeyDown={(e) => {
               if (e.key === "Enter") submitText();
             }}
-            placeholder="Escribe tu respuesta"
+            placeholder={q.tipo === "abierta" ? "Escribe tu respuesta con tus palabras" : "Escribe tu respuesta"}
             className="select-text"
             style={{
               width: "100%",
               background: "#2d2c2a",
-              border: "1px solid " + (answered ? (ok ? C.ok : C.bad) : C.line),
+              border: "1px solid " + (answered ? (q.tipo === "abierta" ? C.accent : ok ? C.ok : C.bad) : C.line),
               borderRadius: 14,
               padding: "12px 14px",
               color: C.ink,
@@ -288,7 +299,7 @@ export default function MarusaQuiz({ quiz }: { quiz: Quiz }) {
               disabled={!draft.trim()}
               style={{ marginTop: 10, background: C.accent, color: "#1f1e1d", borderRadius: 999, padding: "10px 22px", fontSize: 14, fontWeight: 600, opacity: draft.trim() ? 1 : 0.5 }}
             >
-              Comprobar
+              {q.tipo === "abierta" ? "Enviar respuesta" : "Comprobar"}
             </button>
           )}
         </div>
@@ -338,8 +349,8 @@ export default function MarusaQuiz({ quiz }: { quiz: Quiz }) {
 
       {answered && (
         <div style={{ marginTop: 14, fontSize: 14, lineHeight: 1.55 }}>
-          <p style={{ color: ok ? C.ok : C.bad, fontWeight: 600 }}>{ok ? "¡Correcto!" : "Casi. Lo correcto es " + label + "."}</p>
-          {q.explicacion && <p style={{ color: C.mute, marginTop: 4 }}>{q.explicacion}</p>}
+          <p style={{ color: q.tipo === "abierta" ? C.accent : ok ? C.ok : C.bad, fontWeight: 600 }}>{q.tipo === "abierta" ? "Respuesta guardada. MARUSA la evaluará contigo al terminar." : ok ? "¡Correcto!" : "Casi. Lo correcto es " + label + "."}</p>
+          {q.explicacion && q.tipo !== "abierta" && <p style={{ color: C.mute, marginTop: 4 }}>{q.explicacion}</p>}
           <button
             type="button"
             onClick={next}
