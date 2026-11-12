@@ -343,7 +343,7 @@ export default function ChatPage() {
               Nueva
             </button>
             <Link
-              href="/memory"
+              href="/marusa/historial"
               className="k-glass-button rounded-full px-4 py-2 text-xs"
             >
               <ClockIcon />
