@@ -61,9 +61,18 @@ jobs:
         run: |
           mkdir -p public/downloads
           cp android/app/build/outputs/apk/debug/app-debug.apk public/downloads/krypton.apk
+          node -e '
+          const fs = require("fs");
+          const p = "public/version.json";
+          let v = { version: "1.0.0", build: 1, notes: "" };
+          try { v = Object.assign(v, JSON.parse(fs.readFileSync(p, "utf8"))); } catch (e) {}
+          v.apk = "/downloads/krypton.apk";
+          v.apkSizeMB = Math.round(fs.statSync("public/downloads/krypton.apk").size / 1048576 * 10) / 10;
+          fs.writeFileSync(p, JSON.stringify(v, null, 2) + "\n");
+          '
           git config user.name "krypton-ci"
           git config user.email "ci@krypton.local"
-          git add -f public/downloads/krypton.apk
+          git add -f public/downloads/krypton.apk public/version.json
           git commit -m "chore: nueva version del APK" || echo "sin cambios"
           git pull --rebase origin main
           git push origin HEAD:main
