@@ -29,6 +29,7 @@ export default function DashboardPage() {
           Conversa, analiza, busca información y trabaja con Krypton desde un
           único espacio.
         </p>
+        <ModuleGuide />
 
         <div className="k-glass-panel mt-8 rounded-[2rem] p-6 sm:p-8">
           <p className="krypton-eyebrow">ESPACIO DE TRABAJO</p>
@@ -94,7 +95,6 @@ export default function DashboardPage() {
       </div>
         </div>
       </section>
-      <ModuleGuide />
       <footer className="mx-auto max-w-5xl px-5 pb-12 pt-6">
         <nav
           aria-label="Enlaces legales"
