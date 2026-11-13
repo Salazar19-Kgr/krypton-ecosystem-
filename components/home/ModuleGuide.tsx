@@ -1,7 +1,6 @@
 "use client";
 
-import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 type Goal = "core" | "marusa" | "health" | "tools";
 type Way = "write" | "file" | "voice";
@@ -63,23 +62,6 @@ function tip(goal: Goal, way: Way): string {
 export default function ModuleGuide() {
   const [goal, setGoal] = useState<Goal | null>(null);
   const [way, setWay] = useState<Way | null>(null);
-  const [seen, setSeen] = useState(false);
-
-  useEffect(() => {
-    const el = document.getElementById("guia");
-    if (el && typeof IntersectionObserver !== "undefined") {
-      const io = new IntersectionObserver(
-        (entries) => {
-          if (entries.some((e) => e.isIntersecting)) setSeen(true);
-        },
-        { threshold: 0.2 }
-      );
-      io.observe(el);
-      return () => io.disconnect();
-    }
-    setSeen(true);
-    return undefined;
-  }, []);
 
   const step = goal === null ? 0 : way === null ? 1 : 2;
   const mod = goal ? MODULES[goal] : null;
@@ -90,16 +72,6 @@ export default function ModuleGuide() {
 
   return (
     <>
-      {!seen && (
-        <button
-          type="button"
-          onClick={() => document.getElementById("guia")?.scrollIntoView({ behavior: "smooth", block: "start" })}
-          className="k-glass-button fixed bottom-6 left-1/2 z-40 -translate-x-1/2 rounded-full px-5 py-3 text-xs"
-        >
-          Encuentra tu módulo ↓
-        </button>
-      )}
-
       <section id="guia" className="mx-auto w-full max-w-3xl px-1 pb-24 pt-10 text-white">
         <div className="k-glass-panel rounded-[2.2rem] p-6 sm:p-10">
           <p className="krypton-eyebrow">TU MÓDULO</p>
@@ -171,9 +143,9 @@ export default function ModuleGuide() {
               <p className="mt-4 text-sm text-white/70">{tip(goal, way)}</p>
               <p className="mt-2 text-xs text-white/50">{mod.plan}</p>
               <div className="mt-6 flex flex-wrap items-center gap-3">
-                <Link href={mod.href} className="k-glass-button rounded-full px-6 py-3 text-sm">
-                  Entrar a {mod.name}
-                </Link>
+                <p className="text-sm text-white/80">
+                  Ábrelo desde el menú del ecosistema: <strong>{mod.name}</strong>.
+                </p>
                 <button
                   type="button"
                   onClick={reset}

@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import ModuleGuide from "@/components/home/ModuleGuide";
 
 const iconProps = {
   width: 22,
@@ -117,7 +116,6 @@ export default function Home() {
           © 2026 · Krypton Ecosystem
         </footer>
       </div>
-      <ModuleGuide />
     </main>
   );
 }
