@@ -1,5 +1,5 @@
 export type IntroControl = { stop: () => void; skip: () => void; step: (dt: number) => void };
-export type IntroOptions = { seed?: number; manual?: boolean; lite?: boolean };
+export type IntroOptions = { seed?: number; manual?: boolean; lite?: boolean; cine?: boolean };
 
 type Particle = {
   x: number;
@@ -57,6 +57,11 @@ const RAMP_PLASMA: Stop[] = [
   [0.3, 150, 215, 255],
   [0.7, 70, 140, 255],
   [1, 30, 60, 160],
+];
+const RAMP_SMOKE: Stop[] = [
+  [0, 150, 95, 60],
+  [0.35, 70, 50, 48],
+  [1, 36, 32, 38],
 ];
 
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -120,17 +125,19 @@ function makeSprite(c: [number, number, number]): HTMLCanvasElement {
   return cv;
 }
 
-let SPRITES: { fire: HTMLCanvasElement[]; plasma: HTMLCanvasElement[] } | null = null;
+let SPRITES: { fire: HTMLCanvasElement[]; plasma: HTMLCanvasElement[]; smoke: HTMLCanvasElement[] } | null = null;
 function getSprites() {
   if (!SPRITES) {
     const fire: HTMLCanvasElement[] = [];
     const plasma: HTMLCanvasElement[] = [];
+    const smoke: HTMLCanvasElement[] = [];
     for (let i = 0; i < RN; i++) {
       const u = i / (RN - 1);
       fire.push(makeSprite(rampColor(RAMP_FIRE, u)));
       plasma.push(makeSprite(rampColor(RAMP_PLASMA, u)));
+      smoke.push(makeSprite(rampColor(RAMP_SMOKE, u)));
     }
-    SPRITES = { fire, plasma };
+    SPRITES = { fire, plasma, smoke };
   }
   return SPRITES;
 }
@@ -149,6 +156,8 @@ export function playIntro(
   const rnd = mulberry32(opts.seed ?? (Date.now() & 0x7fffffff));
   const calm = prefersReduced();
   let lite = opts.lite ?? (calm || detectLite());
+  const cineOn = opts.cine === true && !calm;
+  const cine = () => cineOn && !lite;
   const spr = getSprites();
   let W = 0;
   let H = 0;
@@ -164,8 +173,9 @@ export function playIntro(
   let rays: Ray[] = [];
   const parts: Particle[] = [];
   const puffs: Puff[] = [];
+  const smokes: Puff[] = [];
   const trail: Trail[] = [];
-  const pf = () => (lite ? 0.5 : 1);
+  const pf = () => (lite ? 0.5 : cine() ? 1.25 : 1);
 
   // forma irregular de la roca y grietas incandescentes
   const ROCK: number[] = [];
@@ -302,6 +312,33 @@ export function playIntro(
     const nr = lite ? 16 : 28;
     for (let i = 0; i < nr; i++) {
       rays.push({ a: rnd() * TAU, len: 0.35 + rnd() * 0.75, w: 0.002 + rnd() * 0.005, sp: (rnd() - 0.5) * 0.12 });
+    }
+    if (cine()) {
+      for (let i = 0; i < 22; i++) {
+        const a = rnd() * TAU;
+        const sp = (120 + rnd() * 520) * u;
+        addPuff(IX(), IY(), Math.cos(a) * sp, Math.sin(a) * sp, 0.9 + rnd() * 1.1, (26 + rnd() * 54) * u, 1.6, 0.16 + rnd() * 0.14, 0, 0.97, 0, 0.25 + rnd() * 0.2);
+      }
+      for (let i = 0; i < 26; i++) {
+        const a = rnd() * TAU;
+        const sp = (20 + rnd() * 120) * u;
+        const life = 2.2 + rnd() * 1.6;
+        smokes.push({
+          x: IX() + Math.cos(a) * 20 * u,
+          y: IY() + Math.sin(a) * 20 * u,
+          vx: Math.cos(a) * sp,
+          vy: Math.sin(a) * sp,
+          life,
+          max: life,
+          size: (36 + rnd() * 60) * u,
+          grow: 1.3,
+          a: 0.4,
+          drag: 0.96,
+          buoy: 14 * u,
+          ramp: 2,
+          c0: 0,
+        });
+      }
     }
     void big;
   }
@@ -636,6 +673,174 @@ export function playIntro(
     glow(IX(), IY(), big * 0.62, "70,170,255", 0.26 * (1 - Math.exp(-e * 4)));
   }
 
+  // ---- versión cinematográfica (solo web) ----
+  const FRAGS: { lat: number; lead: number; s: number }[] = [];
+  for (let i = 0; i < 6; i++) FRAGS.push({ lat: (rnd() - 0.5) * 2, lead: rnd() - 0.35, s: 0.18 + rnd() * 0.22 });
+  const T_FRAG = 1.45;
+  let carryM = 0;
+  let bloomA: HTMLCanvasElement | null = null;
+  let bloomB: HTMLCanvasElement | null = null;
+  let snap: HTMLCanvasElement | null = null;
+
+  function emitSmoke(m: { r: number; p: number; x: number; y: number }, bx: number, by: number, nx: number, ny: number, u: number, dt: number) {
+    carryM += (1.2 + 3 * m.p) * dt * 60;
+    const n = Math.floor(carryM);
+    carryM -= n;
+    for (let i = 0; i < n; i++) {
+      const off = (rnd() - 0.5) * m.r * 1.2;
+      const life = 0.9 + rnd() * 0.9;
+      smokes.push({
+        x: m.x + nx * off,
+        y: m.y + ny * off,
+        vx: bx * (10 + rnd() * 30) * u + nx * (rnd() - 0.5) * 30 * u,
+        vy: by * (10 + rnd() * 30) * u + ny * (rnd() - 0.5) * 30 * u,
+        life,
+        max: life,
+        size: m.r * (0.9 + rnd() * 0.8),
+        grow: 2.2,
+        a: 0.5,
+        drag: 0.97,
+        buoy: 0,
+        ramp: 2,
+        c0: 0,
+      });
+    }
+  }
+
+  function drawSmoke(dt: number) {
+    const fd = dt * 60;
+    for (let i = smokes.length - 1; i >= 0; i--) {
+      const p = smokes[i];
+      p.life -= dt;
+      if (p.life <= 0) {
+        smokes.splice(i, 1);
+        continue;
+      }
+      const d = Math.pow(p.drag, fd);
+      p.vx *= d;
+      p.vy *= d;
+      p.vy -= p.buoy * dt;
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      const u = 1 - p.life / p.max;
+      const r = p.size * (1 + p.grow * u);
+      const a = p.a * Math.pow(1 - u, 1.2) * Math.min(1, u * 8 + 0.1);
+      if (a < 0.01) continue;
+      g.globalAlpha = a > 1 ? 1 : a;
+      g.drawImage(spr.smoke[Math.min(RN - 1, Math.floor(u * RN))], p.x - r, p.y - r, r * 2, r * 2);
+    }
+    g.globalAlpha = 1;
+  }
+
+  function drawFragments() {
+    if (t < T_FRAG || t >= T_IMPACT) return;
+    const m = meteorAt(t);
+    const dx = IX() - SX();
+    const dy = IY() - SY();
+    const len = Math.hypot(dx, dy) || 1;
+    const dirx = dx / len;
+    const diry = dy / len;
+    const nx = -diry;
+    const ny = dirx;
+    const k = easeOut((t - T_FRAG) / 0.6);
+    const u = unit();
+    const fk = clamp(1 - (t - T_FRAG) / 0.18);
+    if (fk > 0) glow(m.x, m.y, m.r * 7, "255,230,190", 0.55 * fk);
+    for (const f of FRAGS) {
+      const sp = (m.r * 2.4 + 26 * u) * k;
+      const x = m.x + nx * f.lat * sp + dirx * f.lead * sp * 0.8;
+      const y = m.y + ny * f.lat * sp + diry * f.lead * sp * 0.8;
+      const r = m.r * f.s * 1.3;
+      glow(x, y, r * 5, "255,150,70", 0.35);
+      glow(x, y, r * 2, "255,235,200", 0.8);
+      g.fillStyle = "rgba(255,250,235,0.95)";
+      g.beginPath();
+      g.arc(x, y, r * 0.7, 0, TAU);
+      g.fill();
+      if (rnd() < 0.5) {
+        addPuff(x, y, -dirx * 40 * u + (rnd() - 0.5) * 30 * u, -diry * 40 * u + (rnd() - 0.5) * 30 * u, 0.35 + rnd() * 0.3, r * (1.2 + rnd()), 1.2, 0.5, 0, 0.95, 0, 0.1);
+      }
+    }
+  }
+
+  function drawShock() {
+    const e = t - T_IMPACT;
+    if (e < 0 || e > 1.1) return;
+    const big = Math.max(W, H);
+    const R = big * 0.8 * (1 - Math.exp(-e * 3));
+    const th = big * 0.05 * Math.exp(-e * 1.5) + 6;
+    const k = 0.05 * Math.exp(-e * 2.2);
+    if (R <= th || k < 0.002) return;
+    const cw = canvas.width;
+    const ch = canvas.height;
+    if (!snap) snap = document.createElement("canvas");
+    if (snap.width !== cw || snap.height !== ch) {
+      snap.width = cw;
+      snap.height = ch;
+    }
+    const sc = snap.getContext("2d")!;
+    sc.setTransform(1, 0, 0, 1, 0, 0);
+    sc.globalCompositeOperation = "copy";
+    sc.drawImage(canvas, 0, 0);
+    g.save();
+    g.beginPath();
+    g.arc(IX(), IY(), R + th, 0, TAU);
+    g.arc(IX(), IY(), Math.max(0, R - th), 0, TAU, true);
+    g.clip();
+    g.translate(IX(), IY());
+    g.scale(1 + k, 1 + k);
+    g.translate(-IX(), -IY());
+    g.drawImage(snap, 0, 0, W, H);
+    g.restore();
+  }
+
+  function drawBloom() {
+    const cw = canvas.width;
+    const ch = canvas.height;
+    let A = bloomA;
+    let B = bloomB;
+    if (!A || !B) {
+      A = document.createElement("canvas");
+      B = document.createElement("canvas");
+      bloomA = A;
+      bloomB = B;
+    }
+    const aw = Math.max(1, Math.round(cw / 5));
+    const ah = Math.max(1, Math.round(ch / 5));
+    const bw = Math.max(1, Math.round(cw / 14));
+    const bh = Math.max(1, Math.round(ch / 14));
+    if (A.width !== aw || A.height !== ah) {
+      A.width = aw;
+      A.height = ah;
+    }
+    if (B.width !== bw || B.height !== bh) {
+      B.width = bw;
+      B.height = bh;
+    }
+    const a = A.getContext("2d")!;
+    const b = B.getContext("2d")!;
+    a.imageSmoothingQuality = "high";
+    b.imageSmoothingQuality = "high";
+    a.globalCompositeOperation = "copy";
+    a.drawImage(canvas, 0, 0, aw, ah);
+    a.globalCompositeOperation = "multiply";
+    a.drawImage(A, 0, 0);
+    a.drawImage(A, 0, 0);
+    b.globalCompositeOperation = "copy";
+    b.drawImage(A, 0, 0, bw, bh);
+    g.save();
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.globalCompositeOperation = "lighter";
+    g.imageSmoothingQuality = "high";
+    const e = t - T_IMPACT;
+    const damp = e > 0 && e < 0.8 ? 0.3 + 0.7 * clamp(e / 0.8) : 1;
+    g.globalAlpha = 0.28 * damp;
+    g.drawImage(A, 0, 0, cw, ch);
+    g.globalAlpha = 0.34 * damp;
+    g.drawImage(B, 0, 0, cw, ch);
+    g.restore();
+  }
+
   function drawWordmark() {
     const start = T_WORD;
     if (t < start) return;
@@ -723,6 +928,7 @@ export function playIntro(
       const by = -dy / len;
       const nx = -by;
       const ny = bx;
+      if (cine()) emitSmoke(m, bx, by, nx, ny, u, dt);
 
       // estela de fuego y plasma
       carryP += (3 + 8 * m.p) * dt * 60 * pf();
@@ -772,16 +978,22 @@ export function playIntro(
       explode();
     }
 
+    if (cine()) drawSmoke(dt);
     g.globalCompositeOperation = "lighter";
     drawIllum();
     drawBeam();
     drawPuffs(dt);
     drawParticles(dt);
     drawMeteor();
+    if (cine()) drawFragments();
     drawImpact();
     g.globalCompositeOperation = "source-over";
     g.restore();
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (cine()) {
+      drawShock();
+      drawBloom();
+    }
     drawVignette();
     drawWordmark();
 

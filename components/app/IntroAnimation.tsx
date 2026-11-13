@@ -20,7 +20,7 @@ export default function IntroAnimation() {
     if (!show || !canvas.current) return;
     const root = document.documentElement;
     try {
-      control.current = playIntro(canvas.current, () => setShow(false));
+      control.current = playIntro(canvas.current, () => setShow(false), { cine: !(window.matchMedia("(display-mode: standalone),(display-mode: fullscreen)").matches || (navigator as unknown as { standalone?: boolean }).standalone === true) });
     } catch {
       setShow(false);
     }
