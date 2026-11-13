@@ -19,9 +19,16 @@ export default function IntroAnimation() {
   useEffect(() => {
     if (!show || !canvas.current) return;
     const root = document.documentElement;
-    control.current = playIntro(canvas.current, () => setShow(false));
+    try {
+      control.current = playIntro(canvas.current, () => setShow(false));
+    } catch {
+      setShow(false);
+    }
     root.removeAttribute("data-krypton-intro");
+    // tope de seguridad: la intro nunca puede dejar la app bloqueada
+    const guard = setTimeout(() => setShow(false), 7000);
     return () => {
+      clearTimeout(guard);
       control.current?.stop();
       control.current = null;
       root.removeAttribute("data-krypton-intro");

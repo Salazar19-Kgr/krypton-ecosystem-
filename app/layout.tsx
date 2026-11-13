@@ -37,7 +37,7 @@ export default function RootLayout({
         <script
           dangerouslySetInnerHTML={{
             __html:
-              '(function(){try{var q=location.search.indexOf("intro")>-1;var s=matchMedia("(display-mode: standalone),(display-mode: fullscreen)").matches||document.referrer.indexOf("android-app://")===0;var seen=sessionStorage.getItem("krypton-intro")==="1";var off=localStorage.getItem("krypton-intro-off")==="1";var rm=matchMedia("(prefers-reduced-motion: reduce)").matches;if(q||(s&&!seen&&!off&&!rm)){document.documentElement.setAttribute("data-krypton-intro","1");setTimeout(function(){document.documentElement.removeAttribute("data-krypton-intro")},6000)}}catch(e){}})();',
+              '(function(){var d=document.documentElement;function on(){d.setAttribute("data-krypton-intro","1");setTimeout(function(){d.removeAttribute("data-krypton-intro")},6500)}try{var q=location.search.indexOf("intro")>-1;var seen=sessionStorage.getItem("krypton-intro")==="1";var off=localStorage.getItem("krypton-intro-off")==="1";if(q||(!seen&&!off))on()}catch(e){on()}})();',
           }}
         />
       </head>
