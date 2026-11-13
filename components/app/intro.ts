@@ -12,16 +12,52 @@ type Particle = {
   h: number;
   s: number;
   l: number;
+  gv: number;
+};
+type Puff = {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  life: number;
+  max: number;
+  size: number;
+  grow: number;
+  a: number;
+  drag: number;
+  buoy: number;
+  ramp: number;
+  c0: number;
 };
 type Star = { x: number; y: number; r: number; ph: number; sp: number; d: number; tint: number };
 type Trail = { x: number; y: number; r: number; t: number };
+type Ray = { a: number; len: number; w: number; sp: number };
+type Stop = [number, number, number, number];
 
-const T_START = 0.45;
-const T_IMPACT = 2.15;
-const T_FADE = 4.1;
-const T_END = 4.8;
-const TRAIL_LIFE = 0.75;
+const TAU = Math.PI * 2;
+const T_START = 0.4;
+const T_IMPACT = 2.3;
+const T_WORD = 2.8;
+const T_FADE = 4.7;
+const T_END = 5.4;
+const TRAIL_LIFE = 0.4;
 const TINTS = ["210,232,255", "170,205,255", "255,226,190"];
+
+const RN = 16;
+const RAMP_FIRE: Stop[] = [
+  [0, 255, 255, 240],
+  [0.12, 255, 225, 140],
+  [0.3, 255, 160, 60],
+  [0.55, 225, 85, 30],
+  [0.8, 120, 35, 20],
+  [1, 30, 24, 26],
+];
+const RAMP_PLASMA: Stop[] = [
+  [0, 245, 252, 255],
+  [0.3, 150, 215, 255],
+  [0.7, 70, 140, 255],
+  [1, 30, 60, 160],
+];
 
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const easeOut = (v: number) => 1 - Math.pow(1 - clamp(v), 3);
@@ -55,6 +91,50 @@ function detectLite(): boolean {
   }
 }
 
+function rampColor(ramp: Stop[], u: number): [number, number, number] {
+  for (let i = 1; i < ramp.length; i++) {
+    const b = ramp[i];
+    if (u <= b[0]) {
+      const a = ramp[i - 1];
+      const k = (u - a[0]) / (b[0] - a[0] || 1);
+      return [a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k, a[3] + (b[3] - a[3]) * k];
+    }
+  }
+  const l = ramp[ramp.length - 1];
+  return [l[1], l[2], l[3]];
+}
+
+function makeSprite(c: [number, number, number]): HTMLCanvasElement {
+  const cv = document.createElement("canvas");
+  cv.width = 64;
+  cv.height = 64;
+  const x = cv.getContext("2d")!;
+  const rgb = Math.round(c[0]) + "," + Math.round(c[1]) + "," + Math.round(c[2]);
+  const gr = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+  gr.addColorStop(0, "rgba(" + rgb + ",1)");
+  gr.addColorStop(0.3, "rgba(" + rgb + ",0.6)");
+  gr.addColorStop(0.65, "rgba(" + rgb + ",0.18)");
+  gr.addColorStop(1, "rgba(" + rgb + ",0)");
+  x.fillStyle = gr;
+  x.fillRect(0, 0, 64, 64);
+  return cv;
+}
+
+let SPRITES: { fire: HTMLCanvasElement[]; plasma: HTMLCanvasElement[] } | null = null;
+function getSprites() {
+  if (!SPRITES) {
+    const fire: HTMLCanvasElement[] = [];
+    const plasma: HTMLCanvasElement[] = [];
+    for (let i = 0; i < RN; i++) {
+      const u = i / (RN - 1);
+      fire.push(makeSprite(rampColor(RAMP_FIRE, u)));
+      plasma.push(makeSprite(rampColor(RAMP_PLASMA, u)));
+    }
+    SPRITES = { fire, plasma };
+  }
+  return SPRITES;
+}
+
 export function playIntro(
   canvas: HTMLCanvasElement,
   onDone: () => void,
@@ -69,6 +149,7 @@ export function playIntro(
   const rnd = mulberry32(opts.seed ?? (Date.now() & 0x7fffffff));
   const calm = prefersReduced();
   let lite = opts.lite ?? (calm || detectLite());
+  const spr = getSprites();
   let W = 0;
   let H = 0;
   let t = 0;
@@ -80,9 +161,20 @@ export function playIntro(
   let fadeStart = T_FADE;
   let fadeEnd = T_END;
   let stars: Star[] = [];
+  let rays: Ray[] = [];
   const parts: Particle[] = [];
+  const puffs: Puff[] = [];
   const trail: Trail[] = [];
   const pf = () => (lite ? 0.5 : 1);
+
+  // forma irregular de la roca y grietas incandescentes
+  const ROCK: number[] = [];
+  for (let i = 0; i < 12; i++) ROCK.push(0.74 + rnd() * 0.46);
+  const CRACK: number[][] = [];
+  for (let i = 0; i < 6; i++) {
+    const a1 = rnd() * TAU;
+    CRACK.push([a1, 0.1 + rnd() * 0.3, a1 + (rnd() - 0.5) * 1.3, 0.65 + rnd() * 0.3]);
+  }
 
   function resize() {
     const dpr = Math.min(window.devicePixelRatio || 1, lite ? 1.5 : 2);
@@ -119,46 +211,99 @@ export function playIntro(
 
   function meteorAt(time: number) {
     const u = clamp((time - T_START) / (T_IMPACT - T_START));
-    const p = Math.pow(u, 2.3);
+    const p = Math.pow(u, 2.0);
     const x = SX() + (IX() - SX()) * p;
     const y = SY() + (IY() - SY()) * p;
-    const r = 1.4 + Math.min(W, H) * 0.06 * Math.pow(p, 1.3);
+    const r = 1.6 + Math.min(W, H) * 0.085 * Math.pow(p, 1.2);
     return { u, p, x, y, r };
   }
 
-  function spawn(x: number, y: number, vx: number, vy: number, life: number, size: number, kind: number) {
+  function spawn(x: number, y: number, vx: number, vy: number, life: number, size: number, kind: number, gv = 0) {
     let h = 195;
     let s = 90;
     let l = 68;
     if (kind === 1) {
-      h = 205;
-      s = 30;
-      l = 96;
+      h = 40 + rnd() * 15;
+      s = 100;
+      l = 90;
     } else if (kind === 2) {
-      h = 22 + rnd() * 22;
+      h = 18 + rnd() * 22;
       s = 100;
       l = 58;
     } else {
       h = 188 + rnd() * 20;
     }
-    parts.push({ x, y, vx, vy, life, max: life, size, h, s, l });
+    parts.push({ x, y, vx, vy, life, max: life, size, h, s, l, gv });
+  }
+
+  function addPuff(
+    x: number,
+    y: number,
+    vx: number,
+    vy: number,
+    life: number,
+    size: number,
+    grow: number,
+    a: number,
+    ramp: number,
+    drag: number,
+    buoy: number,
+    c0 = 0
+  ) {
+    puffs.push({ x, y, vx, vy, life, max: life, size, grow, a, drag, buoy, ramp, c0 });
   }
 
   function explode() {
     const u = unit();
-    const n1 = Math.round(260 * pf());
+    const f = pf();
+    const big = Math.max(W, H);
+    // núcleo blanco incandescente
+    addPuff(IX(), IY(), 0, 0, 0.6, 105 * u, 0.6, 0.9, 0, 1, 0);
+    addPuff(IX(), IY(), 0, 0, 1.2, 80 * u, 1.1, 0.6, 0, 1, 0, 0.08);
+    // bola de fuego turbulenta
+    const nf = Math.round(80 * f);
+    for (let i = 0; i < nf; i++) {
+      const a = rnd() * TAU;
+      const d = rnd() * 46 * u;
+      const sp = (30 + Math.pow(rnd(), 0.7) * 270) * u;
+      const life = 0.9 + rnd() * 1.6;
+      addPuff(
+        IX() + Math.cos(a) * d,
+        IY() + Math.sin(a) * d,
+        Math.cos(a) * sp,
+        Math.sin(a) * sp,
+        life,
+        (16 + rnd() * 52) * u,
+        0.9,
+        0.5,
+        0,
+        0.955,
+        22 * u,
+        0.1 + rnd() * 0.12
+      );
+    }
+    // chispas largas
+    const n1 = Math.round(340 * f);
     for (let i = 0; i < n1; i++) {
-      const a = rnd() * Math.PI * 2;
-      const sp = (60 + Math.pow(rnd(), 1.6) * 720) * u;
+      const a = rnd() * TAU;
+      const sp = (70 + Math.pow(rnd(), 1.5) * 900) * u;
       const k = rnd();
-      spawn(IX(), IY(), Math.cos(a) * sp, Math.sin(a) * sp, 0.7 + rnd() * 1.4, 0.8 + rnd() * 2.6, k < 0.45 ? 1 : k < 0.8 ? 0 : 2);
+      spawn(IX(), IY(), Math.cos(a) * sp, Math.sin(a) * sp, 0.7 + rnd() * 1.5, 0.8 + rnd() * 2.2, k < 0.4 ? 1 : k < 0.8 ? 2 : 0, 150 * u);
     }
-    const n2 = Math.round(40 * pf());
+    // fragmentos incandescentes
+    const n2 = Math.round(46 * f);
     for (let i = 0; i < n2; i++) {
-      const a = rnd() * Math.PI * 2;
-      const sp = (30 + rnd() * 160) * u;
-      spawn(IX(), IY(), Math.cos(a) * sp, Math.sin(a) * sp, 1.3 + rnd() * 1.3, 2.4 + rnd() * 2.6, 2);
+      const a = rnd() * TAU;
+      const sp = (60 + rnd() * 420) * u;
+      spawn(IX(), IY(), Math.cos(a) * sp, Math.sin(a) * sp, 1.3 + rnd() * 1.2, 2.4 + rnd() * 3, 2, 220 * u);
     }
+    // rayos de luz
+    rays = [];
+    const nr = lite ? 16 : 28;
+    for (let i = 0; i < nr; i++) {
+      rays.push({ a: rnd() * TAU, len: 0.35 + rnd() * 0.75, w: 0.002 + rnd() * 0.005, sp: (rnd() - 0.5) * 0.12 });
+    }
+    void big;
   }
 
   function drawStars() {
@@ -173,7 +318,7 @@ export function playIntro(
       const sy = cy + (st.y - cy) * sc;
       g.fillStyle = "rgba(" + TINTS[st.tint] + "," + a.toFixed(3) + ")";
       g.beginPath();
-      g.arc(sx, sy, st.r, 0, 6.2832);
+      g.arc(sx, sy, st.r, 0, TAU);
       g.fill();
       if (st.r > 1.25) {
         const L = st.r * 5 * a;
@@ -217,17 +362,27 @@ export function playIntro(
   }
 
   function glow(x: number, y: number, r: number, rgb: string, a: number) {
+    if (a <= 0.003) return;
     const gr = g.createRadialGradient(x, y, 0, x, y, r);
     gr.addColorStop(0, "rgba(" + rgb + "," + a.toFixed(3) + ")");
     gr.addColorStop(1, "rgba(" + rgb + ",0)");
     g.fillStyle = gr;
     g.beginPath();
-    g.arc(x, y, r, 0, 6.2832);
+    g.arc(x, y, r, 0, TAU);
     g.fill();
   }
 
-  // Estela continua y afilada: tres capas (halo azul, cuerpo cian, núcleo blanco)
-  function drawTrail() {
+  // la luz del meteorito ilumina el cielo a medida que se acerca
+  function drawIllum() {
+    if (t < T_START || t >= T_IMPACT) return;
+    const m = meteorAt(t);
+    const k = Math.pow(m.p, 1.4);
+    glow(m.x, m.y, Math.max(W, H) * 0.9, "255,170,110", 0.11 * k);
+    glow(m.x, m.y, Math.max(W, H) * 0.5, "110,180,255", 0.12 * k);
+  }
+
+  // hilo de plasma pegado a la cabeza
+  function drawBeam() {
     if (trail.length < 2) return;
     const head = trail[trail.length - 1];
     const tail = trail[0];
@@ -237,14 +392,13 @@ export function playIntro(
     const nx = -dy / len;
     const ny = dx / len;
     const passes = [
-      { w: 1.15, a: 0.16, rgb: "60,150,255" },
-      { w: 0.66, a: 0.32, rgb: "110,210,255" },
-      { w: 0.26, a: 0.8, rgb: "235,248,255" },
+      { w: 0.9, a: 0.14, rgb: "60,150,255" },
+      { w: 0.3, a: 0.7, rgb: "235,248,255" },
     ];
     for (const ps of passes) {
       const gr = g.createLinearGradient(head.x, head.y, tail.x, tail.y);
       gr.addColorStop(0, "rgba(" + ps.rgb + "," + ps.a.toFixed(3) + ")");
-      gr.addColorStop(0.4, "rgba(" + ps.rgb + "," + (ps.a * 0.4).toFixed(3) + ")");
+      gr.addColorStop(0.5, "rgba(" + ps.rgb + "," + (ps.a * 0.35).toFixed(3) + ")");
       gr.addColorStop(1, "rgba(" + ps.rgb + ",0)");
       g.fillStyle = gr;
       g.beginPath();
@@ -266,38 +420,118 @@ export function playIntro(
     }
   }
 
+  // nubes de fuego, plasma y humo (sprites suaves, mezcla aditiva)
+  function drawPuffs(dt: number) {
+    const fd = dt * 60;
+    for (let i = puffs.length - 1; i >= 0; i--) {
+      const p = puffs[i];
+      p.life -= dt;
+      if (p.life <= 0) {
+        puffs.splice(i, 1);
+        continue;
+      }
+      const d = Math.pow(p.drag, fd);
+      p.vx *= d;
+      p.vy *= d;
+      p.vy -= p.buoy * dt;
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      const u = 1 - p.life / p.max;
+      const r = p.size * (1 + p.grow * u);
+      const a = p.a * Math.pow(1 - u, 1.4) * Math.min(1, 0.35 + u * 10);
+      if (a < 0.01 || r < 0.6) continue;
+      const uc = p.c0 + (1 - p.c0) * u;
+      const s = (p.ramp === 0 ? spr.fire : spr.plasma)[Math.min(RN - 1, Math.floor(uc * RN))];
+      g.globalAlpha = a > 1 ? 1 : a;
+      g.drawImage(s, p.x - r, p.y - r, r * 2, r * 2);
+    }
+    g.globalAlpha = 1;
+  }
+
   function drawMeteor() {
     if (t < T_START || t >= T_IMPACT) return;
     const m = meteorAt(t);
-    const flick = 1 + 0.06 * Math.sin(t * 47) + 0.04 * Math.sin(t * 113);
-    const r = m.r * flick;
+    const r = m.r * (1 + 0.05 * Math.sin(t * 41) + 0.03 * Math.sin(t * 97));
     const ang = Math.atan2(IY() - SY(), IX() - SX());
-    glow(m.x, m.y, r * 7, "60,150,255", 0.28);
-    glow(m.x, m.y, r * 3.6, "255,160,80", 0.2);
-    glow(m.x, m.y, r * 2.2, "170,230,255", 0.7);
+    const spin = t * 1.7;
+    glow(m.x, m.y, r * 8, "70,150,255", 0.2);
+    glow(m.x, m.y, r * 4.4, "255,150,70", 0.3);
 
-    // destello horizontal tipo lente anamórfica
-    const sl = r * (7 + 9 * m.p);
+    // cono de plasma al frente (onda de choque atmosférica)
+    g.save();
+    g.translate(m.x, m.y);
+    g.rotate(ang);
+    g.scale(1, 0.6);
+    const cone = g.createRadialGradient(r * 0.8, 0, 0, r * 0.8, 0, r * 2.3);
+    cone.addColorStop(0, "rgba(220,245,255,0.7)");
+    cone.addColorStop(0.4, "rgba(120,200,255,0.25)");
+    cone.addColorStop(1, "rgba(60,120,255,0)");
+    g.fillStyle = cone;
+    g.beginPath();
+    g.arc(r * 0.8, 0, r * 2.3, 0, TAU);
+    g.fill();
+    g.restore();
+
+    // la roca: irregular, gira, caliente por delante y oscura por detrás
+    g.globalCompositeOperation = "source-over";
+    g.save();
+    g.translate(m.x, m.y);
+    g.rotate(spin);
+    g.beginPath();
+    for (let i = 0; i < ROCK.length; i++) {
+      const a = (i / ROCK.length) * TAU;
+      const rr = r * ROCK[i];
+      const px = Math.cos(a) * rr;
+      const py = Math.sin(a) * rr;
+      if (i === 0) g.moveTo(px, py);
+      else g.lineTo(px, py);
+    }
+    g.closePath();
+    const la = ang - spin;
+    const rg = g.createLinearGradient(Math.cos(la) * r * 1.1, Math.sin(la) * r * 1.1, -Math.cos(la) * r * 1.1, -Math.sin(la) * r * 1.1);
+    rg.addColorStop(0, "rgb(255,236,190)");
+    rg.addColorStop(0.35, "rgb(255,150,60)");
+    rg.addColorStop(0.7, "rgb(120,50,28)");
+    rg.addColorStop(1, "rgb(28,16,16)");
+    g.fillStyle = rg;
+    g.fill();
+    g.lineJoin = "round";
+    g.lineWidth = Math.max(1, r * 0.12);
+    g.strokeStyle = "rgba(255,190,110,0.9)";
+    g.stroke();
+    g.lineWidth = Math.max(0.6, r * 0.05);
+    g.strokeStyle = "rgba(255,170,70,0.85)";
+    g.beginPath();
+    for (const c of CRACK) {
+      g.moveTo(Math.cos(c[0]) * r * c[1], Math.sin(c[0]) * r * c[1]);
+      g.lineTo(Math.cos(c[2]) * r * c[3], Math.sin(c[2]) * r * c[3]);
+    }
+    g.stroke();
+    g.restore();
+
+    g.globalCompositeOperation = "lighter";
+    const fx = m.x + Math.cos(ang) * r * 0.55;
+    const fy = m.y + Math.sin(ang) * r * 0.55;
+    glow(fx, fy, r * 1.6, "255,240,210", 0.65);
+    glow(fx, fy, r * 0.7, "255,255,255", 0.9);
+
+    // destello horizontal de lente
+    const sl = r * (1.8 + 2.4 * m.p);
     const sg = g.createLinearGradient(m.x - sl, m.y, m.x + sl, m.y);
     sg.addColorStop(0, "rgba(120,200,255,0)");
-    sg.addColorStop(0.5, "rgba(200,240,255," + (0.3 + 0.3 * m.p).toFixed(3) + ")");
+    sg.addColorStop(0.5, "rgba(210,240,255," + (0.22 + 0.25 * m.p).toFixed(3) + ")");
     sg.addColorStop(1, "rgba(120,200,255,0)");
     g.fillStyle = sg;
     g.fillRect(m.x - sl, m.y - 0.6, sl * 2, 1.2);
 
-    // cabeza alargada en la dirección de la caída
-    g.save();
-    g.translate(m.x, m.y);
-    g.rotate(ang);
-    g.fillStyle = "rgba(190,235,255,0.9)";
-    g.beginPath();
-    g.ellipse(-r * 0.15, 0, r * 1.15, r * 0.8, 0, 0, 6.2832);
-    g.fill();
-    g.fillStyle = "rgba(255,255,255,0.98)";
-    g.beginPath();
-    g.ellipse(r * 0.05, 0, r * 0.78, r * 0.52, 0, 0, 6.2832);
-    g.fill();
-    g.restore();
+    // reflejos de lente al otro lado de la pantalla
+    const cols = ["120,255,200", "200,120,255", "255,170,90"];
+    const ks = [1.25, 1.7, 2.3];
+    for (let i = 0; i < 3; i++) {
+      const gx = m.x + (W / 2 - m.x) * ks[i];
+      const gy = m.y + (IY() - m.y) * ks[i];
+      glow(gx, gy, (16 + 9 * i) * unit(), cols[i], 0.11 * m.p * m.p);
+    }
   }
 
   function drawParticles(dt: number) {
@@ -311,6 +545,7 @@ export function playIntro(
       }
       p.vx *= f;
       p.vy *= f;
+      p.vy += p.gv * dt;
       const px = p.x;
       const py = p.y;
       p.x += p.vx * dt;
@@ -320,44 +555,89 @@ export function playIntro(
       g.lineWidth = p.size * (0.5 + 0.5 * k);
       g.lineCap = "round";
       g.beginPath();
-      g.moveTo(px - p.vx * 0.018, py - p.vy * 0.018);
+      g.moveTo(px - p.vx * 0.022, py - p.vy * 0.022);
       g.lineTo(p.x, p.y);
       g.stroke();
     }
+  }
+
+  function ring(R: number, th: number, rgb: string, a: number) {
+    if (a <= 0.004 || R <= th) return;
+    const o = R + th * 0.35;
+    const gr = g.createRadialGradient(IX(), IY(), Math.max(0, R - th), IX(), IY(), o);
+    gr.addColorStop(0, "rgba(" + rgb + ",0)");
+    gr.addColorStop(0.74, "rgba(" + rgb + "," + a.toFixed(3) + ")");
+    gr.addColorStop(1, "rgba(" + rgb + ",0)");
+    g.fillStyle = gr;
+    g.beginPath();
+    g.arc(IX(), IY(), o, 0, TAU);
+    g.fill();
   }
 
   function drawImpact() {
     if (t < T_IMPACT) return;
     const e = t - T_IMPACT;
     const fl = calm ? 0.35 : 1;
-    const fa = Math.pow(clamp(1 - e / 0.4), 1.5) * fl;
     const big = Math.max(W, H);
+    const fa = Math.pow(clamp(1 - e / 0.45), 1.5) * fl;
     if (fa > 0) {
-      glow(IX(), IY(), big * (0.3 + 0.9 * e), "255,255,255", fa * 0.95);
-      g.fillStyle = "rgba(255,255,255," + (fa * fa * 0.32).toFixed(3) + ")";
+      g.fillStyle = "rgba(255,255,255," + (fa * fa * 0.3).toFixed(3) + ")";
       g.fillRect(0, 0, W, H);
+      glow(IX(), IY(), big * (0.35 + 1.1 * e), "255,250,235", fa * 0.95);
     }
-    glow(IX(), IY(), big * 0.5, "70,170,255", 0.22 * Math.exp(-e * 1.1));
-    for (let i = 0; i < 3; i++) {
-      const d = e - i * 0.14;
-      if (d <= 0) continue;
-      const a = clamp(1 - d / 1.1) * 0.5;
-      if (a <= 0) continue;
-      g.lineWidth = 0.8 + 1.8 * clamp(1 - d / 1.2);
-      g.strokeStyle = "rgba(140,220,255," + a.toFixed(3) + ")";
-      g.beginPath();
-      g.arc(IX(), IY(), d * big * 1.0, 0, 6.2832);
-      g.stroke();
-      // segundo anillo desfasado: efecto de aberración cromática
-      g.strokeStyle = "rgba(255,120,200," + (a * 0.35).toFixed(3) + ")";
-      g.beginPath();
-      g.arc(IX(), IY(), d * big * 0.965, 0, 6.2832);
-      g.stroke();
+
+    // rayos de luz que salen del impacto
+    const ra = 0.3 * Math.exp(-e * 2.1) * (calm ? 0.5 : 1);
+    if (ra > 0.01) {
+      const grow = easeOut(e / 0.35);
+      for (const ry of rays) {
+        const aa = ry.a + e * ry.sp;
+        const L = big * ry.len * (0.3 + 0.7 * grow);
+        const wv = big * ry.w;
+        const ex = IX() + Math.cos(aa) * L;
+        const ey = IY() + Math.sin(aa) * L;
+        const gr = g.createLinearGradient(IX(), IY(), ex, ey);
+        gr.addColorStop(0, "rgba(255,238,200," + ra.toFixed(3) + ")");
+        gr.addColorStop(1, "rgba(255,190,120,0)");
+        g.fillStyle = gr;
+        g.beginPath();
+        g.moveTo(IX() + Math.cos(aa + 1.5708) * wv, IY() + Math.sin(aa + 1.5708) * wv);
+        g.lineTo(ex, ey);
+        g.lineTo(IX() + Math.cos(aa - 1.5708) * wv, IY() + Math.sin(aa - 1.5708) * wv);
+        g.closePath();
+        g.fill();
+      }
     }
+
+    // destello anamórfico horizontal
+    const sa = Math.exp(-e * 3.2);
+    if (sa > 0.01) {
+      const hw = W * (0.25 + 1.0 * easeOut(e / 0.5));
+      const lg = g.createLinearGradient(IX() - hw, 0, IX() + hw, 0);
+      lg.addColorStop(0, "rgba(140,210,255,0)");
+      lg.addColorStop(0.5, "rgba(230,248,255," + (0.85 * sa).toFixed(3) + ")");
+      lg.addColorStop(1, "rgba(140,210,255,0)");
+      g.fillStyle = lg;
+      g.fillRect(IX() - hw, IY() - 2, hw * 2, 4);
+      g.globalAlpha = 0.35 * sa;
+      g.fillRect(IX() - hw, IY() - 9, hw * 2, 18);
+      g.globalAlpha = 1;
+    }
+
+    // ondas de choque suaves (no líneas duras)
+    ring(big * 0.95 * (1 - Math.exp(-e * 2.6)), big * 0.04 * Math.exp(-e * 1.4) + 3, "120,205,255", 0.5 * Math.exp(-e * 1.8));
+    const e2 = e - 0.12;
+    if (e2 > 0) {
+      ring(big * 0.66 * (1 - Math.exp(-e2 * 2.4)), big * 0.03 * Math.exp(-e2 * 1.5) + 2, "255,180,100", 0.3 * Math.exp(-e2 * 2.0));
+    }
+
+    // resplandor cálido del núcleo y energía azul que queda detrás del título
+    glow(IX(), IY(), big * 0.4, "255,150,70", 0.5 * Math.exp(-e * 1.8));
+    glow(IX(), IY(), big * 0.62, "70,170,255", 0.26 * (1 - Math.exp(-e * 4)));
   }
 
   function drawWordmark() {
-    const start = T_IMPACT + 0.3;
+    const start = T_WORD;
     if (t < start) return;
     const fs = clamp(W * 0.115, 34, 64);
     const title = "KRYPTON";
@@ -411,7 +691,8 @@ export function playIntro(
     }
   }
 
-  let carry = 0;
+  let carryP = 0;
+  let carryS = 0;
   function step(dt: number) {
     if (stopped) return;
     t += dt;
@@ -422,34 +703,66 @@ export function playIntro(
     g.fillRect(0, 0, W, H);
 
     g.save();
-    if (t > T_IMPACT && !calm) {
-      const amp = 12 * unit() * Math.exp(-(t - T_IMPACT) * 7);
-      g.translate((rnd() - 0.5) * amp * 2, (rnd() - 0.5) * amp * 2);
+    if (!calm) {
+      let amp = 0;
+      if (t >= T_START && t < T_IMPACT) amp = 2.2 * unit() * Math.pow(meteorAt(t).p, 2);
+      else if (t >= T_IMPACT) amp = 16 * unit() * Math.exp(-(t - T_IMPACT) * 5.5);
+      if (amp > 0.05) g.translate((rnd() - 0.5) * amp * 2, (rnd() - 0.5) * amp * 2);
     }
     drawNebula();
     drawStars();
 
     if (t >= T_START && t < T_IMPACT) {
       const m = meteorAt(t);
+      const u = unit();
       trail.push({ x: m.x, y: m.y, r: m.r, t });
       const dx = IX() - SX();
       const dy = IY() - SY();
       const len = Math.hypot(dx, dy) || 1;
-      carry += (2 + 5 * m.p) * dt * 60 * pf();
-      const n = Math.floor(carry);
-      carry -= n;
+      const bx = -dx / len;
+      const by = -dy / len;
+      const nx = -by;
+      const ny = bx;
+
+      // estela de fuego y plasma
+      carryP += (3 + 8 * m.p) * dt * 60 * pf();
+      const n = Math.floor(carryP);
+      carryP -= n;
       for (let i = 0; i < n; i++) {
-        const sp = (30 + rnd() * 120) * unit();
-        const k = rnd();
+        const off = (rnd() - 0.5) * m.r * 1.0;
+        const px = m.x + nx * off;
+        const py = m.y + ny * off;
+        const sp = (15 + rnd() * 60) * u;
+        const sv = (rnd() - 0.5) * 50 * u;
+        const vx = bx * sp + nx * sv;
+        const vy = by * sp + ny * sv;
+        if (rnd() < 0.7) {
+          addPuff(px, py, vx, vy, 0.5 + rnd() * 0.7, m.r * (0.5 + rnd() * 0.6), 1.4, 0.5 + 0.3 * m.p, 0, 0.96, 0, 0.14);
+        } else {
+          addPuff(px, py, vx, vy, 0.3 + rnd() * 0.3, m.r * (0.4 + rnd() * 0.4), 0.7, 0.5, 1, 0.96, 0);
+        }
+      }
+
+      // chispas y fragmentos que se desprenden de la roca
+      carryS += (2 + 6 * m.p) * dt * 60 * pf();
+      const ns = Math.floor(carryS);
+      carryS -= ns;
+      for (let i = 0; i < ns; i++) {
+        const sp = (90 + rnd() * 260) * u;
         spawn(
           m.x,
           m.y,
-          (-dx / len) * sp + (rnd() - 0.5) * 70 * unit(),
-          (-dy / len) * sp + (rnd() - 0.5) * 70 * unit(),
-          0.5 + rnd() * 0.6,
-          0.7 + rnd() * 1.4 * (0.4 + m.p),
-          k < 0.25 ? 2 : 0
+          bx * sp + (rnd() - 0.5) * 100 * u,
+          by * sp + (rnd() - 0.5) * 100 * u,
+          0.5 + rnd() * 0.7,
+          0.8 + rnd() * 1.5 * (0.4 + m.p),
+          rnd() < 0.55 ? 2 : 1,
+          90 * u
         );
+      }
+      if (rnd() < 0.05 * dt * 60 * pf()) {
+        const sp = (40 + rnd() * 100) * u;
+        spawn(m.x, m.y, bx * sp + (rnd() - 0.5) * 120 * u, by * sp + (rnd() - 0.5) * 120 * u, 1 + rnd() * 0.8, 2.4 + rnd() * 2.2, 2, 160 * u);
       }
     }
     while (trail.length && t - trail[0].t > TRAIL_LIFE) trail.shift();
@@ -460,9 +773,11 @@ export function playIntro(
     }
 
     g.globalCompositeOperation = "lighter";
-    drawTrail();
-    drawMeteor();
+    drawIllum();
+    drawBeam();
+    drawPuffs(dt);
     drawParticles(dt);
+    drawMeteor();
     drawImpact();
     g.globalCompositeOperation = "source-over";
     g.restore();
@@ -483,9 +798,9 @@ export function playIntro(
     if (stopped) return;
     const raw = last ? (now - last) / 1000 : 0.016;
     // si el teléfono va justo de rendimiento, se aligera solo y sigue fluida
-    if (!lite && t > 0.2 && t < 1.8 && raw > 0.034) {
+    if (!lite && t > 0.2 && t < 2.8 && raw > 0.034) {
       slowFrames++;
-      if (slowFrames > 10) lite = true;
+      if (slowFrames > 12) lite = true;
     }
     const dt = Math.min(0.05, raw);
     last = now;
