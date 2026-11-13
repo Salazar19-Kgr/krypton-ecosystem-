@@ -131,9 +131,10 @@ export async function POST(request: Request) {
       );
     }
 
+    const IMAGES_ENABLED = false as boolean;
     const result = images.length
       ? await visionPlus(message, history, images)
-      : (wantsImage(message) && !isTextArt(message))
+      : (IMAGES_ENABLED && wantsImage(message) && !isTextArt(message))
         ? await createImageLimited(supabase, user.id, message)
         : await runKrypton(message, history, coreContext(message, history) + (await kbRules(supabase)) + (await kbContext(supabase, message)));
 
