@@ -5,6 +5,7 @@ import ToolsCard from "@/components/tools/ToolsCard";
 import MarusaCard from "@/components/marusa/MarusaCard";
 import Link from "next/link";
 import KryptonShell from "@/components/layout/KryptonShell";
+import ModuleGuide from "@/components/home/ModuleGuide";
 
 const TOOLS = ["Contador de palabras","Limpieza de texto","Comparador de textos","Resumir","Corregir","Traducir","Reescribir","Extraer datos","Texto a tabla","Redactar","Explicar fácil"];
 
@@ -93,6 +94,7 @@ export default function DashboardPage() {
       </div>
         </div>
       </section>
+      <ModuleGuide />
       <footer className="mx-auto max-w-5xl px-5 pb-12 pt-6">
         <nav
           aria-label="Enlaces legales"
