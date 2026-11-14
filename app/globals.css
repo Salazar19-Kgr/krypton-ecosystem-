@@ -1538,3 +1538,82 @@ html[data-look="core"][data-scope="ecosystem"] .k-glass-card.kc-soon {
   background-image: linear-gradient(135deg, rgba(100, 140, 255, 0.12), rgba(176, 120, 255, 0.07)) !important;
   animation: kcglow 4s ease-in-out infinite !important;
 }
+
+/* Tarjeta Orientación: destello que recorre el borde */
+@property --orient-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
+.orient-card {
+  position: relative;
+  isolation: isolate;
+}
+
+.orient-card::before,
+.orient-card::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1.5px;
+  background: conic-gradient(
+    from var(--orient-angle),
+    transparent 0deg,
+    transparent 240deg,
+    rgba(120, 220, 205, 0.18) 290deg,
+    rgba(255, 255, 255, 0.95) 352deg,
+    transparent 360deg
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  animation: orient-spin 6s linear infinite;
+  pointer-events: none;
+}
+
+/* Capa de brillo difuso detrás del destello */
+.orient-card::after {
+  filter: blur(9px);
+  opacity: 0.55;
+}
+
+@keyframes orient-spin {
+  to {
+    --orient-angle: 360deg;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .orient-card::before,
+  .orient-card::after {
+    animation: none;
+  }
+}
+
+
+/* ===== Tarjeta de orientación: borde de luz plateada ===== */
+@property --kga { syntax: "<angle>"; initial-value: 0deg; inherits: false; }
+@keyframes kgspin { to { --kga: 360deg; } }
+.kguide {
+  position: relative;
+  border-color: transparent !important;
+  background-image: radial-gradient(120% 90% at 50% 0%, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0) 60%) !important;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.06), 0 18px 48px -22px rgba(255, 255, 255, 0.22) !important;
+}
+.kguide::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  padding: 1.5px;
+  border-radius: inherit;
+  background: conic-gradient(from var(--kga), rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.08) 62%, rgba(255, 255, 255, 0.95) 80%, rgba(255, 255, 255, 0.08) 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  animation: kgspin 7s linear infinite;
+  pointer-events: none;
+}
+.kguide > [class*="h-px"], .kguide > [class*="h-[1px]"] { display: none !important; }
+@media (prefers-reduced-motion: reduce) { .kguide::before { animation: none; } }

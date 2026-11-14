@@ -86,7 +86,7 @@ export default function ModuleGuide() {
   const ghost = "rounded-full border border-white/15 px-6 py-3 text-sm text-white/80 transition hover:border-white/30 hover:text-white";
 
   return (
-    <div className="relative mt-8 overflow-hidden rounded-3xl border border-white/10 bg-[#101012]/90 p-5 text-white shadow-[0_0_60px_-20px_rgba(90,200,255,0.35)] sm:p-7">
+    <div className="relative mt-8 overflow-hidden rounded-3xl border border-white/10 kguide bg-[#101012]/90 p-5 text-white shadow-[0_0_60px_-20px_rgba(90,200,255,0.35)] sm:p-7">
       <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-cyan-300/70 to-transparent" />
       <div className="flex items-center justify-between">
         <p className="flex items-center gap-2 text-[11px] tracking-[0.28em] text-white/60">
