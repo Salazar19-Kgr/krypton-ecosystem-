@@ -2,13 +2,12 @@
 
 import { useEffect, useState } from "react";
 
-type Goal = "core" | "marusa" | "health" | "tools";
+type Goal = "core" | "marusa" | "health";
 
 const GOALS: { id: Goal; label: string; hint: string; match: string }[] = [
-  { id: "core", label: "Resolver dudas o conversar", hint: "Preguntas, ideas, textos y ayuda del día a día", match: "krypton core" },
+  { id: "core", label: "Conversar, redactar y crear documentos", hint: "Preguntas, ideas, textos, planificaciones, PDF y Word", match: "krypton core" },
   { id: "marusa", label: "Estudiar y aprender", hint: "Explicaciones, pruebas, exámenes y planes de estudio", match: "krypton marusa" },
   { id: "health", label: "Cuidar mi salud", hint: "Entender síntomas, medicamentos y estudios", match: "krypton health" },
-  { id: "tools", label: "Crear o convertir documentos", hint: "PDF, Word y herramientas para tus archivos", match: "krypton tools" },
 ];
 
 const KEY = "krypton-guide-off";

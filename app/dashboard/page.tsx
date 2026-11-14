@@ -1,7 +1,6 @@
 "use client";
 
 import HealthCard from "@/components/health/HealthCard";
-import ToolsCard from "@/components/tools/ToolsCard";
 import MarusaCard from "@/components/marusa/MarusaCard";
 import Link from "next/link";
 import KryptonShell from "@/components/layout/KryptonShell";
@@ -60,15 +59,12 @@ export default function DashboardPage() {
             </div>
             <h3 className="mt-4 text-lg font-medium">El cerebro de Krypton</h3>
             <p className="mt-2 text-sm leading-6 text-white/75">
-              Conversa, analiza imágenes, genera imágenes, busca información,
-              refrigeración y matemáticas.
+              Conversa, analiza imágenes, busca información, redacta, corrige, traduce y crea documentos en PDF o Word.
             </p>
             <p className="mt-5 text-xs text-white/70">Abrir →</p>
           </Link>
 
           <HealthCard />
-
-          <ToolsCard />
 
       <MarusaCard />
 

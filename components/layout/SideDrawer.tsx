@@ -139,7 +139,6 @@ export default function SideDrawer({ open, onClose }: { open: boolean; onClose: 
     { label: "Inicio", href: "/dashboard", icon: ICON.home },
     { label: "Krypton Core", href: "/chat", icon: ICON.chat },
     { label: "Krypton Health", href: "/health", icon: ICON.heart },
-    { label: "Krypton Tools", href: "/tools", icon: ICON.grid },
     { label: "Krypton Platform", href: "/platform", icon: ICON.layers },
     { label: "Krypton Marusa", href: "/marusa", icon: ICON.cap },
   ];
