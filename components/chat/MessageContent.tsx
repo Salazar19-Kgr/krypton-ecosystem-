@@ -134,7 +134,7 @@ export default function MessageContent({ content, markdown }: Props) {
     }
   }
 
-  const showCard = fmt === null ? hasTable(md) || md.length > 1800 : fmt;
+  const showCard = fmt === true;
 
   function word() {
     try {
