@@ -1617,3 +1617,11 @@ html[data-look="core"][data-scope="ecosystem"] .k-glass-card.kc-soon {
 }
 .kguide > [class*="h-px"], .kguide > [class*="h-[1px]"] { display: none !important; }
 @media (prefers-reduced-motion: reduce) { .kguide::before { animation: none; } }
+
+
+/* ===== kguide-dot: punto naranja de Orientación ===== */
+html .kguide span[class*="rounded-full"]:is([class*="h-1"], [class*="h-2"], [class*="w-1"], [class*="w-2"]) {
+  background: #ff8a3d !important;
+  box-shadow: 0 0 10px rgba(255, 138, 61, 0.75) !important;
+  animation: kbpulse 2.4s ease-in-out infinite;
+}
