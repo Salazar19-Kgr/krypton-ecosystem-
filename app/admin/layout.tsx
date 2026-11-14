@@ -1,3 +1,4 @@
+import AdminBack from "@/components/admin/AdminBack";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import NoAnim from "@/components/admin/NoAnim";
@@ -10,6 +11,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
   return (
     <>
       <NoAnim />
+      <AdminBack />
       {children}
     </>
   );
