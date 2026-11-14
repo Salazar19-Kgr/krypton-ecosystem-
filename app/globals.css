@@ -1497,3 +1497,26 @@ html[data-look="core"][data-scope="ecosystem"] .krypton-md code { background: rg
 html[data-look="core"][data-scope="ecosystem"] .krypton-md pre { background: #151412; }
 html[data-look="core"][data-scope="ecosystem"] .krypton-md :is(th, td) { border-bottom-color: rgba(255, 255, 255, 0.12); }
 html[data-look="core"][data-scope="ecosystem"] .krypton-md img { box-shadow: none; }
+
+
+/* ===== Core: ajuste de foco y acento ===== */
+html[data-look="core"][data-scope="ecosystem"] {
+  --k-cyan: #d6d1c6;
+}
+html[data-look="core"][data-scope="ecosystem"] :is(textarea, input, select):is(:focus, :focus-visible) {
+  outline: none !important;
+  box-shadow: none !important;
+  border-color: transparent !important;
+}
+html[data-look="core"][data-scope="ecosystem"] :is(a, button):focus-visible {
+  outline: 1px solid rgba(255, 255, 255, 0.35) !important;
+  outline-offset: 2px;
+}
+html[data-look="core"][data-scope="ecosystem"] .krypton-composer:focus-within {
+  border-color: rgba(255, 255, 255, 0.18) !important;
+}
+html[data-look="core"][data-scope="ecosystem"] .krypton-md a { color: #d6d1c6; text-decoration: underline; text-underline-offset: 3px; }
+html[data-look="core"][data-scope="ecosystem"] .krypton-md blockquote { border-left-color: rgba(255, 255, 255, 0.25); }
+html[data-look="core"][data-scope="ecosystem"] :is([class*="text-cyan"], [class*="text-sky"], [class*="text-teal"]) { color: #d6d1c6 !important; }
+html[data-look="core"][data-scope="ecosystem"] :is([class*="border-cyan"], [class*="border-sky"]) { border-color: rgba(255, 255, 255, 0.2) !important; }
+html[data-look="core"][data-scope="ecosystem"] :is([class*="bg-cyan"], [class*="bg-sky"]) { background-color: #3a3935 !important; }
