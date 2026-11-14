@@ -91,9 +91,21 @@ export default function AdminPage() {
       <section className="mx-auto max-w-3xl px-1 pb-12 pt-4">
         <p className="krypton-eyebrow">ADMINISTRACIÓN</p>
         <h1 className="mt-1 text-2xl font-light">Pagos y suscripciones</h1>
-        <a href="/admin/base" className="mt-2 inline-block text-xs text-white/60 underline">Biblioteca de modelos y conocimiento →</a>
-        <a href="/admin/pruebas" className="ml-4 mt-2 inline-block text-xs text-white/60 underline">Banco de pruebas →</a>
-        <a href="/admin/apis" className="ml-4 mt-2 inline-block text-xs text-white/60 underline">Conexiones de Krypton →</a>
+        <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
+          {[
+            { href: "/admin/base", t: "Biblioteca", d: "Modelos y conocimiento" },
+            { href: "/admin/pruebas", t: "Banco de pruebas", d: "Probar el cerebro de Krypton" },
+            { href: "/admin/apis", t: "Conexiones", d: "APIs y servicios de Krypton" },
+          ].map((l) => (
+            <a key={l.href} href={l.href} className="k-glass-card group flex items-center justify-between rounded-2xl px-4 py-3.5">
+              <span>
+                <span className="block text-sm font-medium text-white">{l.t}</span>
+                <span className="mt-0.5 block text-xs text-white/60">{l.d}</span>
+              </span>
+              <span aria-hidden className="text-lg text-white/50 transition group-hover:translate-x-0.5 group-hover:text-white">→</span>
+            </a>
+          ))}
+        </div>
         <div className="mt-4 flex gap-2">
           {tabBtn("pagos", "Pagos" + (pending ? " (" + pending + ")" : ""))}
           {tabBtn("cuentas", "Cuentas (" + users.length + ")")}
@@ -182,3 +194,4 @@ export default function AdminPage() {
     </KryptonShell>
   );
 }
+// ADMIN_LINKS: tarjetas-boton de la administracion
