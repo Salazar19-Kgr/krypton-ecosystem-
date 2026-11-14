@@ -14,7 +14,7 @@ export default function HealthCard() {
       >
         <div className="flex items-center justify-between">
           <p className="krypton-eyebrow">KRYPTON HEALTH</p>
-          <span className="rounded-full bg-white/15 px-3 py-1 text-xs">Beta</span>
+          <span className="kbadge kb-beta rounded-full px-3 py-1 text-xs">Beta</span>
         </div>
         <h3 className="mt-4 text-lg font-medium">Médico general</h3>
         <p className="mt-2 text-sm leading-6 text-white/75">

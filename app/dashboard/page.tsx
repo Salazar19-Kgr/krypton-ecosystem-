@@ -10,7 +10,7 @@ const TOOLS = ["Contador de palabras","Limpieza de texto","Comparador de textos"
 
 function Soon() {
   return (
-    <span className="rounded-full bg-white/15 px-3 py-1 text-[10px] tracking-wide">
+    <span className="kbadge kb-soon rounded-full px-3 py-1 text-[10px] tracking-wide">
       Próximamente
     </span>
   );
@@ -53,7 +53,7 @@ export default function DashboardPage() {
           <Link href="/chat" className="k-glass-card block rounded-3xl p-6">
             <div className="flex items-center justify-between">
               <p className="krypton-eyebrow">KRYPTON CORE</p>
-              <span className="rounded-full bg-cyan-200/25 px-3 py-1 text-[10px] tracking-wide">
+              <span className="kbadge kb-active rounded-full px-3 py-1 text-[10px] tracking-wide">
                 Activo
               </span>
             </div>
@@ -68,7 +68,7 @@ export default function DashboardPage() {
 
       <MarusaCard />
 
-      <div className="k-glass-card rounded-3xl p-6">
+      <div className="k-glass-card kc-soon rounded-3xl p-6">
         <div className="flex items-center justify-between">
           <p className="krypton-eyebrow">KRYPTON CODE</p>
           <Soon />
@@ -79,7 +79,7 @@ export default function DashboardPage() {
         </p>
       </div>
 
-      <div className="k-glass-card rounded-3xl p-6">
+      <div className="k-glass-card kc-soon rounded-3xl p-6">
         <div className="flex items-center justify-between">
           <p className="krypton-eyebrow">KRYPTON PLATFORM</p>
           <Soon />

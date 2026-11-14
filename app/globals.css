@@ -1520,3 +1520,21 @@ html[data-look="core"][data-scope="ecosystem"] .krypton-md blockquote { border-l
 html[data-look="core"][data-scope="ecosystem"] :is([class*="text-cyan"], [class*="text-sky"], [class*="text-teal"]) { color: #d6d1c6 !important; }
 html[data-look="core"][data-scope="ecosystem"] :is([class*="border-cyan"], [class*="border-sky"]) { border-color: rgba(255, 255, 255, 0.2) !important; }
 html[data-look="core"][data-scope="ecosystem"] :is([class*="bg-cyan"], [class*="bg-sky"]) { background-color: #3a3935 !important; }
+
+
+/* ===== Etiquetas de estado y tarjetas próximas ===== */
+.kbadge { display: inline-flex; align-items: center; gap: 6px; border: 1px solid transparent; font-weight: 500; }
+.kb-active { color: #8ef0b8; background: rgba(52, 211, 153, 0.16); border-color: rgba(52, 211, 153, 0.4); }
+.kb-active::before { content: ""; width: 6px; height: 6px; border-radius: 9999px; background: #34d399; box-shadow: 0 0 8px #34d399; animation: kbpulse 2s ease-in-out infinite; }
+.kb-beta { color: #ffd37a; background: rgba(251, 191, 36, 0.15); border-color: rgba(251, 191, 36, 0.4); }
+.kb-know { color: #e6bfff; background: rgba(192, 132, 252, 0.17); border-color: rgba(192, 132, 252, 0.42); }
+.kb-soon { color: #a9c7ff; background: rgba(96, 140, 255, 0.16); border-color: rgba(96, 140, 255, 0.4); }
+@keyframes kbpulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+@keyframes kcglow { 0%, 100% { box-shadow: 0 8px 30px -14px rgba(110, 140, 255, 0.35); } 50% { box-shadow: 0 8px 36px -10px rgba(150, 120, 255, 0.6); } }
+
+html:root .k-glass-card.kc-soon,
+html[data-look="core"][data-scope="ecosystem"] .k-glass-card.kc-soon {
+  border-color: rgba(120, 150, 255, 0.4) !important;
+  background-image: linear-gradient(135deg, rgba(100, 140, 255, 0.12), rgba(176, 120, 255, 0.07)) !important;
+  animation: kcglow 4s ease-in-out infinite !important;
+}
