@@ -21,6 +21,7 @@ export default function SettingsPage() {
   const [mode, setMode] = useState<MotionMode>("on");
   const [email, setEmail] = useState("");
   const [name, setName] = useState("");
+  const [avatar, setAvatar] = useState("");
   const [confirming, setConfirming] = useState(false);
   const [notice, setNotice] = useState("");
 
@@ -30,7 +31,11 @@ export default function SettingsPage() {
       .auth.getUser()
       .then(({ data }) => {
         setEmail(data.user?.email ?? "");
-        setName(String(data.user?.user_metadata?.full_name ?? ""));
+        {
+          const m = (data.user?.user_metadata ?? {}) as Record<string, unknown>;
+          setName([m.first_name, m.last_name].filter(Boolean).join(" ") || String(m.full_name ?? m.name ?? ""));
+          setAvatar(String(m.avatar_url ?? m.picture ?? ""));
+        }
       });
   }, []);
 
@@ -73,7 +78,17 @@ export default function SettingsPage() {
 
         <div className="mt-8 space-y-4">
           <div className="k-glass-card rounded-3xl p-6">
-            <p className="krypton-eyebrow">CUENTA</p>
+            <div className="flex items-start justify-between">
+              <p className="krypton-eyebrow">CUENTA</p>
+              {avatar ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={avatar} alt="" className="h-14 w-14 rounded-full border border-white/20 object-cover" />
+              ) : (
+                <span className="flex h-14 w-14 items-center justify-center rounded-full border border-white/20 bg-white/10 text-lg">
+                  {(name || email || "K").trim().charAt(0).toUpperCase()}
+                </span>
+              )}
+            </div>
             <p className="mt-4 text-lg font-medium">{name || "Tu cuenta"}</p>
             <p className="mt-1 text-sm text-white/75">{email || "Cargando…"}</p>
             <button
