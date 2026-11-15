@@ -8,7 +8,7 @@ export default function PlansPage() {
         <p className="krypton-eyebrow">PLANES</p>
         <h1 className="mt-1 text-2xl font-light">Planes que crecen contigo</h1>
         <p className="mb-5 mt-1 text-sm text-white/60">Elige el plan que se adapta a ti.</p>
-        <PlansPanel />
+        <div className="plans-shell" style={{ display: "contents" }}><PlansPanel /></div>
       </section>
     </KryptonShell>
   );

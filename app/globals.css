@@ -1653,3 +1653,17 @@ html[data-look="core"]:has(.marusa-shell) .krypton-brand-dot {
   background: #d97757 !important;
   box-shadow: 0 0 0 6px rgba(217, 119, 87, 0.16), 0 0 14px rgba(217, 119, 87, 0.45) !important;
 }
+
+/* ===== plans-orange: acentos naranja del look Core en la página de Planes ===== */
+html[data-look="core"]:has(.plans-shell) .krypton-eyebrow,
+html[data-look="core"][data-scope="ecosystem"] .plans-shell .krypton-eyebrow {
+  color: #d97757 !important;
+}
+html[data-look="core"]:has(.plans-shell) .krypton-brand-dot {
+  background: #d97757 !important;
+  box-shadow: 0 0 0 6px rgba(217,119,87,.16), 0 0 14px rgba(217,119,87,.45) !important;
+}
+/* ✓ de cada beneficio */
+html[data-look="core"] .plans-shell li::first-letter {
+  color: #d97757 !important;
+}
