@@ -154,6 +154,10 @@ export default function ChatComposer({
     window.setTimeout(() => setVoiceMsg(""), 6000);
   }
 
+  const isCode =
+    typeof window !== "undefined" &&
+    window.location.pathname.startsWith("/code");
+
   return (
     <div className="krypton-composer-wrap" ref={wrap}>
       {menu && (
@@ -164,7 +168,7 @@ export default function ChatComposer({
               <circle cx="9" cy="10" r="1.6" />
               <path d="M21 16l-5-5-8 9" />
             </svg>
-            Galería
+            {isCode ? "Fotos" : "Galería"}
           </button>
           <button type="button" role="menuitem" onClick={() => pick(camera)}>
             <svg {...icon}>
@@ -177,9 +181,9 @@ export default function ChatComposer({
             <svg {...icon}>
               <path d="M21 12.5l-8.6 8.6a5.5 5.5 0 01-7.8-7.8l9-9a3.7 3.7 0 015.2 5.2l-9 9a1.8 1.8 0 01-2.6-2.6l8.3-8.3" />
             </svg>
-            Archivos y PDF
+            {isCode ? "Archivos" : "Archivos y PDF"}
             </button>
-            {!(typeof window !== "undefined" && window.location.pathname.startsWith("/marusa")) && (
+            {!(typeof window !== "undefined" && /^\/(marusa|code)/.test(window.location.pathname)) && (
           <button type="button" role="menuitem" onClick={() => pick(video)}>
               <svg {...icon}>
                 <rect x="3" y="6" width="12" height="12" rx="2" />
@@ -187,6 +191,15 @@ export default function ChatComposer({
               </svg>
               Video
             </button>
+        {isCode && (
+          <button type="button" role="menuitem" disabled style={{ opacity: 0.55, cursor: "default" }}>
+            <svg {...icon}>
+              <path d="M9 3v5M15 3v5M7 8h10v4a5 5 0 01-10 0zM12 17v4" />
+            </svg>
+            Conectores
+            <span style={{ marginLeft: "auto", fontSize: 10, opacity: 0.8 }}>Próximamente</span>
+          </button>
+        )}
         )}
         </div>
       )}
