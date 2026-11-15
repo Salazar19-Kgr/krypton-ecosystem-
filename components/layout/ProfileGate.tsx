@@ -4,7 +4,7 @@ import { useEffect } from "react";
 import { usePathname } from "next/navigation";
 import { createClient } from "../../lib/supabase/client";
 
-const PROTECTED = ["/dashboard", "/chat", "/settings", "/memory", "/vision", "/marusa"];
+const PROTECTED = ["/dashboard", "/chat", "/settings", "/memory", "/vision", "/marusa", "/code"];
 
 /** Nadie entra al ecosistema sin cuenta ni perfil completo. */
 export default function ProfileGate() {

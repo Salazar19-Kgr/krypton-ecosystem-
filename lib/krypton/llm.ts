@@ -53,7 +53,9 @@ async function askModel(
   model: string,
   system: string | undefined,
   contents: GeminiContent[],
-  timeoutMs: number
+  timeoutMs: number,
+  think = "low",
+  maxOut = 8192
 ): Promise<string> {
   const base = {
     ...(system ? { systemInstruction: { parts: [{ text: system }] } } : {}),
@@ -74,8 +76,8 @@ async function askModel(
   // Razonamiento ligero = más rápido; si el modelo no lo acepta, se reintenta sin eso
   let res = await send({
     generationConfig: {
-      maxOutputTokens: 8192,
-      thinkingConfig: { thinkingLevel: "low" },
+      maxOutputTokens: maxOut,
+      thinkingConfig: { thinkingLevel: think },
     },
   });
   if (res.status === 400) res = await send({});
@@ -96,7 +98,9 @@ export async function geminiChain(
   system: string | undefined,
   contents: GeminiContent[],
   timeoutMs = TIMEOUT_MS,
-  budgetMs = 45000
+  budgetMs = 45000,
+  think = "low",
+  maxOut = 8192
 ): Promise<string> {
   const key = geminiKey();
   if (!key) throw new Error("sin clave");
@@ -110,7 +114,7 @@ export async function geminiChain(
   for (const model of order) {
     if (errors.length && Date.now() - started > budgetMs) break;
     try {
-      return await askModel(key, model, system, contents, timeoutMs);
+      return await askModel(key, model, system, contents, timeoutMs, think, maxOut);
     } catch (e) {
       markFailed(model, e instanceof HttpError ? e.status : 0);
       errors.push(`${model}: ${e instanceof Error ? e.message : String(e)}`);
