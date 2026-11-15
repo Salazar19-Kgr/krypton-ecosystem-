@@ -23,6 +23,11 @@ export async function GET(request: Request) {
     if (!error) {
       const { data: { user } } = await supabase.auth.getUser()
       const done = (user?.user_metadata as { onboarded?: boolean } | undefined)?.onboarded
+      if (!done && searchParams.get('mode') === 'in' && user && Date.now() - new Date(user.created_at).getTime() < 120000) {
+        await supabase.rpc('delete_unregistered_self')
+        await supabase.auth.signOut()
+        return NextResponse.redirect(`${origin}/login?aviso=sin_cuenta`)
+      }
       return NextResponse.redirect(`${origin}${done ? '/dashboard' : '/bienvenida'}`)
     }
   }

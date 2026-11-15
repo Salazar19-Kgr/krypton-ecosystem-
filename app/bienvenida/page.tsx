@@ -184,11 +184,6 @@ export default function Bienvenida() {
               Atrás
             </button>
           )}
-          <div>
-            <button type="button" disabled={saving} onClick={() => finish(false)} className="text-[11px] text-white/40 underline underline-offset-2">
-              Omitir por ahora
-            </button>
-          </div>
         </div>
       </div>
     </main>

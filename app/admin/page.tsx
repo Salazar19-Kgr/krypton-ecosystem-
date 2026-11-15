@@ -6,7 +6,7 @@ import KryptonShell from "@/components/layout/KryptonShell";
 type U = { user_id: string; email: string; created_at: string; plan: string; expires_at: string | null; first_name?: string | null; last_name?: string | null; full_name?: string | null; age?: number | null; avatar_url?: string | null };
 type Pay = { id: string; email: string; plan: string; amount: number | null; method: string; reference: string; note: string | null; status: string; created_at: string };
 type Meth = { id: string; name: string; details: string; active: boolean };
-type R = { ok: boolean; error?: string; users?: U[]; payments?: Pay[]; methods?: Meth[] };
+type R = { ok: boolean; error?: string; profError?: string; users?: U[]; payments?: Pay[]; methods?: Meth[] };
 type Tab = "pagos" | "cuentas" | "metodos";
 
 const PLANS = ["free", "basic", "pro", "max"];
@@ -49,7 +49,7 @@ export default function AdminPage() {
       setPays(b.payments ?? []);
       setMeths(b.methods ?? []);
     }
-    setMsg(a.ok && b.ok ? "" : a.error || b.error || "");
+    setMsg(a.ok && b.ok ? (a.profError ? "Perfiles: " + a.profError : "") : a.error || b.error || "");
     setLoading(false);
   }
   useEffect(() => {

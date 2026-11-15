@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { createClient } from "../../lib/supabase/client";
 
@@ -57,6 +57,25 @@ export default function LoginPage() {
 
   const up = mode === "up";
 
+  useEffect(() => {
+    const reset = () => {
+      if (!document.hidden) setLoading(false);
+    };
+    window.addEventListener("pageshow", reset);
+    document.addEventListener("visibilitychange", reset);
+    const a = new URLSearchParams(location.search).get("aviso");
+    if (a === "sin_cuenta") {
+      setMode("up");
+      setError("No tienes una cuenta registrada. Crea una para entrar al ecosistema.");
+    } else if (a === "login") {
+      setError("Inicia sesión o crea una cuenta para entrar al ecosistema.");
+    }
+    return () => {
+      window.removeEventListener("pageshow", reset);
+      document.removeEventListener("visibilitychange", reset);
+    };
+  }, []);
+
   function client() {
     if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) {
       throw new Error("Faltan las claves de Supabase en este despliegue");
@@ -79,7 +98,7 @@ export default function LoginPage() {
       const { error: e } = await client().auth.signInWithOAuth({
         provider,
         options: {
-          redirectTo: `${location.origin}/auth/callback`,
+          redirectTo: `${location.origin}/auth/callback?mode=${mode}`,
           ...(provider === "azure" ? { scopes: "email" } : {}),
         },
       });
@@ -124,7 +143,7 @@ export default function LoginPage() {
       }
     } catch (e) {
       const m = e instanceof Error ? e.message : "Error desconocido";
-      setError(/invalid login/i.test(m) ? "Correo o contraseña incorrectos." : /not confirmed/i.test(m) ? "Primero confirma tu correo." : m);
+      setError(/invalid login/i.test(m) ? "Correo o contraseña incorrectos. Si aún no tienes cuenta, crea una." : /not confirmed/i.test(m) ? "Primero confirma tu correo." : m);
       setLoading(false);
     }
   }
