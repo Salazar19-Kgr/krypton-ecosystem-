@@ -17,7 +17,7 @@ export function keyPool(...names: string[]): string[] {
 
 // Acepta los nombres tal como se guardaron en Cloudflare (incluidas las variantes con errores de escritura)
 export const geminiKeys = () =>
-  keyPool("GEMINI_API_KEY", "gemini_api", "GEMINI_API_KEY_2", "GEMINI_API_KEY_3", "GEMINI_API_KEY_4", "GEMINI_API_KEY_5", "GEMINI_API_KEY_6");
+  keyPool("GEMINI_API_KEY", "gemini_api", "GEMINI_API_KEY_2", "GEMINI_API_KEY_3", "GEMINI_API_KEY_4", "GEMINI_API_KEY_5", "GEMINI_API_KEY_6", "GEMINI_API_KEY_7", "GEMINI_API_KEY_8", "GEMINI_API_KEY_9", "GEMINI_API_KEY_10", "GEMINI_API_KEY_11", "GEMINI_API_KEY_12");
 export const geminiKey = () => geminiKeys()[0] ?? "";
 export const deepseekKeys = () =>
   keyPool("DEEPSEEK_API_KEY", "DEESEEK_API_KEY", "DEESEEK_IMAGENES_API_KEY", "DEEPSEEK_IMAGENES_API_KEY");

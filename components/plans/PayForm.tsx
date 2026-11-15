@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 type M = { id: string; name: string; details: string };
 type Mine = { id: string; plan: string; reference: string; status: string; created_at: string };
 
-const PRICES: Record<string, string> = { basic: "4.99", pro: "9.99", max: "14.99" };
+const PRICES: Record<string, string> = { basic: "5.99", pro: "10.99", max: "16.99" };
 const LABEL: Record<string, string> = { basic: "Básico", pro: "Pro", max: "Max" };
 const ST: Record<string, string> = { pending: "En revisión", approved: "Aprobado", rejected: "Rechazado" };
 const FIELD =

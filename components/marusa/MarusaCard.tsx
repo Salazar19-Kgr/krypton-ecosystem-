@@ -84,7 +84,7 @@ export default function MarusaCard() {
             </p>
             {locked && (
               <p className="relative mt-3 rounded-2xl bg-black/25 px-4 py-3 text-sm">
-                Disponible desde el plan Básico ($4.99 al mes).
+                Disponible desde el plan Básico ($5.99 al mes).
               </p>
             )}
             <div className="relative mt-6 flex gap-3">

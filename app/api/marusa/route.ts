@@ -81,7 +81,7 @@ export async function POST(request: Request) {
         if (typeof r.data === "string") plan = r.data;
       } catch {}
       if (plan === "free") {
-        return NextResponse.json({ ok: false, error: "KRYPTON MARUSA está disponible desde el plan Básico ($4.99). Mejora tu plan en el menú ☰ Planes." }, { status: 403 });
+        return NextResponse.json({ ok: false, error: "KRYPTON MARUSA está disponible desde el plan Básico ($5.99). Mejora tu plan en el menú ☰ Planes." }, { status: 403 });
       }
       const LIM = PLAN_LIMITS;
       const [perMin, perDay] = LIM[plan] ?? LIM.free;
