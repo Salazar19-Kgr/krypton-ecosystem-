@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import ProfileGate from "./ProfileGate";
 
 // Páginas del ecosistema Krypton (Health y otros módulos independientes no se tocan)
-const ECOSYSTEM = ["/login", "/chat", "/dashboard", "/memory", "/settings", "/vision", "/tools", "/download", "/admin", "/bienvenida", "/terms", "/privacy"];
+const ECOSYSTEM = ["/login", "/chat", "/dashboard", "/memory", "/settings", "/vision", "/tools", "/download", "/admin", "/bienvenida", "/marusa", "/code", "/terms", "/privacy"];
 
 export default function ThemeScope() {
   const pathname = usePathname();
