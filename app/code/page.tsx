@@ -129,13 +129,7 @@ const Bubble = memo(function Bubble({ item }: { item: Message }) {
   );
 });
 
-const QUICK = [
-  { t: "Crear un proyecto", p: "Quiero crear un proyecto. Te cuento la idea:" },
-  { t: "Depurar un error", p: "Tengo un error en mi código y necesito depurarlo." },
-  { t: "Explicar código", p: "Quiero que me expliques este código:" },
-  { t: "Cambiar de lenguaje", p: "Quiero convertir este código a otro lenguaje:" },
-  { t: "Mejorar mi código", p: "Quiero que revises y mejores mi código." },
-];
+const QUICK: { t: string; p: string }[] = [];
 
 export default function ChatPage() {
   const [messages, setMessages] = useState<Message[]>([]);
