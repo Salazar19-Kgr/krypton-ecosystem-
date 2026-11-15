@@ -1642,3 +1642,14 @@ html[data-page="code"] .krypton-attach-menu {
 html[data-page="code"] [class*="k-glass"]::before,
 html[data-page="code"] [class*="k-glass"]::after { display: none !important; }
 html[data-page="code"] .krypton-composer { border-radius: 28px; }
+
+
+/* kcode-orange: naranja en Marusa y Code (look Core) */
+html[data-look="core"]:has(.marusa-shell) .krypton-eyebrow,
+html[data-look="core"][data-scope="ecosystem"] .marusa-shell .krypton-eyebrow {
+  color: #d97757 !important;
+}
+html[data-look="core"]:has(.marusa-shell) .krypton-brand-dot {
+  background: #d97757 !important;
+  box-shadow: 0 0 0 6px rgba(217, 119, 87, 0.16), 0 0 14px rgba(217, 119, 87, 0.45) !important;
+}
