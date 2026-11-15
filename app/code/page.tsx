@@ -355,7 +355,7 @@ export default function ChatPage() {
         <div className="krypton-chat-scroll flex-1 space-y-3 overflow-y-auto py-2">
           {messages.length === 0 && !loading && (
             <div className="flex h-full flex-col items-center justify-center px-2 text-center">
-              <h2 className="krypton-hello text-2xl font-light">¿Qué quieres aprender hoy?</h2>
+              <h2 className="krypton-hello text-2xl font-light">¿Qué vamos a construir hoy?</h2>
               <div className="mt-5 flex flex-wrap justify-center gap-2">
                 {QUICK.map((q) => (
                   <button

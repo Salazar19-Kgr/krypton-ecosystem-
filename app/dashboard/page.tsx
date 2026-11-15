@@ -2,6 +2,7 @@
 
 import HealthCard from "@/components/health/HealthCard";
 import MarusaCard from "@/components/marusa/MarusaCard";
+import CodeCard from "@/components/code/CodeCard";
 import Link from "next/link";
 import KryptonShell from "@/components/layout/KryptonShell";
 import ModuleGuide from "@/components/home/ModuleGuide";
@@ -68,16 +69,7 @@ export default function DashboardPage() {
 
       <MarusaCard />
 
-      <div className="k-glass-card kc-soon rounded-3xl p-6">
-        <div className="flex items-center justify-between">
-          <p className="krypton-eyebrow">KRYPTON CODE</p>
-          <Soon />
-        </div>
-        <h3 className="mt-4 text-lg font-medium">Programación</h3>
-        <p className="mt-2 text-sm leading-6 text-white/75">
-          Escribe, revisa y depura código con IA.
-        </p>
-      </div>
+      <CodeCard />
 
       <div className="k-glass-card kc-soon rounded-3xl p-6">
         <div className="flex items-center justify-between">
