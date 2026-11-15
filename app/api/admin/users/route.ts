@@ -10,7 +10,11 @@ export async function GET() {
     if (error) {
       return NextResponse.json({ ok: false, error: "No autorizado, o falta el SQL (" + error.message.slice(0, 80) + ")" }, { status: 403 });
     }
-    return NextResponse.json({ ok: true, users: data ?? [] });
+    const list = (data ?? []) as { user_id: string }[];
+    const prof = await supabase.rpc("admin_user_profiles");
+    const map = new Map<string, object>();
+    if (!prof.error) for (const p of (prof.data ?? []) as { user_id: string }[]) map.set(p.user_id, p);
+    return NextResponse.json({ ok: true, users: list.map((u) => ({ ...u, ...(map.get(u.user_id) ?? {}) })) });
   } catch {
     return NextResponse.json({ ok: false, error: "Error interno." }, { status: 500 });
   }

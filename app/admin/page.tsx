@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import KryptonShell from "@/components/layout/KryptonShell";
 
-type U = { user_id: string; email: string; created_at: string; plan: string; expires_at: string | null };
+type U = { user_id: string; email: string; created_at: string; plan: string; expires_at: string | null; first_name?: string | null; last_name?: string | null; full_name?: string | null; age?: number | null; avatar_url?: string | null };
 type Pay = { id: string; email: string; plan: string; amount: number | null; method: string; reference: string; note: string | null; status: string; created_at: string };
 type Meth = { id: string; name: string; details: string; active: boolean };
 type R = { ok: boolean; error?: string; users?: U[]; payments?: Pay[]; methods?: Meth[] };
@@ -79,7 +79,7 @@ export default function AdminPage() {
   }
 
   const pending = pays.filter((p) => p.status === "pending").length;
-  const list = users.filter((u) => (u.email ?? "").toLowerCase().includes(q.toLowerCase()));
+  const list = users.filter((u) => ((u.email ?? "") + " " + (u.first_name ?? "") + " " + (u.last_name ?? "") + " " + (u.full_name ?? "")).toLowerCase().includes(q.toLowerCase()));
   const tabBtn = (id: Tab, label: string) => (
     <button key={id} type="button" onClick={() => setTab(id)} className="k-glass-button flex-1 rounded-full px-3 py-2 text-xs" style={tab === id ? ON : undefined}>
       {label}
@@ -149,7 +149,20 @@ export default function AdminPage() {
           <div className="mt-4 space-y-3">
             {list.map((u) => (
               <div key={u.user_id} className="k-glass-card rounded-3xl p-4">
-                <p className="break-all text-sm font-medium">{u.email}</p>
+                <div className="flex items-center gap-3">
+                  {u.avatar_url ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={u.avatar_url} alt="" className="h-11 w-11 shrink-0 rounded-full object-cover" />
+                  ) : (
+                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white/10 text-sm">
+                      {(u.first_name || u.full_name || u.email || "?").charAt(0).toUpperCase()}
+                    </span>
+                  )}
+                  <div className="min-w-0">
+                    <p className="text-sm font-medium">{[u.first_name, u.last_name].filter(Boolean).join(" ") || u.full_name || "Sin nombre"}</p>
+                    <p className="break-all text-xs text-white/60">{u.email}{u.age ? " · " + u.age + " años" : ""}</p>
+                  </div>
+                </div>
                 <p className="mt-1 text-xs text-white/60">
                   Plan: <b>{LABEL[u.plan] ?? u.plan}</b> · Vence: {u.plan === "free" ? "—" : fmt(u.expires_at)} · Registro: {fmt(u.created_at)}
                 </p>
