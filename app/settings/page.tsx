@@ -82,9 +82,9 @@ export default function SettingsPage() {
               <p className="krypton-eyebrow">CUENTA</p>
               {avatar ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={avatar} alt="" className="h-14 w-14 rounded-full border border-white/20 object-cover" />
+                <img src={avatar} alt="" className="-mb-[82px] mt-[34px] h-12 w-12 rounded-full border border-white/20 object-cover" />
               ) : (
-                <span className="flex h-14 w-14 items-center justify-center rounded-full border border-white/20 bg-white/10 text-lg">
+                <span className="-mb-[82px] mt-[34px] flex h-12 w-12 items-center justify-center rounded-full border border-white/20 bg-white/10 text-lg">
                   {(name || email || "K").trim().charAt(0).toUpperCase()}
                 </span>
               )}
