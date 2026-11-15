@@ -1627,3 +1627,18 @@ html .kguide span[class*="rounded-full"]:is([class*="h-1"], [class*="h-2"], [cla
 }
 
 .kb-dev { color: #8fe7ff; background: rgba(34, 211, 238, 0.14); border-color: rgba(34, 211, 238, 0.4); }
+
+
+/* kcode-flat: Krypton Code en look Core, sin vidrio */
+html[data-page="code"] [class*="k-glass"],
+html[data-page="code"] .krypton-composer,
+html[data-page="code"] .krypton-attach-menu {
+  background: #262522 !important;
+  border: 1px solid #3a3835 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+html[data-page="code"] [class*="k-glass"]::before,
+html[data-page="code"] [class*="k-glass"]::after { display: none !important; }
+html[data-page="code"] .krypton-composer { border-radius: 28px; }

@@ -1,5 +1,6 @@
 "use client";
 
+import { createPortal } from "react-dom";
 import { useEffect, useRef, useState } from "react";
 import VoiceBar from "./VoiceBar";
 
@@ -158,9 +159,53 @@ export default function ChatComposer({
     typeof window !== "undefined" &&
     window.location.pathname.startsWith("/code");
 
+  useEffect(() => {
+    if (!window.location.pathname.startsWith("/code")) return;
+    const h = document.documentElement;
+    h.dataset.page = "code";
+    return () => {
+      delete h.dataset.page;
+    };
+  }, []);
+
   return (
     <div className="krypton-composer-wrap" ref={wrap}>
-      {menu && (
+      {menu && isCode && typeof document !== "undefined" &&
+        createPortal(
+          <div className="kcode-sheet" style={{ position: "fixed", inset: 0, zIndex: 2147483000 }}>
+            <div onClick={() => setMenu(false)} style={{ position: "absolute", inset: 0, background: "rgba(0,0,0,.6)" }} />
+            <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, background: "#1f1e1d", borderRadius: "28px 28px 0 0", padding: "10px 16px 30px", border: "1px solid #2f2e2b", borderBottom: 0, color: "#ece9e2" }}>
+              <div style={{ width: 40, height: 4, borderRadius: 4, background: "#4a4844", margin: "0 auto 14px" }} />
+              <div style={{ position: "relative", textAlign: "center", fontSize: 18, marginBottom: 16 }}>
+                <button type="button" onClick={() => setMenu(false)} aria-label="Cerrar" style={{ position: "absolute", left: 4, top: -2, fontSize: 26, lineHeight: 1, background: "none", border: 0, color: "inherit" }}>×</button>
+                Adjuntar a Code
+              </div>
+              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 10 }}>
+                {[
+                  { n: "Cámara", f: camera, d: "M4 8h3l2-3h6l2 3h3v11H4zM12 10a3.5 3.5 0 100 7 3.5 3.5 0 000-7z" },
+                  { n: "Fotos", f: gallery, d: "M5 4h14a2 2 0 012 2v12a2 2 0 01-2 2H5a2 2 0 01-2-2V6a2 2 0 012-2zM21 16l-5-5-8 9M9 8.5h.01" },
+                  { n: "Archivos", f: files, d: "M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8zM14 3v5h5" },
+                ].map((t) => (
+                  <button key={t.n} type="button" onClick={() => pick(t.f)} style={{ background: "#2a2927", border: 0, borderRadius: 22, padding: "22px 8px 16px", color: "inherit", display: "flex", flexDirection: "column", alignItems: "center", gap: 12, fontSize: 15 }}>
+                    <span style={{ width: 52, height: 52, borderRadius: 26, background: "#3a3935", display: "grid", placeItems: "center" }}>
+                      <svg {...icon} width="24" height="24"><path d={t.d} /></svg>
+                    </span>
+                    {t.n}
+                  </button>
+                ))}
+              </div>
+              <div style={{ marginTop: 12, background: "#2a2927", borderRadius: 20, padding: "14px 16px", display: "flex", alignItems: "center", gap: 14, opacity: 0.6 }}>
+                <span style={{ width: 44, height: 44, borderRadius: 22, background: "#3a3935", display: "grid", placeItems: "center" }}>
+                  <svg {...icon} width="22" height="22"><path d="M9 3v5M15 3v5M7 8h10v4a5 5 0 01-10 0zM12 17v4" /></svg>
+                </span>
+                <span style={{ flex: 1, fontSize: 16 }}>Conectores<br /><span style={{ fontSize: 13, opacity: 0.7 }}>Próximamente</span></span>
+                <span style={{ fontSize: 20, opacity: 0.6 }}>›</span>
+              </div>
+            </div>
+          </div>,
+          document.body
+        )}
+      {menu && !isCode && (
         <div className="krypton-attach-menu k-glass-panel" role="menu">
           <button type="button" role="menuitem" onClick={() => pick(gallery)}>
             <svg {...icon}>
