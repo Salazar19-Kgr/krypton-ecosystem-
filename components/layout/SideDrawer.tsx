@@ -79,7 +79,7 @@ export default function SideDrawer({ open, onClose }: { open: boolean; onClose: 
     const base = name.trim().slice(0, 80);
     if (!base || busy) return;
     const _t = (item.title ?? "").trim();
-    const prefix = _t.startsWith("Tools · ") ? "Tools · " : _t.startsWith("Marusa · ") ? "Marusa · " : "";
+    const prefix = _t.startsWith("Tools · ") ? "Tools · " : _t.startsWith("Marusa · ") ? "Marusa · " : _t.startsWith("Code · ") ? "Code · " : "";
     const title = prefix + base;
     setBusy(true);
     const { error } = await createClient()
@@ -199,10 +199,11 @@ export default function SideDrawer({ open, onClose }: { open: boolean; onClose: 
             const t = (r.title ?? "Conversación").trim();
             const tools = t.startsWith("Tools · ");
               const marusa = t.startsWith("Marusa · ");
+            const code = t.startsWith("Code · ");
             return (
               <Link
                 key={r.id}
-                href={(marusa ? "/marusa?c=" : tools ? "/tools?c=" : "/chat?c=") + r.id}
+                href={(code ? "/code?c=" : marusa ? "/marusa?c=" : tools ? "/tools?c=" : "/chat?c=") + r.id}
                 onClick={(e) => {
                   if (fired.current) {
                     e.preventDefault();
@@ -225,7 +226,7 @@ export default function SideDrawer({ open, onClose }: { open: boolean; onClose: 
                 style={{ WebkitTouchCallout: "none", userSelect: "none" }}
                 className="block truncate rounded-xl px-3 py-3 text-[15px] text-white/75 active:bg-white/10"
               >
-                {marusa ? t.replace("Marusa · ", "") : tools ? t.replace("Tools · ", "") : t}
+                {code ? t.replace("Code · ", "") : marusa ? t.replace("Marusa · ", "") : tools ? t.replace("Tools · ", "") : t}
               </Link>
             );
           })}
