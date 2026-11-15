@@ -20,7 +20,11 @@ export async function GET(request: Request) {
       }
     )
     const { error } = await supabase.auth.exchangeCodeForSession(code)
-    if (!error) return NextResponse.redirect(`${origin}/dashboard`)
+    if (!error) {
+      const { data: { user } } = await supabase.auth.getUser()
+      const done = (user?.user_metadata as { onboarded?: boolean } | undefined)?.onboarded
+      return NextResponse.redirect(`${origin}${done ? '/dashboard' : '/bienvenida'}`)
+    }
   }
   return NextResponse.redirect(`${origin}/`)
 }
