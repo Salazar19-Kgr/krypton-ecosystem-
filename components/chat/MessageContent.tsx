@@ -40,6 +40,9 @@ const IconThumb = ({ flip }: { flip?: boolean }) => (
   </svg>
 );
 
+import { usePathname } from "next/navigation";
+import { createClient } from "@/lib/supabase/client";
+
 type Props = { content: string; markdown?: boolean };
 
 const formatSize = (text: string) => {
@@ -77,6 +80,31 @@ export default function MessageContent({ content, markdown }: Props) {
   const [flash, setFlash] = useState("");
   const [open, setOpen] = useState(false);
   const [vote, setVote] = useState<"up" | "down" | null>(null);
+  const pathname = usePathname() || "";
+
+  function sendVote(v: "up" | "down") {
+    const next = vote === v ? null : v;
+    setVote(next);
+    try {
+      let h = 0;
+      for (let i = 0; i < content.length; i++) h = (h * 31 + content.charCodeAt(i)) | 0;
+      const key = String(h) + ":" + content.length;
+      const supabase = createClient();
+      if (next === null) {
+        supabase.from("message_feedback").delete().eq("key", key).then(() => {});
+      } else {
+        supabase
+          .from("message_feedback")
+          .upsert(
+            { key, module: pathname.split("/")[1] || "chat", vote: next === "up" ? 1 : -1, reply: content.slice(0, 4000) },
+            { onConflict: "user_id,key" }
+          )
+          .then(() => {});
+      }
+    } catch {
+      /* el voto es opcional */
+    }
+  }
   const [fmt, setFmt] = useState<boolean | null>(null);
   const box = useRef<HTMLDivElement>(null);
 
@@ -236,7 +264,7 @@ export default function MessageContent({ content, markdown }: Props) {
             </button>
             <button
               type="button"
-              onClick={() => setVote(vote === "up" ? null : "up")}
+              onClick={() => sendVote("up")}
               aria-label="Buena respuesta"
               title="Buena respuesta"
               className={IB + (vote === "up" ? " !text-cyan-300" : "")}
@@ -245,7 +273,7 @@ export default function MessageContent({ content, markdown }: Props) {
             </button>
             <button
               type="button"
-              onClick={() => setVote(vote === "down" ? null : "down")}
+              onClick={() => sendVote("down")}
               aria-label="Mala respuesta"
               title="Mala respuesta"
               className={IB + (vote === "down" ? " !text-red-300" : "")}

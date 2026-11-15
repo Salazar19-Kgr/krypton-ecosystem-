@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, type CSSProperties } from "react";
-import Link from "next/link";
+import InstallButton from "@/components/app/InstallButton";
 import { applyColor, readColor } from "@/lib/ui/motion";
 
 type Info = { version: string; apk: string; apkSizeMB: number };
@@ -123,25 +123,13 @@ export default function LookCard() {
 
       <div className="k-glass-card rounded-3xl p-6">
         <p className="krypton-eyebrow">APLICACIÓN</p>
-        <h2 className="mt-3 text-lg font-medium">Krypton para Android</h2>
-        {info?.apk ? (
-          <>
-            <p className="mt-2 text-sm leading-6 text-white/75">
-              Versión {info.version}
-              {info.apkSizeMB ? ` · ${info.apkSizeMB} MB` : ""}. Se actualiza sola cuando publicamos mejoras.
-            </p>
-            <a href={info.apk} download className="k-glass-button mt-5 inline-flex rounded-full px-5 py-2.5 text-sm">
-              Descargar APK
-            </a>
-          </>
-        ) : (
-          <p className="mt-2 text-sm leading-6 text-white/75">El APK estará disponible muy pronto.</p>
-        )}
-        <p className="mt-4 text-xs text-white/70">
-          <Link href="/download" className="underline underline-offset-4">
-            Más opciones de instalación
-          </Link>
+        <h2 className="mt-3 text-lg font-medium">Instala Krypton</h2>
+        <p className="mt-2 text-sm leading-6 text-white/75">
+          Ábrelo como una app desde tu pantalla de inicio, sin ir a ninguna tienda.
         </p>
+        <div className="mt-5">
+          <InstallButton />
+        </div>
       </div>
     </>
   );
