@@ -191,6 +191,7 @@ export default function ChatComposer({
               </svg>
               Video
             </button>
+        )}
         {isCode && (
           <button type="button" role="menuitem" disabled style={{ opacity: 0.55, cursor: "default" }}>
             <svg {...icon}>
@@ -199,7 +200,6 @@ export default function ChatComposer({
             Conectores
             <span style={{ marginLeft: "auto", fontSize: 10, opacity: 0.8 }}>Próximamente</span>
           </button>
-        )}
         )}
         </div>
       )}

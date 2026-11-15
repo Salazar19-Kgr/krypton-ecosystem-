@@ -141,10 +141,9 @@ export default function SideDrawer({ open, onClose }: { open: boolean; onClose: 
     { label: "Krypton Health", href: "/health", icon: ICON.heart },
     { label: "Krypton Platform", href: "/platform", icon: ICON.layers },
     { label: "Krypton Marusa", href: "/marusa", icon: ICON.cap },
+    { label: "Krypton Code", href: "/code", icon: ICON.code },
   ];
-  const soon = [
-    { label: "Krypton Code", icon: ICON.code },
-  ];
+  const soon: typeof nav = [];
   const initial = (me.name || me.email || "K").trim().charAt(0).toUpperCase();
   const close = () => closeRef.current();
 
