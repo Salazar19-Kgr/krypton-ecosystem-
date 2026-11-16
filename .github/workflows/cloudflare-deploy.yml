@@ -13,9 +13,6 @@ jobs:
     env:
       NPM_CONFIG_BEFORE: "2026-11-16T10:00:00Z"
 
-    env:
-      NPM_CONFIG_BEFORE: "2026-11-16T10:00:00Z"
-
     permissions:
       contents: read
 
