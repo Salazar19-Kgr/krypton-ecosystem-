@@ -61,7 +61,7 @@ export async function runCode(
     return { text: r.text, provider: r.provider };
   }
 
-  if (codeLines(draft) >= 20) {
+  if (codeLines(draft) >= 400) {
     try {
       const ctx = history
         .slice(-4)
