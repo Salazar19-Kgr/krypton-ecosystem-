@@ -137,6 +137,7 @@ export default function ChatPage() {
   const [loading, setLoading] = useState(false);
   const [conversationId, setConversationId] = useState<string | null>(null);
   const [notice, setNotice] = useState("");
+  const [status, setStatus] = useState("");
   const [prefill, setPrefill] = useState<{ text: string; n: number } | null>(
     null
   );
@@ -251,6 +252,10 @@ export default function ChatPage() {
         return;
       }
     }
+    if (sent.length === 0 && !wantsDoc(text)) {
+      await streamCode(text, history);
+      return;
+    }
     liveStamp.t = Date.now();
     const response = await fetchWithRetry("/api/code", {
         method: "POST",
@@ -289,6 +294,106 @@ export default function ChatPage() {
       });
     } finally {
       setLoading(false);
+    }
+  }
+
+  async function streamCode(text: string, history: { role: "user" | "model"; content: string }[]) {
+    const id = crypto.randomUUID();
+    let acc = "";
+    let shown = false;
+    let lastFlush = 0;
+    setStatus("Entendiendo lo que quieres crear");
+
+    const describe = () => {
+      const fences = (acc.match(/```/g) || []).length;
+      if (fences % 2 === 1) {
+        const before = acc.slice(0, acc.lastIndexOf("```")).trimEnd();
+        const file = (before.split("\n").pop() ?? "").match(/([\w./-]+\.[A-Za-z0-9]{1,6})\b/);
+        return file ? "Escribiendo " + file[1] : "Escribiendo el código";
+      }
+      return fences > 0 ? "Explicando cada paso" : "Redactando la respuesta";
+    };
+    const flush = () => {
+      lastFlush = Date.now();
+      const content = acc;
+      if (!shown) {
+        shown = true;
+        setMessages((cur) => [...cur, { id, role: "model", content }]);
+      } else {
+        setMessages((cur) => cur.map((m) => (m.id === id ? { ...m, content } : m)));
+      }
+      setStatus(describe());
+    };
+
+    try {
+      const response = await fetch("/api/code/stream", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message: text, conversationId, history }),
+      });
+      if (response.status === 401) {
+        window.location.replace("/login");
+        return;
+      }
+      if (!response.ok || !response.body) {
+        let msg = "No pude responder.";
+        try {
+          msg = (await response.json()).error ?? msg;
+        } catch {}
+        push("model", response.status >= 500 ? "Krypton está con mucha demanda en este momento. Intenta de nuevo en unos segundos." : msg, { error: true });
+        return;
+      }
+      const reader = response.body.getReader();
+      const dec = new TextDecoder();
+      let buf = "";
+      let failed = "";
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        buf += dec.decode(value, { stream: true });
+        let nl: number;
+        while ((nl = buf.indexOf("\n")) >= 0) {
+          const line = buf.slice(0, nl).trim();
+          buf = buf.slice(nl + 1);
+          if (!line) continue;
+          let ev: { t: string; v?: string; error?: string; conversationId?: string; saved?: boolean; saveError?: string };
+          try {
+            ev = JSON.parse(line);
+          } catch {
+            continue;
+          }
+          if (ev.t === "s" && !shown && ev.v) {
+            setStatus(ev.v);
+          } else if (ev.t === "d" && ev.v) {
+            acc += ev.v;
+            if (!shown || Date.now() - lastFlush > 60) flush();
+          } else if (ev.t === "error") {
+            failed = ev.error ?? "No pude responder.";
+          } else if (ev.t === "done") {
+            if (ev.conversationId && ev.conversationId !== conversationId) {
+              setConversationId(ev.conversationId);
+              window.history.replaceState(null, "", `/code?c=${ev.conversationId}`);
+            }
+            if (ev.saved === false) setNotice("No se pudo guardar esta conversación: " + (ev.saveError ?? ""));
+          }
+        }
+      }
+      if (acc) flush();
+      if (failed) {
+        if (acc) setNotice(failed);
+        else push("model", failed, { error: true });
+      } else if (!acc) {
+        push("model", "No recibí respuesta.", { error: true });
+      }
+    } catch {
+      if (acc) {
+        flush();
+        setNotice("Se cortó la conexión antes de terminar la respuesta.");
+      } else {
+        push("model", "No hay conexión con Krypton. Intenta de nuevo.", { error: true });
+      }
+    } finally {
+      setStatus("");
     }
   }
 
@@ -372,7 +477,7 @@ export default function ChatPage() {
 
           {loading && (
             <div className="flex justify-start">
-              <CodeThinking />
+              <CodeThinking label={status || undefined} />
             </div>
           )}
 

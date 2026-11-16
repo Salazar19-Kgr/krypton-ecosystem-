@@ -92,7 +92,7 @@ export default function CodeTyper() {
   );
 }
 
-export function CodeThinking() {
+export function CodeThinking({ label }: { label?: string }) {
   const steps = ["Entendiendo lo que quieres crear", "Escribiendo el código", "Revisando errores", "Preparando la explicación"];
   const [i, setI] = useState(0);
   useEffect(() => {
@@ -102,7 +102,7 @@ export function CodeThinking() {
   return (
     <span className="kcode-think">
       <b>{"</>"}</b>
-      <span>{steps[i]}</span>
+      <span>{label ?? steps[i]}</span>
       <i />
       <i />
       <i />
