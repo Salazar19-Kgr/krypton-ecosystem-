@@ -5,7 +5,7 @@ import DocCard from "@/components/chat/DocCard";
 import { DOC_MARK, chatToMarkdown } from "@/lib/docs/mdpdf";
 import { wantsDoc } from "@/lib/krypton/codemode";
 import { imagesToPdf, downloadBlob } from "@/lib/docs/imgpdf";
-import ThinkingLabel from "@/components/chat/ThinkingLabel";
+import CodeTyper, { CodeThinking } from "@/components/code/CodeTyper";
 import Link from "next/link";
 import KryptonShell from "@/components/layout/KryptonShell";
 import ChatComposer, { type Attachment } from "@/components/chat/ChatComposer";
@@ -350,6 +350,7 @@ export default function ChatPage() {
           {messages.length === 0 && !loading && (
             <div className="flex h-full flex-col items-center justify-center px-2 text-center">
               <h2 className="krypton-hello text-2xl font-light">¿Qué vamos a construir hoy?</h2>
+              <div className="mt-6 w-full max-w-sm"><CodeTyper /></div>
               <div className="mt-5 flex flex-wrap justify-center gap-2">
                 {QUICK.map((q) => (
                   <button
@@ -371,7 +372,7 @@ export default function ChatPage() {
 
           {loading && (
             <div className="flex justify-start">
-              <ThinkingLabel />
+              <CodeThinking />
             </div>
           )}
 

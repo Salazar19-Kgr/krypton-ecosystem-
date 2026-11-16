@@ -26,7 +26,7 @@ export default function MemoryPage() {
     createClient()
       .from("conversations")
       .select("id,title,updated_at")
-      .not("title", "like", "Marusa%")
+      .not("title", "like", "Marusa%").not("title", "like", "Code%")
       .order("updated_at", { ascending: false })
       .limit(100)
       .then(({ data, error }) => {

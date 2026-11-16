@@ -1667,3 +1667,16 @@ html[data-look="core"]:has(.plans-shell) .krypton-brand-dot {
 html[data-look="core"] .plans-shell li::first-letter {
   color: #d97757 !important;
 }
+
+/* ===== kcode-anim: animaciones de Krypton Code ===== */
+@keyframes kcode-float { 0% { transform: translateY(0) rotate(0); opacity: 0; } 20% { opacity: .35; } 100% { transform: translateY(-140px) rotate(8deg); opacity: 0; } }
+.kcode-float { position: absolute; font-family: ui-monospace, Menlo, monospace; font-size: 20px; color: rgba(143,231,255,.55); animation: kcode-float 7s ease-in infinite; }
+@keyframes kcode-dot { 0%, 80%, 100% { opacity: .25; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-3px); } }
+.kcode-think { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; color: #a39e93; padding: 6px 2px; }
+.kcode-think b { font-family: ui-monospace, Menlo, monospace; color: #d97757; font-weight: 600; }
+.kcode-think i { width: 4px; height: 4px; border-radius: 50%; background: #d97757; animation: kcode-dot 1.2s infinite; }
+.kcode-think i:nth-of-type(2) { animation-delay: .15s; }
+.kcode-think i:nth-of-type(3) { animation-delay: .3s; }
+@keyframes kcode-blink { 50% { opacity: 0; } }
+.kcode-caret { display: inline-block; width: 8px; height: 1.1em; margin-left: 1px; vertical-align: -2px; background: #d97757; animation: kcode-blink 1s steps(1) infinite; }
+@media (prefers-reduced-motion: reduce) { .kcode-float, .kcode-think i, .kcode-caret { animation: none; } }

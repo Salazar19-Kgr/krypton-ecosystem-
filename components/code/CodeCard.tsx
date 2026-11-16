@@ -3,15 +3,9 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
+import CodeTyper from "./CodeTyper";
 
 const CHIPS = ["Proyectos", "Depurar", "Explicaciones", "Archivos y capturas"];
-const LINES = [
-  { w: "46%", c: "rgba(143,231,255,0.9)" },
-  { w: "72%", c: "rgba(255,255,255,0.28)" },
-  { w: "58%", c: "rgba(255,255,255,0.2)" },
-  { w: "84%", c: "rgba(255,255,255,0.28)" },
-  { w: "36%", c: "rgba(143,231,255,0.55)" },
-];
 
 export default function CodeCard() {
   const [open, setOpen] = useState(false);
@@ -57,7 +51,7 @@ export default function CodeCard() {
           >
             <div
               onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-md rounded-[2rem] p-7 text-white"
+              className="relative isolate w-full max-w-md overflow-hidden rounded-[2rem] p-7 text-white"
               style={{
                 background:
                   "linear-gradient(rgba(143,231,255,0.05) 1px, transparent 1px) 0 0 / 100% 36px, linear-gradient(90deg, rgba(143,231,255,0.05) 1px, transparent 1px) 0 0 / 36px 100%, linear-gradient(150deg, #10303d 0%, #0b141c 55%, #0a0f14 100%)",
@@ -65,17 +59,17 @@ export default function CodeCard() {
                 boxShadow: "0 0 60px -20px rgba(34,211,238,0.35)",
               }}
             >
+              <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
+                {["{ }", "</>", "=>", "01", ";", "( )", "[ ]", "//"].map((g, i) => (
+                  <span key={i} className="kcode-float" style={{ left: `${6 + i * 12}%`, bottom: `${(i % 3) * 14}%`, animationDelay: `${i * 0.9}s`, animationDuration: `${6 + (i % 4)}s` }}>{g}</span>
+                ))}
+              </div>
               <p className="text-xs uppercase tracking-[0.3em] text-white/60">KRYPTON CODE</p>
               <h2 className="mt-3 text-3xl font-light" style={{ fontFamily: '"Source Serif 4", Georgia, serif' }}>
                 Tu desarrollador digital
               </h2>
 
-              <div className="mt-6 space-y-2.5 rounded-2xl border border-white/10 bg-black/30 p-4">
-                {LINES.map((l, i) => (
-                  <div key={i} className="h-2 rounded-full" style={{ width: l.w, background: l.c }} />
-                ))}
-                <div className="h-3.5 w-2 animate-pulse rounded-sm bg-cyan-200/80" />
-              </div>
+              <div className="mt-6"><CodeTyper /></div>
 
               <p className="mt-6 text-[15px] leading-7 text-white/90">
                 Entiende lo que quieres crear, escribe el código completo, lo depura y te explica cada paso.

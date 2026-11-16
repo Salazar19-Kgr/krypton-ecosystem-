@@ -245,13 +245,13 @@ export default function SideDrawer({ open, onClose }: { open: boolean; onClose: 
                   {dialog.kind === "menu" && (
                     <>
                       <p className="truncate text-sm text-white/60">
-                        {(dialog.item.title ?? "Conversación").replace(/^(Tools|Marusa) · /, "")}
+                        {(dialog.item.title ?? "Conversación").replace(/^(Tools|Marusa|Code) · /, "")}
                       </p>
                       <button
                         type="button"
                         className="mt-3 block w-full rounded-2xl px-4 py-3 text-left text-sm active:bg-white/10"
                         onClick={() => {
-                          setName((dialog.item.title ?? "Conversación").replace(/^(Tools|Marusa) · /, ""));
+                          setName((dialog.item.title ?? "Conversación").replace(/^(Tools|Marusa|Code) · /, ""));
                           setDialog({ kind: "rename", item: dialog.item });
                         }}
                       >
