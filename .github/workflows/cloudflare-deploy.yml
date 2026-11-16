@@ -24,7 +24,7 @@ jobs:
           cache: npm
 
       - name: Install project dependencies
-        run: npm install --legacy-peer-deps
+        run: npm install --legacy-peer-deps --before=2026-11-16T10:00:00Z
 
       - name: Install Cloudflare Vinext toolchain
         run: |
@@ -36,7 +36,8 @@ jobs:
             @vinext/cloudflare@1.3.4 \
             cf@1.0.0-beta.32 \
             --save-dev \
-            --legacy-peer-deps
+            --legacy-peer-deps \
+            --before=2026-11-16T10:00:00Z
 
       - name: Mostrar versiones instaladas
         run: npm ls vinext @vinext/cloudflare @cloudflare/vite-plugin vite wrangler cf --depth=0 || true
