@@ -2,12 +2,13 @@
 
 import { useEffect, useState } from "react";
 import KryptonShell from "@/components/layout/KryptonShell";
+import FeedbackTab from "@/components/admin/FeedbackTab";
 
 type U = { user_id: string; email: string; created_at: string; plan: string; expires_at: string | null; first_name?: string | null; last_name?: string | null; full_name?: string | null; age?: number | null; avatar_url?: string | null };
 type Pay = { id: string; email: string; plan: string; amount: number | null; method: string; reference: string; note: string | null; status: string; created_at: string };
 type Meth = { id: string; name: string; details: string; active: boolean };
 type R = { ok: boolean; error?: string; profError?: string; users?: U[]; payments?: Pay[]; methods?: Meth[] };
-type Tab = "pagos" | "cuentas" | "metodos";
+type Tab = "pagos" | "cuentas" | "metodos" | "opiniones";
 
 const PLANS = ["free", "basic", "pro", "max"];
 const LABEL: Record<string, string> = { free: "Free", basic: "Básico", pro: "Pro", max: "Max" };
@@ -110,6 +111,7 @@ export default function AdminPage() {
           {tabBtn("pagos", "Pagos" + (pending ? " (" + pending + ")" : ""))}
           {tabBtn("cuentas", "Cuentas (" + users.length + ")")}
           {tabBtn("metodos", "Métodos")}
+          {tabBtn("opiniones", "Opiniones")}
         </div>
         {msg && <p className="mt-3 text-xs text-red-200">{msg}</p>}
         {loading && <p className="mt-4 text-sm text-white/60">Cargando…</p>}
@@ -121,6 +123,8 @@ export default function AdminPage() {
             <input value={days} onChange={(e) => setDays(e.target.value)} inputMode="numeric" aria-label="Días" className="w-16 shrink-0 rounded-full border border-white/35 bg-transparent px-3 py-2 text-center text-sm text-white outline-none" />
           </div>
         )}
+
+        {tab === "opiniones" && <FeedbackTab />}
 
         {tab === "pagos" && (
           <div className="mt-4 space-y-3">
