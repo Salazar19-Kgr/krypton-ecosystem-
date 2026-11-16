@@ -32,7 +32,7 @@ jobs:
             vite@8 \
             @vitejs/plugin-rsc \
             @cloudflare/vite-plugin@latest \
-            vinext@latest \
+            vinext@1.4.5 \
             @vinext/cloudflare@1.3.4 \
             --save-dev \
             --legacy-peer-deps
