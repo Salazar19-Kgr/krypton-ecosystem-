@@ -1,5 +1,5 @@
 import { callDeepSeek, deepseekConfigured } from "./deepseek";
-import { geminiKey } from "./keys";
+import { geminiKey, geminiKeys } from "./keys";
 import { callOpenAI, openaiConfigured } from "./openai";
 export type ChatMsg = { role: "user" | "assistant"; content: string };
 
@@ -44,7 +44,7 @@ class HttpError extends Error {
 const cooldown = new Map<string, number>();
 
 function markFailed(model: string, status: number) {
-  const minutes = status === 429 ? 10 : status === 404 ? 60 : 0.5;
+  const minutes = status === 429 ? 2 : status === 404 ? 60 : 0.5;
   cooldown.set(model, Date.now() + minutes * 60_000);
 }
 
@@ -102,23 +102,31 @@ export async function geminiChain(
   think = "low",
   maxOut = 8192
 ): Promise<string> {
-  const key = geminiKey();
-  if (!key) throw new Error("sin clave");
+  const keys = geminiKeys();
+  if (!keys.length) throw new Error("sin clave");
 
   const all = geminiModels();
   const ready = all.filter((m) => (cooldown.get(m) ?? 0) <= Date.now());
   const order = ready.length ? ready : all;
   const started = Date.now();
   const errors: string[] = [];
+  let turn = 0;
 
   for (const model of order) {
     if (errors.length && Date.now() - started > budgetMs) break;
-    try {
-      return await askModel(key, model, system, contents, timeoutMs, think, maxOut);
-    } catch (e) {
-      markFailed(model, e instanceof HttpError ? e.status : 0);
-      errors.push(`${model}: ${e instanceof Error ? e.message : String(e)}`);
+    let status = 0;
+    for (let k = 0; k < Math.min(3, keys.length); k++) {
+      const key = keys[turn++ % keys.length];
+      try {
+        return await askModel(key, model, system, contents, timeoutMs, think, maxOut);
+      } catch (e) {
+        status = e instanceof HttpError ? e.status : 0;
+        errors.push(`${model}: ${e instanceof Error ? e.message : String(e)}`);
+        // solo una clave sin cuota (429) justifica probar con otra clave
+        if (status !== 429) break;
+      }
     }
+    markFailed(model, status);
   }
 
   throw new Error(errors.join(" | "));

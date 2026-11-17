@@ -136,7 +136,7 @@ export async function POST(request: Request) {
       ? await visionPlus(message, history, images)
       : (IMAGES_ENABLED && wantsImage(message) && !isTextArt(message))
         ? await createImageLimited(supabase, user.id, message)
-        : await runKrypton(message, history, coreContext(message, history) + (await kbRules(supabase)) + (await kbContext(supabase, message)));
+        : await runKrypton(message, history, (await Promise.all([kbRules(supabase), kbContext(supabase, message)])).join("") + coreContext(message, history));
 
     // Guardar en el historial (si falla, el usuario igual recibe su respuesta)
     let title: string | null = null;
