@@ -44,6 +44,14 @@ export function extractFiles(text: string): { files: CodeFile[]; truncated: bool
         hint = last;
       } else {
         inBlock = false;
+        const body = buf.join("\n");
+        if (/^(bash|sh|shell|zsh|termux|console)?$/.test(lang) && /<<\s*['"]?\w+['"]?/.test(body)) {
+          for (const m of body.matchAll(/cat\s*>>?\s*["']?([\w@.\-\/~]+)["']?\s*<<\s*['"]?(\w+)['"]?\n([\s\S]*?)\n\2[ \t]*(?:\n|$)/g)) {
+            const hp = pathFrom(m[1].replace(/^~\//, ""));
+            if (hp) files.push({ path: hp, lang: hp.split(".").pop() ?? "", code: m[3] });
+          }
+          continue;
+        }
         let path = pathFrom(hint);
         if (!path && buf[0]) {
           const m = buf[0].match(/^\s*(?:\/\/|#|<!--|\/\*)\s*([\w@.\-/]+\.[A-Za-z0-9]+)/);
@@ -237,9 +245,13 @@ const ARCH_SYSTEM = `Eres un arquitecto de software senior. Recibes la petición
 No escribas código completo. No añadas introducción ni cierre.`;
 
 export function needsPlan(message: string, history: ChatMsg[]): boolean {
-  if (message.length < 40) return false;
+  const lastA = [...history].reverse().find((m) => m.role === "assistant");
+  const answering = !!lastA && /Responde con las letras|t[uú] decide/i.test(lastA.content);
+  if (!answering && message.length < 40) return false;
   if (history.length && /(error|cannot|failed|traceback|no funciona|undefined|exception)/i.test(message)) return false;
-  return /(crea|crear|haz|hacer|hagamos|vamos a|construy|desarroll|plataforma|aplicaci|app\b|sistema|api\b|bot\b|p[aá]gina|\bweb\b|proyecto)/i.test(message);
+  const ctx = [message, ...history.filter((m) => m.role === "user").map((m) => m.content), answering && lastA ? lastA.content : ""].join(" ");
+  if (!/(node|python|php|react|next\.?js|html|laravel|django|flask|express|java\b|golang|rust|vanilla|javascript|typescript)/i.test(ctx)) return false;
+  return answering || /(crea|crear|haz|hacer|hagamos|vamos a|construy|desarroll|plataforma|aplicaci|app\b|sistema|api\b|bot\b|p[aá]gina|\bweb\b|proyecto)/i.test(message);
 }
 
 export async function planArchitecture(message: string, history: ChatMsg[]): Promise<string> {
@@ -307,7 +319,12 @@ export async function checkAndFix(message: string, draft: string, history: ChatM
   if (!changed.size) return "";
 
   let txt = `\n\n---\n\n**Revisión automática:** encontré ${first} problema(s) en el código anterior y corregí estos archivos. **Usa estas versiones en lugar de las anteriores:**\n\n`;
-  for (const f of changed.values()) txt += `**${f.path}**\n\n${F}${f.lang}\n${f.code}\n${F}\n\n`;
+  const viaShell = /<<\s*['"]?EOF/.test(draft);
+  for (const f of changed.values()) {
+    txt += viaShell
+      ? `**${f.path}**\n\n${F}bash\ncat > ${f.path} <<'EOF'\n${f.code}\nEOF\n${F}\n\n`
+      : `**${f.path}**\n\n${F}${f.lang}\n${f.code}\n${F}\n\n`;
+  }
   if (problems.length) txt += `Avisos que quedan por revisar:\n${problems.map((p) => `- ${p}`).join("\n")}\n`;
   return txt;
 }
