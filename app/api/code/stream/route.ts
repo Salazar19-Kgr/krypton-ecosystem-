@@ -3,6 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import { CODE_SYSTEM } from "@/lib/krypton/codebrain";
 import { runKrypton } from "@/lib/krypton/brain";
 import { geminiStream } from "@/lib/krypton/geminiStream";
+import { checkAndFix, needsPlan, planArchitecture } from "@/lib/krypton/codecheck";
 import type { ChatMsg } from "@/lib/krypton/llm";
 
 const MAX_MESSAGE = 12000;
@@ -97,7 +98,12 @@ export async function POST(request: Request) {
             role: m.role === "assistant" ? "model" : "user",
             parts: [{ text: m.content }],
           }));
-          const system = `${CODE_SYSTEM}\n\nFecha actual: ${new Date().toISOString().slice(0, 10)}.`;
+          let system = `${CODE_SYSTEM}\n\nFecha actual: ${new Date().toISOString().slice(0, 10)}.`;
+          if (needsPlan(message, history)) {
+            send({ t: "s", v: "Diseñando la arquitectura del proyecto" });
+            const plan = await planArchitecture(message, history);
+            if (plan) system += "\n\nPLAN DE ARQUITECTURA (síguelo al pie de la letra: mismas rutas, nombres, IDs y contratos):\n" + plan;
+          }
           send({ t: "s", v: "Pensando la solución" });
 
           let full = "";
@@ -111,6 +117,15 @@ export async function POST(request: Request) {
             send({ t: "d", v: full });
           }
           if (!full.trim()) throw new Error("respuesta vacía");
+          try {
+            const extra = await checkAndFix(message, full, history, (st) => send({ t: "s", v: st }));
+            if (extra) {
+              send({ t: "d", v: extra });
+              full += extra;
+            }
+          } catch (e) {
+            console.error("checkAndFix:", e);
+          }
 
           let title: string | null = null;
           const saveErrors: string[] = [];
