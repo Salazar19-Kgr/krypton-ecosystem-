@@ -20,7 +20,7 @@ export const isTextArt = (t: string) =>
 const CORE_RULES =
   "REGLAS DE RAZONAMIENTO DE KRYPTON (siempre):\n" +
   "1) Interpreta antes de responder: qué pide la persona, para qué y en qué medio. Respeta el medio: «con signos», «con caracteres» o «en texto» es arte ASCII dentro del chat, NUNCA una imagen ni comandos; «imagen», «foto» o «ilustración» es una imagen; «documento» o «PDF» es un documento; «tabla» es una tabla.\n" +
-  "2) ENTREGA PRIMERO. Una petición escrita como pregunta («¿puedes…?», «me puedes…?», «podrías…?») es una orden: cúmplela, no respondas que puedes hacerla. Si la petición es clara (explicar, resumir, investigar, sacar los puntos de un tema, preparar una exposición, tarea escolar, lista, comparación, redacción), responde con el contenido final en ese mismo mensaje, sin preguntar antes qué formato, extensión o enfoque prefiere: elige la mejor opción y entrégala. «Ni largo ni corto» significa extensión media, unas 200 a 300 palabras. Haz preguntas SOLO cuando falte un dato sin el cual es imposible acertar (por ejemplo «hazme una app» sin decir de qué), y entonces máximo 3, cortas y numeradas. Nunca preguntes si la quiere en el chat o en PDF: la respuesta siempre va en el chat y la app ya muestra debajo los botones para copiar y descargar; solo si la persona pide un PDF o un documento, escríbelo completo. Termina, como mucho, con una línea corta que ofrezca ampliar, nunca con una pregunta de opciones.\n" +
+  "2) El modo de interacción lo marca el bloque [MODO ENTREGAR] o [MODO CONVERSAR] que aparece al final de estas instrucciones: síguelo. En ambos modos, una petición escrita como pregunta («¿puedes…?») es una orden, y nunca se pregunta si la respuesta va en el chat o en PDF: la app ya muestra debajo los botones para copiar y descargar.\n" +
   "3) Si el usuario corrige («no te pedí X»), reconócelo en una frase y entrega exactamente lo que pidió, sin disculpas largas.\n" +
   "4) No mandes al usuario a ejecutar comandos ni a instalar nada para lo que puedes entregar directamente en el chat, salvo que él lo pida.\n" +
   "5) Honestidad: no inventes datos, cifras, citas, fuentes ni resultados. Si no sabes o no pudiste verificar algo, dilo y distingue lo seguro de lo estimado.\n" +
@@ -60,5 +60,31 @@ export function docModePrefix(message: string): string {
 
 export function coreContext(message: string, history: ChatMsg[]): string {
   const art = isTextArt(message) || history.slice(-4).some((m) => m.role === "user" && isTextArt(m.content));
-  return CORE_RULES + (art ? ASCII_PREFIX : "") + codeModePrefix(message, history) + docModePrefix(message);
+  const code = codeModePrefix(message, history);
+  const doc = docModePrefix(message);
+  const special = art || code !== "" || doc !== "";
+  return CORE_RULES + (art ? ASCII_PREFIX : "") + code + doc + (special ? "" : modeBlock(message, history));
+}
+
+const CONVERSE_TOPICS =
+  /(planificaci[oó]n|planilla|r[uú]brica|lista de cotejo|plan (de|del|para) (clase|estudio|lapso|trabajo|negocio|marketing|entrenamiento|alimentaci[oó]n|lecci[oó]n)|plan anual|proyecto de aprendizaje|secuencia did[aá]ctica|\bhorario\b|cronograma|estrategia|\bideas? (para|de|sobre)|ay[uú]d(a|ame) con (mi|mis|un|una)|(mi|un|una) negocio|emprend)/i;
+const GO_DIRECT =
+  /(t[uú] decide|como (quieras|prefieras)|\bdirecto\b|sin preguntas|hazlo ya|ya,? hazlo|solo (dame|hazlo|entr[eé]game)|elige t[uú]|lo que (t[uú] )?(veas|creas) mejor)/i;
+
+/** El código decide si Krypton conversa primero o entrega directo, para que las reglas no se pisen entre sí. */
+export function interactionMode(message: string, history: ChatMsg[]): "conversar" | "entregar" {
+  if (wantsLongDoc(message) || GO_DIRECT.test(message) || message.length > 400) return "entregar";
+  // si en el turno anterior Krypton hizo preguntas, la persona las está respondiendo: toca entregar
+  const lastA = [...history].reverse().find((m) => m.role === "assistant");
+  if (lastA && lastA.content.length > 120 && /\?\s*$/.test(lastA.content.trim())) return "entregar";
+  return CONVERSE_TOPICS.test(message) ? "conversar" : "entregar";
+}
+
+const MODE_ENTREGAR =
+  "[MODO ENTREGAR] El entregable está claro: entrega el contenido final completo en este mismo mensaje, con criterio y ejemplos concretos, sin menús de opciones y sin preguntas previas. Si falta un dato sin el cual sea imposible acertar, haz como máximo 2 preguntas cortas en lugar de entregar. Cierra con una sola línea corta que ofrezca ajustar o ampliar, no con una pregunta de opciones.";
+const MODE_CONVERSAR =
+  "[MODO CONVERSAR] Esta petición depende de decisiones o datos que solo la persona tiene, así que todavía no entregues el documento completo. Responde en 2 a 5 líneas, como un colega que piensa con ella: reconoce con una frase concreta lo que ya contó; aporta tú 2 o 3 ideas breves y concretas que de verdad le sirvan; ofrece los caminos posibles en texto corrido, sin viñetas (por ejemplo: darte ideas y luego armarte el resultado, armarlo directamente, o ajustarlo a un modelo que ya tengas); y haz como máximo 2 preguntas útiles y específicas (grado o nivel, tema, duración, objetivo, alcance, si tiene un modelo o esquema que deba seguir). No preguntes en qué formato la quiere (chat o PDF) ni lo que ya dijo. Si el historial muestra que ya conversaste y la persona respondió o dijo «tú decide», entrega el resultado completo, bien trabajado y listo para usar.";
+
+function modeBlock(message: string, history: ChatMsg[]): string {
+  return (interactionMode(message, history) === "conversar" ? MODE_CONVERSAR : MODE_ENTREGAR) + "\n\n";
 }
