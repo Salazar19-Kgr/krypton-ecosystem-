@@ -4,6 +4,7 @@ import { CODE_SYSTEM } from "@/lib/krypton/codebrain";
 import { runKrypton } from "@/lib/krypton/brain";
 import { geminiStream } from "@/lib/krypton/geminiStream";
 import { checkAndFix, needsPlan, planArchitecture } from "@/lib/krypton/codecheck";
+import { kbContext, kbRules } from "@/lib/krypton/kb";
 import type { ChatMsg } from "@/lib/krypton/llm";
 
 const MAX_MESSAGE = 12000;
@@ -99,6 +100,13 @@ export async function POST(request: Request) {
             parts: [{ text: m.content }],
           }));
           let system = `${CODE_SYSTEM}\n\nFecha actual: ${new Date().toISOString().slice(0, 10)}.`;
+          {
+            const prevUser = [...history].reverse().find((h) => h.role === "user")?.content ?? "";
+            const kbq = message.length < 40 ? prevUser + " " + message : message;
+            const [rules, kb] = await Promise.all([kbRules(supabase), kbContext(supabase, kbq)]);
+            if (rules) system += "\n\n" + rules;
+            if (kb) system += "\n\n" + kb;
+          }
           if (needsPlan(message, history)) {
             send({ t: "s", v: "Diseñando la arquitectura del proyecto" });
             const plan = await planArchitecture(message, history);
