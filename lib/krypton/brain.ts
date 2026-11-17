@@ -148,7 +148,7 @@ export async function runKrypton(
       .join("\n")}`;
   }
   if (sources.length) {
-    system += `\n\nINFORMACIÓN EXTERNA (úsala si es relevante. Contrasta las fuentes entre sí y, si discrepan, dilo. Cita entre corchetes [1], [2] los datos que tomes de ellas. Si ninguna fuente respalda un dato, no lo afirmes; si no hay información suficiente, dilo claramente en vez de inventar):\n${sources
+    system += `\n\nINFORMACIÓN EXTERNA (úsala si es relevante. Contrasta las fuentes entre sí y, si discrepan, dilo. No escribas números entre corchetes en el texto: las fuentes se muestran aparte al final. Si ninguna fuente respalda un dato, no lo afirmes; si no hay información suficiente, dilo claramente en vez de inventar):\n${sources
       .map((s, i) => `[${i + 1}] ${s.title} (${s.url})\n${s.snippet}`)
       .join("\n\n")}`;
   }
@@ -170,4 +170,60 @@ export async function runKrypton(
   }
 
   return { text, provider: answer.provider, trace };
+}
+
+export type Prepared = {
+  system: string;
+  sources: Source[];
+  plan: ReturnType<typeof recognize>;
+};
+
+/** Igual que runKrypton pero solo prepara (búsqueda, cálculos e instrucciones) para poder responder en streaming. */
+export async function prepareKrypton(
+  message: string,
+  context: string,
+  onStatus: (s: string) => void
+): Promise<Prepared> {
+  const plan = recognize(message);
+  if (plan.needsSearch) onStatus("Buscando información en la web");
+  else if (plan.needsWikipedia) onStatus("Consultando fuentes");
+
+  const [web, wiki] = await Promise.all([
+    plan.needsSearch
+      ? safe(Promise.race([webSearch(plan.searchQuery), new Promise<Source[]>((r) => setTimeout(() => r([]), 8000))]))
+      : Promise.resolve([] as Source[]),
+    plan.needsWikipedia ? safe(wikipediaSearch(plan.wikiQuery)) : Promise.resolve([] as Source[]),
+  ]);
+
+  const calcs = plan.calculations
+    .map((expression) => ({ expression, result: calculate(expression) }))
+    .filter((c): c is { expression: string; result: number } => c.result !== null);
+
+  const sources = [...web, ...wiki];
+
+  let system = `${BASE_SYSTEM}\n\n${DOC_RULES}\n\nFecha actual: ${new Date().toISOString().slice(0, 10)}.`;
+  if (DOMAIN_NOTES[plan.intent]) system += `\n\n${DOMAIN_NOTES[plan.intent]}`;
+  if (context) system += "\n\n" + context;
+  if (calcs.length) {
+    system += `\n\nRESULTADOS CALCULADOS Y VERIFICADOS (úsalos tal cual si corresponden a la pregunta, no los recalcules):\n${calcs
+      .map((c) => `${c.expression} = ${c.result}`)
+      .join("\n")}`;
+  }
+  if (sources.length) {
+    system += `\n\nINFORMACIÓN EXTERNA (úsala si es relevante. Contrasta las fuentes entre sí y, si discrepan, dilo. No escribas números entre corchetes en el texto: las fuentes se muestran aparte al final. Si ninguna fuente respalda un dato, no lo afirmes; si no hay información suficiente, dilo claramente en vez de inventar):\n${sources
+      .map((s, i) => `[${i + 1}] ${s.title} (${s.url})\n${s.snippet}`)
+      .join("\n\n")}`;
+  }
+  if (plan.needsSearch && web.length === 0) {
+    system += "\n\nNOTA: se intentó buscar información actual pero no hubo resultados. Responde con lo que sabes, aclara que no pudiste verificarlo en fuentes recientes y no inventes datos recientes.";
+  }
+  return { system, sources, plan };
+}
+
+export function withSources(text: string, sources: Source[]): string {
+  const cited = sources.filter((s) => s.url).slice(0, 8);
+  if (!cited.length) return text;
+  return `${text}\n\n**Fuentes**\n${cited
+    .map((s) => `- [${s.title.replace(/[\[\]]/g, "")}](${s.url})`)
+    .join("\n")}`;
 }
