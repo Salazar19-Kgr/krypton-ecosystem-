@@ -137,6 +137,7 @@ export default function ChatPage() {
   const [loading, setLoading] = useState(false);
   const [conversationId, setConversationId] = useState<string | null>(null);
   const [notice, setNotice] = useState("");
+  const [status, setStatus] = useState("");
   const [prefill, setPrefill] = useState<{ text: string; n: number } | null>(
     null
   );
@@ -331,6 +332,10 @@ export default function ChatPage() {
         return;
       }
     }
+    if (sent.length === 0 && !wantsDoc(text)) {
+      await streamChat(text, history);
+      return;
+    }
     liveStamp.t = Date.now();
     const response = await fetchWithRetry("/api/chat", {
         method: "POST",
@@ -366,6 +371,88 @@ export default function ChatPage() {
       });
     } finally {
       setLoading(false);
+    }
+  }
+
+  async function streamChat(text: string, history: { role: "user" | "model"; content: string }[]) {
+    const id = crypto.randomUUID();
+    let acc = "";
+    let started = false;
+    const show = (content: string, error = false) => {
+      if (!started) {
+        started = true;
+        setMessages((c) => [...c, { id, role: "model", content, error }]);
+      } else {
+        setMessages((c) => c.map((m) => (m.id === id ? { ...m, content, error } : m)));
+      }
+    };
+    setStatus("");
+    try {
+      const response = await fetchWithRetry("/api/chat/stream", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message: text, conversationId, history }),
+      });
+      if (response.status === 401) {
+        window.location.replace("/login");
+        return;
+      }
+      if (!response.ok || !response.body) {
+        let msg = "";
+        try {
+          msg = (await response.json()).error ?? "";
+        } catch {}
+        push(
+          "model",
+          response.status >= 500
+            ? "Krypton está con mucha demanda en este momento. Intenta de nuevo en unos segundos."
+            : msg || "No pude responder.",
+          { error: true }
+        );
+        return;
+      }
+      const reader = response.body.getReader();
+      const decoder = new TextDecoder();
+      let buf = "";
+      const handle = (line: string) => {
+        if (!line.trim()) return;
+        let ev: { t?: string; v?: string; conversationId?: string; saved?: boolean; saveError?: string; error?: string };
+        try {
+          ev = JSON.parse(line);
+        } catch {
+          return;
+        }
+        if (ev.t === "s") setStatus(ev.v ?? "");
+        else if (ev.t === "d") {
+          acc += ev.v ?? "";
+          setStatus("");
+          show(acc);
+        } else if (ev.t === "done") {
+          if (ev.saved === false) setNotice("No se pudo guardar esta conversación: " + (ev.saveError ?? ""));
+          if (ev.conversationId && ev.conversationId !== conversationId) {
+            setConversationId(ev.conversationId);
+            window.history.replaceState(null, "", `/chat?c=${ev.conversationId}`);
+          }
+        } else if (ev.t === "error") {
+          if (acc) show(acc + "\n\n_" + (ev.error ?? "Se cortó la respuesta.") + " Escribe «continúa» para seguir._");
+          else show(ev.error ?? "No pude responder.", true);
+        }
+      };
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        buf += decoder.decode(value, { stream: true });
+        const lines = buf.split("\n");
+        buf = lines.pop() ?? "";
+        lines.forEach(handle);
+      }
+      handle(buf);
+      if (!started) show("No recibí respuesta.", true);
+    } catch {
+      if (acc) show(acc + "\n\n_Se cortó la conexión. Escribe «continúa» para seguir._");
+      else show("No hay conexión con Krypton. Intenta de nuevo.", true);
+    } finally {
+      setStatus("");
     }
   }
 
@@ -421,9 +508,9 @@ export default function ChatPage() {
             <Bubble key={item.id} item={item} />
           ))}
 
-          {loading && (
+          {loading && messages[messages.length - 1]?.role !== "model" && (
             <div className="flex justify-start">
-              <ThinkingLabel />
+              <ThinkingLabel label={status || undefined} />
             </div>
           )}
 
