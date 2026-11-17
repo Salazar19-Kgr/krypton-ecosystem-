@@ -1,0 +1,193 @@
+import { PLAN_LIMITS } from "@/lib/plans";
+import { createClient } from "@/lib/supabase/server";
+import { coreContext } from "@/lib/krypton/codemode";
+import { kbContext, kbRules } from "@/lib/krypton/kb";
+import { prepareKrypton, withSources } from "@/lib/krypton/brain";
+import { geminiStream } from "@/lib/krypton/geminiStream";
+import { generate, type ChatMsg } from "@/lib/krypton/llm";
+import { generateSmart } from "@/lib/krypton/math";
+
+const MAX_MESSAGE = 12000;
+const MAX_HISTORY = 20;
+
+type Body = {
+  message?: string;
+  conversationId?: string | null;
+  history?: { role: "user" | "model"; content: string }[];
+};
+type Row = { role: string; content: string };
+
+const toChat = (rows: Row[]): ChatMsg[] =>
+  rows.map((m) => ({
+    role: m.role === "model" ? "assistant" : "user",
+    content: String(m.content).slice(0, MAX_MESSAGE),
+  }));
+
+const reason = (e: unknown) =>
+  (e instanceof Error ? e.message : String((e as { message?: string })?.message ?? e)).slice(0, 200);
+
+const json = (body: object, status: number) =>
+  new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
+
+export async function POST(request: Request) {
+  try {
+    const supabase = await createClient();
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+    if (!user) return json({ ok: false, error: "Debes iniciar sesión." }, 401);
+
+    let plan = "free";
+    try {
+      const r = await supabase.rpc("my_plan");
+      if (typeof r.data === "string") plan = r.data;
+    } catch {}
+    const [perMin, perDay] = PLAN_LIMITS[plan] ?? PLAN_LIMITS.free;
+    const since = (ms: number) => new Date(Date.now() - ms).toISOString();
+    try {
+      const [m, d] = await Promise.all([
+        supabase.from("messages").select("role", { count: "exact", head: true }).eq("user_id", user.id).eq("role", "user").gte("created_at", since(60000)),
+        supabase.from("messages").select("role", { count: "exact", head: true }).eq("user_id", user.id).eq("role", "user").gte("created_at", since(86400000)),
+      ]);
+      if ((m.count ?? 0) >= perMin) {
+        return json({ ok: false, error: "Vas muy rápido: tu plan permite " + perMin + " mensajes por minuto. Espera un momento y vuelve a escribir." }, 429);
+      }
+      if ((d.count ?? 0) >= perDay) {
+        return json({ ok: false, error: "Llegaste al límite diario de tu plan (" + perDay + " mensajes). Se reinicia en 24 horas, o mejora tu plan en el menú → Planes." }, 429);
+      }
+    } catch {}
+
+    const body = (await request.json()) as Body;
+    const message = (body.message ?? "").trim();
+    if (!message) return json({ ok: false, error: "Escribe un mensaje." }, 400);
+    if (message.length > MAX_MESSAGE) return json({ ok: false, error: "El mensaje es demasiado largo." }, 400);
+
+    let conversationId = body.conversationId ?? null;
+    let history: ChatMsg[] = [];
+    if (conversationId) {
+      try {
+        const { data, error } = await supabase
+          .from("messages")
+          .select("role,content")
+          .eq("conversation_id", conversationId)
+          .order("created_at", { ascending: false })
+          .limit(MAX_HISTORY);
+        if (error) throw error;
+        history = toChat(((data ?? []) as Row[]).reverse());
+      } catch {
+        history = [];
+      }
+    }
+    if (!history.length && Array.isArray(body.history)) {
+      history = toChat(
+        body.history
+          .filter((m) => (m?.role === "user" || m?.role === "model") && typeof m?.content === "string")
+          .slice(-MAX_HISTORY)
+      );
+    }
+
+    const encoder = new TextEncoder();
+    const stream = new ReadableStream({
+      async start(controller) {
+        const send = (o: object) => {
+          try {
+            controller.enqueue(encoder.encode(JSON.stringify(o) + "\n"));
+          } catch {
+            /* el usuario cerró la pantalla */
+          }
+        };
+        try {
+          send({ t: "s", v: "Pensando" });
+          const [rules, kb] = await Promise.all([kbRules(supabase), kbContext(supabase, message)]);
+          const prep = await prepareKrypton(message, rules + kb + coreContext(message, history), (st) => send({ t: "s", v: st }));
+          const msgs: ChatMsg[] = [...history, { role: "user", content: message }];
+
+          let full = "";
+          if (prep.plan.intent === "mathematics") {
+            send({ t: "s", v: "Resolviendo y verificando el resultado" });
+            full = (await generateSmart("mathematics", { system: prep.system, messages: msgs })).text.trim();
+            send({ t: "d", v: full });
+          } else {
+            let acc = "";
+            let cut = false;
+            try {
+              await geminiStream(
+                prep.system,
+                msgs.map((m) => ({ role: m.role === "assistant" ? "model" : "user", parts: [{ text: m.content }] })),
+                (chunk) => {
+                  acc += chunk;
+                  send({ t: "d", v: chunk });
+                },
+                "low",
+                8192
+              );
+            } catch (e) {
+              console.error("Core stream:", reason(e));
+              if (acc) {
+                cut = true;
+              } else {
+                send({ t: "s", v: "Probando otra vía" });
+                acc = (await generate({ system: prep.system, messages: msgs })).text;
+                send({ t: "d", v: acc });
+              }
+            }
+            if (cut) {
+              const note = "\n\n_La respuesta se interrumpió. Escribe «continúa» para seguir._";
+              acc += note;
+              send({ t: "d", v: note });
+            }
+            full = acc.trim();
+          }
+          if (!full) throw new Error("respuesta vacía");
+
+          const withSrc = withSources(full, prep.sources);
+          if (withSrc.length > full.length) send({ t: "d", v: withSrc.slice(full.length) });
+          full = withSrc;
+
+          let title: string | null = null;
+          const saveErrors: string[] = [];
+          try {
+            if (!conversationId) {
+              title = message.slice(0, 60);
+              const { data, error } = await supabase.from("conversations").insert({ user_id: user.id, title }).select("id").single();
+              if (error) throw error;
+              conversationId = (data as { id: string }).id;
+            }
+          } catch (e) {
+            saveErrors.push(`conversación: ${reason(e)}`);
+          }
+          if (conversationId) {
+            const now = Date.now();
+            const rows = [
+              { conversation_id: conversationId, user_id: user.id, role: "user", content: message, has_image: false, created_at: new Date(now).toISOString() },
+              { conversation_id: conversationId, user_id: user.id, role: "model", content: full, has_image: false, created_at: new Date(now + 1).toISOString() },
+            ];
+            for (const row of rows) {
+              const { error } = await supabase.from("messages").insert(row);
+              if (error) saveErrors.push(`mensaje: ${reason(error)}`);
+            }
+            const { error } = await supabase.from("conversations").update({ updated_at: new Date(now + 2).toISOString() }).eq("id", conversationId);
+            if (error) saveErrors.push(`actualizar: ${reason(error)}`);
+          }
+          send({ t: "done", conversationId, title, saved: saveErrors.length === 0, saveError: saveErrors[0] });
+        } catch (e) {
+          console.error("Krypton Core stream error:", e);
+          send({ t: "error", error: "Krypton está con mucha demanda en este momento. Intenta de nuevo en unos segundos." });
+        } finally {
+          try {
+            controller.close();
+          } catch {
+            /* ya cerrado */
+          }
+        }
+      },
+    });
+
+    return new Response(stream, {
+      headers: { "Content-Type": "application/x-ndjson; charset=utf-8", "Cache-Control": "no-cache, no-transform" },
+    });
+  } catch (e) {
+    console.error("Krypton Core stream error:", e);
+    return json({ ok: false, error: "Error interno." }, 500);
+  }
+}
