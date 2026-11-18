@@ -6,37 +6,37 @@ import { applyColor, readColor } from "@/lib/ui/motion";
 
 type Info = { version: string; apk: string; apkSizeMB: number };
 
-type Look = "system" | "core";
+type Look = "glass" | "core";
+
+const LOOK_KEY = "krypton-look2";
 
 function readLook(): Look {
   try {
-    return localStorage.getItem("krypton-look") === "core" ? "core" : "system";
+    return localStorage.getItem(LOOK_KEY) === "glass" ? "glass" : "core";
   } catch {
-    return "system";
+    return "core";
   }
 }
 
 function applyLook(l: Look) {
   try {
-    localStorage.setItem("krypton-look", l);
+    localStorage.setItem(LOOK_KEY, l);
   } catch {
     /* sin almacenamiento */
   }
-  const d = document.documentElement;
-  if (l === "core") d.setAttribute("data-look", "core");
-  else d.removeAttribute("data-look");
+  document.documentElement.setAttribute("data-look", l);
 }
 
 const LOOKS: { id: Look; name: string; hint: string; bg: string; dot: string }[] = [
-  { id: "system", name: "Sistema", hint: "Vidrio y brillos", bg: "linear-gradient(145deg,#0b2a3a,#050a12)", dot: "#8beaff" },
   { id: "core", name: "Core", hint: "Cálida y sobria", bg: "#1b1a18", dot: "#d97757" },
+  { id: "glass", name: "Sistema", hint: "Vidrio líquido suave", bg: "linear-gradient(145deg,rgba(255,255,255,.14),rgba(255,255,255,.03)), #0d0d0e", dot: "#cfd6dc" },
 ];
 
 /** Tarjetas de Configuración: volumen de color de los fondos y descarga de la app. */
 export default function LookCard() {
   const [color, setColor] = useState(90);
   const [info, setInfo] = useState<Info | null>(null);
-  const [look, setLook] = useState<Look>("system");
+  const [look, setLook] = useState<Look>("core");
 
   useEffect(() => {
     setColor(readColor());

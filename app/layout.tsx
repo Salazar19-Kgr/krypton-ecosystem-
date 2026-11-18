@@ -1,3 +1,4 @@
+import LookBoot from "@/components/settings/LookBoot";
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import AquaticBackground from "@/components/layout/AquaticBackground";
@@ -48,6 +49,7 @@ export default function RootLayout({
         />
       </head>
       <body>
+        <LookBoot />
         <IntroAnimation />
         <AquaticBackground />
         <PerformanceGuard />

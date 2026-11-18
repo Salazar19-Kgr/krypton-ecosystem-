@@ -1446,21 +1446,21 @@ html, body { background: #000 !important; }
 
 
 /* ===== Apariencia Core: oscura cálida, plana y sobria (solo ecosistema) ===== */
-html[data-look="core"][data-scope="ecosystem"] {
+html:not([data-look="glass"])[data-scope="ecosystem"] {
   --k-text: #ece9e2;
   --k-muted: rgba(236, 233, 226, 0.62);
   --k-cyan: #e08a6a;
   color-scheme: dark;
 }
-html[data-look="core"][data-scope="ecosystem"],
-html[data-look="core"][data-scope="ecosystem"] body { background: #1b1a18 !important; color: #ece9e2; }
-html[data-look="core"][data-scope="ecosystem"] body::before,
-html[data-look="core"][data-scope="ecosystem"] .kb,
-html[data-look="core"][data-scope="ecosystem"] .kb-tint,
-html[data-look="core"][data-scope="ecosystem"] .sky-nebula { display: none !important; }
-html[data-look="core"][data-scope="ecosystem"] * { text-shadow: none !important; }
+html:not([data-look="glass"])[data-scope="ecosystem"],
+html:not([data-look="glass"])[data-scope="ecosystem"] body { background: #1b1a18 !important; color: #ece9e2; }
+html:not([data-look="glass"])[data-scope="ecosystem"] body::before,
+html:not([data-look="glass"])[data-scope="ecosystem"] .kb,
+html:not([data-look="glass"])[data-scope="ecosystem"] .kb-tint,
+html:not([data-look="glass"])[data-scope="ecosystem"] .sky-nebula { display: none !important; }
+html:not([data-look="glass"])[data-scope="ecosystem"] * { text-shadow: none !important; }
 
-html[data-look="core"][data-scope="ecosystem"] :is(.k-glass, .k-glass-panel, .k-glass-card, .k-glass-button, .krypton-brand-capsule) {
+html:not([data-look="glass"])[data-scope="ecosystem"] :is(.k-glass, .k-glass-panel, .k-glass-card, .k-glass-button, .krypton-brand-capsule) {
   background: #262522 !important;
   background-image: none !important;
   border: 1px solid rgba(255, 255, 255, 0.08) !important;
@@ -1469,57 +1469,57 @@ html[data-look="core"][data-scope="ecosystem"] :is(.k-glass, .k-glass-panel, .k-
   backdrop-filter: none !important;
   animation: none !important;
 }
-html[data-look="core"][data-scope="ecosystem"] :is(.k-glass, .k-glass-panel, .k-glass-card, .k-glass-button, .krypton-brand-capsule)::before,
-html[data-look="core"][data-scope="ecosystem"] :is(.k-glass, .k-glass-panel, .k-glass-card, .k-glass-button, .krypton-brand-capsule)::after { display: none !important; }
-html[data-look="core"][data-scope="ecosystem"] .k-glass-button { background: #2e2d2a !important; }
-html[data-look="core"][data-scope="ecosystem"] .k-glass-button:hover { background: #383733 !important; filter: none; transform: none; }
-html[data-look="core"][data-scope="ecosystem"] a.k-glass-card:hover { transform: none; border-color: rgba(255, 255, 255, 0.18) !important; }
-html[data-look="core"][data-scope="ecosystem"] :is(a, button, textarea):focus-visible { outline: 2px solid rgba(224, 138, 106, 0.8); }
+html:not([data-look="glass"])[data-scope="ecosystem"] :is(.k-glass, .k-glass-panel, .k-glass-card, .k-glass-button, .krypton-brand-capsule)::before,
+html:not([data-look="glass"])[data-scope="ecosystem"] :is(.k-glass, .k-glass-panel, .k-glass-card, .k-glass-button, .krypton-brand-capsule)::after { display: none !important; }
+html:not([data-look="glass"])[data-scope="ecosystem"] .k-glass-button { background: #2e2d2a !important; }
+html:not([data-look="glass"])[data-scope="ecosystem"] .k-glass-button:hover { background: #383733 !important; filter: none; transform: none; }
+html:not([data-look="glass"])[data-scope="ecosystem"] a.k-glass-card:hover { transform: none; border-color: rgba(255, 255, 255, 0.18) !important; }
+html:not([data-look="glass"])[data-scope="ecosystem"] :is(a, button, textarea):focus-visible { outline: 2px solid rgba(224, 138, 106, 0.8); }
 
-html[data-look="core"][data-scope="ecosystem"] :is(h1, h2, h3, .krypton-title, .krypton-hello) {
+html:not([data-look="glass"])[data-scope="ecosystem"] :is(h1, h2, h3, .krypton-title, .krypton-hello) {
   font-family: "Source Serif 4", Georgia, "Times New Roman", serif;
   font-weight: 400;
   letter-spacing: -0.01em;
 }
-html[data-look="core"][data-scope="ecosystem"] .krypton-eyebrow { color: rgba(236, 233, 226, 0.5) !important; font-weight: 500; }
-html[data-look="core"][data-scope="ecosystem"] main :is([class*="text-white/2"], [class*="text-white/3"], [class*="text-white/4"]) { color: rgba(236, 233, 226, 0.5); }
-html[data-look="core"][data-scope="ecosystem"] main :is([class*="text-white/5"], [class*="text-white/6"], [class*="text-white/7"], [class*="text-white/8"]) { color: rgba(236, 233, 226, 0.82); }
-html[data-look="core"][data-scope="ecosystem"] main .font-light { font-weight: 400; }
+html:not([data-look="glass"])[data-scope="ecosystem"] .krypton-eyebrow { color: rgba(236, 233, 226, 0.5) !important; font-weight: 500; }
+html:not([data-look="glass"])[data-scope="ecosystem"] main :is([class*="text-white/2"], [class*="text-white/3"], [class*="text-white/4"]) { color: rgba(236, 233, 226, 0.5); }
+html:not([data-look="glass"])[data-scope="ecosystem"] main :is([class*="text-white/5"], [class*="text-white/6"], [class*="text-white/7"], [class*="text-white/8"]) { color: rgba(236, 233, 226, 0.82); }
+html:not([data-look="glass"])[data-scope="ecosystem"] main .font-light { font-weight: 400; }
 
-html[data-look="core"][data-scope="ecosystem"] .krypton-msg-user { background: #2b2a27 !important; border: 1px solid rgba(255, 255, 255, 0.06) !important; }
-html[data-look="core"][data-scope="ecosystem"] .krypton-msg-bot { background: transparent !important; border: 0 !important; box-shadow: none !important; }
-html[data-look="core"][data-scope="ecosystem"] .krypton-composer { background: #262522 !important; }
-html[data-look="core"][data-scope="ecosystem"] .krypton-md :is(strong, h1, h2, h3, th) { color: #f5f3ec; }
-html[data-look="core"][data-scope="ecosystem"] .krypton-md li::marker { color: #d97757; }
-html[data-look="core"][data-scope="ecosystem"] .krypton-md a { color: #e59a7c; }
-html[data-look="core"][data-scope="ecosystem"] .krypton-md blockquote { border-left-color: #d97757; }
-html[data-look="core"][data-scope="ecosystem"] .krypton-md code { background: rgba(255, 255, 255, 0.07); }
-html[data-look="core"][data-scope="ecosystem"] .krypton-md pre { background: #151412; }
-html[data-look="core"][data-scope="ecosystem"] .krypton-md :is(th, td) { border-bottom-color: rgba(255, 255, 255, 0.12); }
-html[data-look="core"][data-scope="ecosystem"] .krypton-md img { box-shadow: none; }
+html:not([data-look="glass"])[data-scope="ecosystem"] .krypton-msg-user { background: #2b2a27 !important; border: 1px solid rgba(255, 255, 255, 0.06) !important; }
+html:not([data-look="glass"])[data-scope="ecosystem"] .krypton-msg-bot { background: transparent !important; border: 0 !important; box-shadow: none !important; }
+html:not([data-look="glass"])[data-scope="ecosystem"] .krypton-composer { background: #262522 !important; }
+html:not([data-look="glass"])[data-scope="ecosystem"] .krypton-md :is(strong, h1, h2, h3, th) { color: #f5f3ec; }
+html:not([data-look="glass"])[data-scope="ecosystem"] .krypton-md li::marker { color: #d97757; }
+html:not([data-look="glass"])[data-scope="ecosystem"] .krypton-md a { color: #e59a7c; }
+html:not([data-look="glass"])[data-scope="ecosystem"] .krypton-md blockquote { border-left-color: #d97757; }
+html:not([data-look="glass"])[data-scope="ecosystem"] .krypton-md code { background: rgba(255, 255, 255, 0.07); }
+html:not([data-look="glass"])[data-scope="ecosystem"] .krypton-md pre { background: #151412; }
+html:not([data-look="glass"])[data-scope="ecosystem"] .krypton-md :is(th, td) { border-bottom-color: rgba(255, 255, 255, 0.12); }
+html:not([data-look="glass"])[data-scope="ecosystem"] .krypton-md img { box-shadow: none; }
 
 
 /* ===== Core: ajuste de foco y acento ===== */
-html[data-look="core"][data-scope="ecosystem"] {
+html:not([data-look="glass"])[data-scope="ecosystem"] {
   --k-cyan: #d6d1c6;
 }
-html[data-look="core"][data-scope="ecosystem"] :is(textarea, input, select):is(:focus, :focus-visible) {
+html:not([data-look="glass"])[data-scope="ecosystem"] :is(textarea, input, select):is(:focus, :focus-visible) {
   outline: none !important;
   box-shadow: none !important;
   border-color: transparent !important;
 }
-html[data-look="core"][data-scope="ecosystem"] :is(a, button):focus-visible {
+html:not([data-look="glass"])[data-scope="ecosystem"] :is(a, button):focus-visible {
   outline: 1px solid rgba(255, 255, 255, 0.35) !important;
   outline-offset: 2px;
 }
-html[data-look="core"][data-scope="ecosystem"] .krypton-composer:focus-within {
+html:not([data-look="glass"])[data-scope="ecosystem"] .krypton-composer:focus-within {
   border-color: rgba(255, 255, 255, 0.18) !important;
 }
-html[data-look="core"][data-scope="ecosystem"] .krypton-md a { color: #d6d1c6; text-decoration: underline; text-underline-offset: 3px; }
-html[data-look="core"][data-scope="ecosystem"] .krypton-md blockquote { border-left-color: rgba(255, 255, 255, 0.25); }
-html[data-look="core"][data-scope="ecosystem"] :is([class*="text-cyan"], [class*="text-sky"], [class*="text-teal"]) { color: #d6d1c6 !important; }
-html[data-look="core"][data-scope="ecosystem"] :is([class*="border-cyan"], [class*="border-sky"]) { border-color: rgba(255, 255, 255, 0.2) !important; }
-html[data-look="core"][data-scope="ecosystem"] :is([class*="bg-cyan"], [class*="bg-sky"]) { background-color: #3a3935 !important; }
+html:not([data-look="glass"])[data-scope="ecosystem"] .krypton-md a { color: #d6d1c6; text-decoration: underline; text-underline-offset: 3px; }
+html:not([data-look="glass"])[data-scope="ecosystem"] .krypton-md blockquote { border-left-color: rgba(255, 255, 255, 0.25); }
+html:not([data-look="glass"])[data-scope="ecosystem"] :is([class*="text-cyan"], [class*="text-sky"], [class*="text-teal"]) { color: #d6d1c6 !important; }
+html:not([data-look="glass"])[data-scope="ecosystem"] :is([class*="border-cyan"], [class*="border-sky"]) { border-color: rgba(255, 255, 255, 0.2) !important; }
+html:not([data-look="glass"])[data-scope="ecosystem"] :is([class*="bg-cyan"], [class*="bg-sky"]) { background-color: #3a3935 !important; }
 
 
 /* ===== Etiquetas de estado y tarjetas próximas ===== */
@@ -1533,7 +1533,7 @@ html[data-look="core"][data-scope="ecosystem"] :is([class*="bg-cyan"], [class*="
 @keyframes kcglow { 0%, 100% { box-shadow: 0 8px 30px -14px rgba(110, 140, 255, 0.35); } 50% { box-shadow: 0 8px 36px -10px rgba(150, 120, 255, 0.6); } }
 
 html:root .k-glass-card.kc-soon,
-html[data-look="core"][data-scope="ecosystem"] .k-glass-card.kc-soon {
+html:not([data-look="glass"])[data-scope="ecosystem"] .k-glass-card.kc-soon {
   border-color: rgba(120, 150, 255, 0.4) !important;
   background-image: linear-gradient(135deg, rgba(100, 140, 255, 0.12), rgba(176, 120, 255, 0.07)) !important;
   animation: kcglow 4s ease-in-out infinite !important;
@@ -1645,26 +1645,26 @@ html[data-page="code"] .krypton-composer { border-radius: 28px; }
 
 
 /* kcode-orange: naranja en Marusa y Code (look Core) */
-html[data-look="core"]:has(.marusa-shell) .krypton-eyebrow,
-html[data-look="core"][data-scope="ecosystem"] .marusa-shell .krypton-eyebrow {
+html:not([data-look="glass"]):has(.marusa-shell) .krypton-eyebrow,
+html:not([data-look="glass"])[data-scope="ecosystem"] .marusa-shell .krypton-eyebrow {
   color: #d97757 !important;
 }
-html[data-look="core"]:has(.marusa-shell) .krypton-brand-dot {
+html:not([data-look="glass"]):has(.marusa-shell) .krypton-brand-dot {
   background: #d97757 !important;
   box-shadow: 0 0 0 6px rgba(217, 119, 87, 0.16), 0 0 14px rgba(217, 119, 87, 0.45) !important;
 }
 
 /* ===== plans-orange: acentos naranja del look Core en la página de Planes ===== */
-html[data-look="core"]:has(.plans-shell) .krypton-eyebrow,
-html[data-look="core"][data-scope="ecosystem"] .plans-shell .krypton-eyebrow {
+html:not([data-look="glass"]):has(.plans-shell) .krypton-eyebrow,
+html:not([data-look="glass"])[data-scope="ecosystem"] .plans-shell .krypton-eyebrow {
   color: #d97757 !important;
 }
-html[data-look="core"]:has(.plans-shell) .krypton-brand-dot {
+html:not([data-look="glass"]):has(.plans-shell) .krypton-brand-dot {
   background: #d97757 !important;
   box-shadow: 0 0 0 6px rgba(217,119,87,.16), 0 0 14px rgba(217,119,87,.45) !important;
 }
 /* ✓ de cada beneficio */
-html[data-look="core"] .plans-shell li::first-letter {
+html:not([data-look="glass"]) .plans-shell li::first-letter {
   color: #d97757 !important;
 }
 
@@ -1683,3 +1683,21 @@ html[data-look="core"] .plans-shell li::first-letter {
 
 /* ===== chat a todo el ancho en Marusa y Code ===== */
 .marusa-shell .krypton-msg-bot { max-width: 100% !important; width: 100% !important; padding-left: 2px !important; padding-right: 2px !important; }
+
+
+/* ===== Apariencia Sistema: liquid glass oscuro, translúcido y sin brillo blanco ===== */
+html:root[data-look="glass"] body :is([class*="k-glass"], .krypton-brand-capsule, .krypton-composer, .krypton-msg-user) {
+  background: linear-gradient(155deg, rgba(255,255,255,.10) 0%, rgba(255,255,255,.03) 45%, rgba(255,255,255,.05) 100%) !important;
+  border: 1px solid rgba(255,255,255,.16) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.20),
+    inset 0 -1px 0 rgba(255,255,255,.05),
+    0 10px 30px rgba(0,0,0,.35) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+html:root[data-look="glass"] body [class*="k-glass"]::before,
+html:root[data-look="glass"] body .krypton-brand-capsule::before { opacity: .3 !important; }
+html:root[data-look="glass"] body [class*="k-glass"]::after,
+html:root[data-look="glass"] body .krypton-brand-capsule::after { display: none !important; }
+html:root[data-look="glass"] body .k-glass-button:hover { filter: brightness(1.15); }
