@@ -102,6 +102,7 @@ export async function POST(request: Request) {
           send({ t: "s", v: "Pensando" });
           const [rules, kb] = await Promise.all([kbRules(supabase), kbContext(supabase, message)]);
           lap.kb = Date.now() - t0;
+          if (kb.trim()) send({ t: "s", v: "Consultando la biblioteca de Krypton" });
           const prep = await prepareKrypton(message, rules + kb + coreContext(message, history), (st) => send({ t: "s", v: st }));
           lap.prep = Date.now() - t0;
           const msgs: ChatMsg[] = [...history, { role: "user", content: message }];
@@ -112,6 +113,7 @@ export async function POST(request: Request) {
             full = (await generateSmart("mathematics", { system: prep.system, messages: msgs })).text.trim();
             send({ t: "d", v: full });
           } else {
+            send({ t: "s", v: "Redactando la respuesta" });
             let acc = "";
             let cut = false;
             try {
