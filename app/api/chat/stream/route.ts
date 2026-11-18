@@ -97,9 +97,13 @@ export async function POST(request: Request) {
           }
         };
         try {
+          const t0 = Date.now();
+          const lap: Record<string, number> = {};
           send({ t: "s", v: "Pensando" });
           const [rules, kb] = await Promise.all([kbRules(supabase), kbContext(supabase, message)]);
+          lap.kb = Date.now() - t0;
           const prep = await prepareKrypton(message, rules + kb + coreContext(message, history), (st) => send({ t: "s", v: st }));
+          lap.prep = Date.now() - t0;
           const msgs: ChatMsg[] = [...history, { role: "user", content: message }];
 
           let full = "";
@@ -115,6 +119,7 @@ export async function POST(request: Request) {
                 prep.system,
                 msgs.map((m) => ({ role: m.role === "assistant" ? "model" : "user", parts: [{ text: m.content }] })),
                 (chunk) => {
+                  if (!acc) lap.first = Date.now() - t0;
                   acc += chunk;
                   send({ t: "d", v: chunk });
                 },
@@ -169,7 +174,7 @@ export async function POST(request: Request) {
             const { error } = await supabase.from("conversations").update({ updated_at: new Date(now + 2).toISOString() }).eq("id", conversationId);
             if (error) saveErrors.push(`actualizar: ${reason(error)}`);
           }
-          send({ t: "done", conversationId, title, saved: saveErrors.length === 0, saveError: saveErrors[0] });
+          send({ t: "done", conversationId, title, saved: saveErrors.length === 0, saveError: saveErrors[0], ms: { ...lap, total: Date.now() - t0 } });
         } catch (e) {
           console.error("Krypton Core stream error:", e);
           send({ t: "error", error: "Krypton está con mucha demanda en este momento. Intenta de nuevo en unos segundos." });

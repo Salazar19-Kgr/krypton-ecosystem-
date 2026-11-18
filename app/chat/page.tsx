@@ -416,7 +416,7 @@ export default function ChatPage() {
       let buf = "";
       const handle = (line: string) => {
         if (!line.trim()) return;
-        let ev: { t?: string; v?: string; conversationId?: string; saved?: boolean; saveError?: string; error?: string };
+        let ev: { t?: string; v?: string; conversationId?: string; saved?: boolean; saveError?: string; error?: string; ms?: Record<string, number> };
         try {
           ev = JSON.parse(line);
         } catch {
@@ -428,6 +428,15 @@ export default function ChatPage() {
           setStatus("");
           show(acc);
         } else if (ev.t === "done") {
+          try {
+            const q = new URLSearchParams(window.location.search).get("debug");
+            if (q === "1") localStorage.setItem("krypton-debug", "1");
+            if (q === "0") localStorage.removeItem("krypton-debug");
+            if (ev.ms && localStorage.getItem("krypton-debug") === "1") {
+              const f = (n?: number) => (n == null ? "-" : (n / 1000).toFixed(1) + " s");
+              show(acc + "\n\n`⏱ biblioteca " + f(ev.ms.kb) + " · preparación " + f(ev.ms.prep) + " · primera letra " + f(ev.ms.first) + " · total " + f(ev.ms.total) + "`");
+            }
+          } catch {}
           if (ev.saved === false) setNotice("No se pudo guardar esta conversación: " + (ev.saveError ?? ""));
           if (ev.conversationId && ev.conversationId !== conversationId) {
             setConversationId(ev.conversationId);
