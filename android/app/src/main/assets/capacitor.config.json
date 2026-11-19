@@ -1,0 +1,12 @@
+{
+	"appId": "app.krypton.ecosystem",
+	"appName": "Krypton",
+	"webDir": "capacitor-www",
+	"server": {
+		"url": "https://example.com",
+		"cleartext": false,
+		"allowNavigation": [
+			"example.com"
+		]
+	}
+}

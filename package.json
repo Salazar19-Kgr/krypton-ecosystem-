@@ -13,10 +13,6 @@
     "deploy:vinext": "vinext-cloudflare deploy"
   },
   "dependencies": {
-    "@capacitor/app": "^8.1.2",
-    "@capacitor/browser": "^8.0.5",
-    "@capacitor/core": "^8.6.0",
-    "@capacitor/local-notifications": "^8.3.1",
     "@google/genai": "^2.27.0",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.117.2",
@@ -34,8 +30,6 @@
     "vinext": "^1.0.1"
   },
   "devDependencies": {
-    "@capacitor/android": "^8.6.0",
-    "@capacitor/cli": "^8.6.0",
     "@tailwindcss/postcss": "^4",
     "@types/leaflet": "^1.9.22",
     "@types/node": "^20",

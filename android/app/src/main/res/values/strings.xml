@@ -1,7 +1,0 @@
-<?xml version='1.0' encoding='utf-8'?>
-<resources>
-    <string name="app_name">Krypton</string>
-    <string name="title_activity_main">Krypton</string>
-    <string name="package_name">app.krypton.ecosystem</string>
-    <string name="custom_url_scheme">app.krypton.ecosystem</string>
-</resources>
