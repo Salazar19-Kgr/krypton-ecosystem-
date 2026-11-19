@@ -181,7 +181,7 @@ export type Prepared = {
 /** Igual que runKrypton pero solo prepara (búsqueda, cálculos e instrucciones) para poder responder en streaming. */
 export async function prepareKrypton(
   message: string,
-  context: string,
+  context: string | Promise<string>,
   onStatus: (s: string) => void
 ): Promise<Prepared> {
   const plan = recognize(message);
@@ -203,7 +203,8 @@ export async function prepareKrypton(
 
   let system = `${BASE_SYSTEM}\n\n${DOC_RULES}\n\nFecha actual: ${new Date().toISOString().slice(0, 10)}.`;
   if (DOMAIN_NOTES[plan.intent]) system += `\n\n${DOMAIN_NOTES[plan.intent]}`;
-  if (context) system += "\n\n" + context;
+  const ctx = await context;
+  if (ctx) system += "\n\n" + ctx;
   if (calcs.length) {
     system += `\n\nRESULTADOS CALCULADOS Y VERIFICADOS (úsalos tal cual si corresponden a la pregunta, no los recalcules):\n${calcs
       .map((c) => `${c.expression} = ${c.result}`)

@@ -3,6 +3,8 @@ import { UA, type GeminiContent } from "./llm";
 
 const DEFAULT_MODELS = ["gemini-3.6-flash", "gemini-3.5-flash", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite"];
 const cooldown = new Map<string, number>();
+// Si un modelo no entrega su primer texto a tiempo, se pasa al siguiente (el tiempo depende del razonamiento pedido)
+const FIRST_MS: Record<string, number> = { minimal: 8000, low: 12000, medium: 25000, high: 45000 };
 
 function models(): string[] {
   const env = (process.env.GEMINI_MODELS ?? "").split(",").map((s) => s.trim()).filter(Boolean);
@@ -50,8 +52,15 @@ export async function geminiStream(
     let lastStatus = 0;
     for (let k = 0; k < Math.min(2, keys.length); k++) {
       const key = keys[turn++ % keys.length];
+      let timedOut = false;
+      const ctl = new AbortController();
+      const first = setTimeout(() => {
+        timedOut = true;
+        ctl.abort();
+      }, FIRST_MS[think] ?? 25000);
+      const total = setTimeout(() => ctl.abort(), 170000);
       try {
-        const res = await open(key, model, system, contents, think, maxOut, AbortSignal.timeout(170000));
+        const res = await open(key, model, system, contents, think, maxOut, ctl.signal);
         if (!res.ok || !res.body) {
           lastStatus = res.status;
           errors.push(`${model}: ${res.status} ${(await res.text()).slice(0, 100)}`);
@@ -81,6 +90,7 @@ export async function geminiStream(
               if (p.text && !p.thought) {
                 full += p.text;
                 emitted = true;
+                clearTimeout(first);
                 onText(p.text);
               }
             }
@@ -90,7 +100,14 @@ export async function geminiStream(
         errors.push(`${model}: respuesta vacía`);
       } catch (e) {
         if (emitted) throw e;
-        errors.push(`${model}: ${e instanceof Error ? e.message : String(e)}`);
+        errors.push(`${model}: ${timedOut ? "sin respuesta a tiempo" : e instanceof Error ? e.message : String(e)}`);
+        if (timedOut) {
+          lastStatus = 503;
+          break;
+        }
+      } finally {
+        clearTimeout(first);
+        clearTimeout(total);
       }
     }
     cooldown.set(model, Date.now() + (lastStatus === 429 ? 120000 : 30000));

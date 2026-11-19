@@ -100,10 +100,13 @@ export async function POST(request: Request) {
           const t0 = Date.now();
           const lap: Record<string, number> = {};
           send({ t: "s", v: "Pensando" });
-          const [rules, kb] = await Promise.all([kbRules(supabase), kbContext(supabase, message)]);
-          lap.kb = Date.now() - t0;
-          if (kb.trim()) send({ t: "s", v: "Consultando la biblioteca de Krypton" });
-          const prep = await prepareKrypton(message, rules + kb + coreContext(message, history), (st) => send({ t: "s", v: st }));
+          const ctxP = Promise.all([kbRules(supabase), kbContext(supabase, message)]).then(([rules, kb]) => {
+            lap.kb = Date.now() - t0;
+            if (kb.trim()) send({ t: "s", v: "Consultando la biblioteca de Krypton" });
+            return rules + kb + coreContext(message, history);
+          });
+          ctxP.catch(() => {});
+          const prep = await prepareKrypton(message, ctxP, (st) => send({ t: "s", v: st }));
           lap.prep = Date.now() - t0;
           const msgs: ChatMsg[] = [...history, { role: "user", content: message }];
 
