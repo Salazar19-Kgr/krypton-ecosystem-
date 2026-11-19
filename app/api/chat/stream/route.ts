@@ -4,16 +4,23 @@ import { coreContext } from "@/lib/krypton/codemode";
 import { kbContext, kbRules } from "@/lib/krypton/kb";
 import { prepareKrypton, withSources } from "@/lib/krypton/brain";
 import { geminiStream } from "@/lib/krypton/geminiStream";
-import { generate, type ChatMsg } from "@/lib/krypton/llm";
+import { generate, type ChatMsg, type GeminiContent } from "@/lib/krypton/llm";
 import { generateSmart } from "@/lib/krypton/math";
+import { analyzeImages, type ImagePart } from "@/lib/krypton/vision";
+import { prepareVision } from "@/lib/krypton/visionplus";
+import type { Source } from "@/lib/krypton/tools";
 
 const MAX_MESSAGE = 12000;
 const MAX_HISTORY = 20;
+const MAX_IMAGES = 20;
+const MAX_TOTAL_B64 = 18_000_000;
+const MAX_IMAGE_B64 = 14_000_000;
 
 type Body = {
   message?: string;
   conversationId?: string | null;
   history?: { role: "user" | "model"; content: string }[];
+  images?: ImagePart[];
 };
 type Row = { role: string; content: string };
 
@@ -59,7 +66,19 @@ export async function POST(request: Request) {
 
     const body = (await request.json()) as Body;
     const message = (body.message ?? "").trim();
-    if (!message) return json({ ok: false, error: "Escribe un mensaje." }, 400);
+    const images = (Array.isArray(body.images) ? body.images : [])
+      .filter(
+        (i) =>
+          typeof i?.mimeType === "string" &&
+          (i.mimeType.startsWith("image/") || i.mimeType === "application/pdf" || i.mimeType === "text/plain") &&
+          typeof i?.data === "string" &&
+          i.data.length < MAX_IMAGE_B64
+      )
+      .slice(0, MAX_IMAGES);
+    if (images.reduce((n, i) => n + i.data.length, 0) > MAX_TOTAL_B64) {
+      return json({ ok: false, error: "Las imágenes pesan demasiado juntas. Envía menos o más livianas." }, 400);
+    }
+    if (!message && !images.length) return json({ ok: false, error: "Escribe un mensaje o adjunta una imagen." }, 400);
     if (message.length > MAX_MESSAGE) return json({ ok: false, error: "El mensaje es demasiado largo." }, 400);
 
     let conversationId = body.conversationId ?? null;
@@ -99,30 +118,17 @@ export async function POST(request: Request) {
         try {
           const t0 = Date.now();
           const lap: Record<string, number> = {};
-          send({ t: "s", v: "Pensando" });
-          const ctxP = Promise.all([kbRules(supabase), kbContext(supabase, message)]).then(([rules, kb]) => {
-            lap.kb = Date.now() - t0;
-            if (kb.trim()) send({ t: "s", v: "Consultando la biblioteca de Krypton" });
-            return rules + kb + coreContext(message, history);
-          });
-          ctxP.catch(() => {});
-          const prep = await prepareKrypton(message, ctxP, (st) => send({ t: "s", v: st }));
-          lap.prep = Date.now() - t0;
-          const msgs: ChatMsg[] = [...history, { role: "user", content: message }];
+          send({ t: "s", v: images.length ? "Analizando la imagen" : "Pensando" });
 
-          let full = "";
-          if (prep.plan.intent === "mathematics") {
-            send({ t: "s", v: "Resolviendo y verificando el resultado" });
-            full = (await generateSmart("mathematics", { system: prep.system, messages: msgs })).text.trim();
-            send({ t: "d", v: full });
-          } else {
+          // Genera en streaming; si falla antes de dar texto, usa la vía de respaldo
+          const out = async (system: string, contents: GeminiContent[], fallback: () => Promise<string>): Promise<string> => {
             send({ t: "s", v: "Redactando la respuesta" });
             let acc = "";
             let cut = false;
             try {
               await geminiStream(
-                prep.system,
-                msgs.map((m) => ({ role: m.role === "assistant" ? "model" : "user", parts: [{ text: m.content }] })),
+                system,
+                contents,
                 (chunk) => {
                   if (!acc) lap.first = Date.now() - t0;
                   acc += chunk;
@@ -137,7 +143,7 @@ export async function POST(request: Request) {
                 cut = true;
               } else {
                 send({ t: "s", v: "Probando otra vía" });
-                acc = (await generate({ system: prep.system, messages: msgs })).text;
+                acc = await fallback();
                 send({ t: "d", v: acc });
               }
             }
@@ -146,11 +152,47 @@ export async function POST(request: Request) {
               acc += note;
               send({ t: "d", v: note });
             }
-            full = acc.trim();
+            return acc.trim();
+          };
+
+          let full = "";
+          let sources: Source[] = [];
+
+          if (images.length) {
+            const v = await prepareVision(message, history, images, (st) => send({ t: "s", v: st }));
+            lap.prep = Date.now() - t0;
+            if (v.direct !== undefined) {
+              full = v.direct.trim();
+              send({ t: "d", v: full });
+            } else {
+              full = await out(v.system, v.contents, async () => (await analyzeImages(message, history, images)).text);
+            }
+          } else {
+            const ctxP = Promise.all([kbRules(supabase), kbContext(supabase, message)]).then(([rules, kb]) => {
+              lap.kb = Date.now() - t0;
+              if (kb.trim()) send({ t: "s", v: "Consultando la biblioteca de Krypton" });
+              return rules + kb + coreContext(message, history);
+            });
+            ctxP.catch(() => {});
+            const prep = await prepareKrypton(message, ctxP, (st) => send({ t: "s", v: st }));
+            lap.prep = Date.now() - t0;
+            sources = prep.sources;
+            const msgs: ChatMsg[] = [...history, { role: "user", content: message }];
+            if (prep.plan.intent === "mathematics") {
+              send({ t: "s", v: "Resolviendo y verificando el resultado" });
+              full = (await generateSmart("mathematics", { system: prep.system, messages: msgs })).text.trim();
+              send({ t: "d", v: full });
+            } else {
+              full = await out(
+                prep.system,
+                msgs.map((m) => ({ role: m.role === "assistant" ? "model" : "user", parts: [{ text: m.content }] })),
+                async () => (await generate({ system: prep.system, messages: msgs })).text
+              );
+            }
           }
           if (!full) throw new Error("respuesta vacía");
 
-          const withSrc = withSources(full, prep.sources);
+          const withSrc = withSources(full, sources);
           if (withSrc.length > full.length) send({ t: "d", v: withSrc.slice(full.length) });
           full = withSrc;
 
@@ -158,7 +200,7 @@ export async function POST(request: Request) {
           const saveErrors: string[] = [];
           try {
             if (!conversationId) {
-              title = message.slice(0, 60);
+              title = (message || "Análisis de imagen").slice(0, 60);
               const { data, error } = await supabase.from("conversations").insert({ user_id: user.id, title }).select("id").single();
               if (error) throw error;
               conversationId = (data as { id: string }).id;
@@ -169,7 +211,7 @@ export async function POST(request: Request) {
           if (conversationId) {
             const now = Date.now();
             const rows = [
-              { conversation_id: conversationId, user_id: user.id, role: "user", content: message, has_image: false, created_at: new Date(now).toISOString() },
+              { conversation_id: conversationId, user_id: user.id, role: "user", content: message || "[Imagen adjunta]", has_image: images.length > 0, created_at: new Date(now).toISOString() },
               { conversation_id: conversationId, user_id: user.id, role: "model", content: full, has_image: false, created_at: new Date(now + 1).toISOString() },
             ];
             for (const row of rows) {

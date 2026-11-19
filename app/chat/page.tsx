@@ -332,8 +332,8 @@ export default function ChatPage() {
         return;
       }
     }
-    if (sent.length === 0 && !wantsDoc(text)) {
-      await streamChat(text, history);
+    if (!wantsDoc(text)) {
+      await streamChat(apiText, history, apiImages.map((a) => ({ mimeType: a.mimeType, data: a.data })));
       return;
     }
     liveStamp.t = Date.now();
@@ -374,7 +374,7 @@ export default function ChatPage() {
     }
   }
 
-  async function streamChat(text: string, history: { role: "user" | "model"; content: string }[]) {
+  async function streamChat(text: string, history: { role: "user" | "model"; content: string }[], images: { mimeType: string; data: string }[] = []) {
     const id = crypto.randomUUID();
     let acc = "";
     let started = false;
@@ -391,7 +391,7 @@ export default function ChatPage() {
       const response = await fetchWithRetry("/api/chat/stream", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message: text, conversationId, history }),
+        body: JSON.stringify({ message: text, conversationId, history, images }),
       });
       if (response.status === 401) {
         window.location.replace("/login");

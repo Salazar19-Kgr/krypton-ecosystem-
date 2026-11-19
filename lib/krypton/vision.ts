@@ -2,7 +2,7 @@ import { deepseekConfigured, deepseekVision } from "./deepseek";
 import { geminiKey } from "./keys";
 import { looksMath, solveMathImages } from "./math";
 import { openaiConfigured, openaiVision } from "./openai";
-import { BASE_SYSTEM } from "./brain";
+import { BASE_SYSTEM, HARDWARE } from "./brain";
 import { geminiChain, UA, type ChatMsg } from "./llm";
 
 export type ImagePart = { mimeType: string; data: string };
@@ -21,7 +21,7 @@ export async function analyzeImages(
   const system = `${BASE_SYSTEM}\n\nFecha actual: ${new Date().toISOString().slice(0, 10)}.\n\n${VISION_NOTE}`;
   const prompt = message || "Describe y analiza esta imagen.";
   const errors: string[] = [];
-  if (looksMath(message)) {
+  if (looksMath(message) && !HARDWARE.test(message)) {
     try {
       return await solveMathImages(system, history, images, prompt);
     } catch (e) {
@@ -114,3 +114,7 @@ export async function analyzeImages(
 
   throw new Error(errors.join(" | ") || "No hay proveedor de visión configurado");
 }
+
+/** Instrucciones de visión (las mismas que usa analyzeImages), para poder responder en streaming. */
+export const visionSystem = () =>
+  `${BASE_SYSTEM}\n\nFecha actual: ${new Date().toISOString().slice(0, 10)}.\n\n${VISION_NOTE}`;

@@ -19,6 +19,9 @@ export type BrainResult = {
   trace: string[];
 };
 
+/** Equipos y etiquetas: una fraccion como 1/3 HP no es un ejercicio de matematicas. */
+export const HARDWARE =
+  /(motor|compresor|etiqueta|placa de datos|capacitor|\bhp\b|\bcv\b|voltaje|amperaje|\brla\b|\blra\b|refriger|nevera|heladera|aire acondicionado|evaporador|condensador|term[oó]stato)/i;
 const REFRIGERATION =
   /refriger|nevera|heladera|frigor|congelador|compresor|evaporador|condensador|capilar|aire acondicionado|\bsplit\b|inverter|chiller|c[aá]mara fr[ií]a|\br-?(134a?|404a?|410a?|600a?|290|22|32|407c?|717|744)\b|sobrecalentamiento|subenfriamiento|presi[oó]n de (succi[oó]n|descarga)/i;
 const MATH =
@@ -56,7 +59,7 @@ function extractCalculations(message: string): string[] {
 export function recognize(message: string): Plan {
   const intent: Plan["intent"] = REFRIGERATION.test(message)
     ? "refrigeration"
-    : (MATH.test(message) || looksMath(message))
+    : ((MATH.test(message) || looksMath(message)) && !HARDWARE.test(message))
       ? "mathematics"
       : SCIENCE.test(message)
         ? "science"
