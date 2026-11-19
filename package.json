@@ -40,5 +40,8 @@
     "tailwindcss": "^4",
     "typescript": "^5"
   },
-  "type": "module"
+  "type": "module",
+  "overrides": {
+    "katex": "$katex"
+  }
 }
