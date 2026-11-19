@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
 
-const CHIPS = ["Laboratorio", "Juegos y recargas", "Proyectos del ecosistema"];
+const CHIPS = ["Laboratorio", "Nexora · Juegos", "Proyectos"];
 
 export default function PlatformCard() {
   const [open, setOpen] = useState(false);
@@ -23,11 +23,11 @@ export default function PlatformCard() {
       <button type="button" onClick={() => setOpen(true)} className="k-glass-card block w-full rounded-3xl p-6 text-left">
         <div className="flex items-center justify-between">
           <p className="krypton-eyebrow">KRYPTON PLATFORM</p>
-          <span className="kbadge kb-active rounded-full px-3 py-1 text-[10px] tracking-wide">Activo</span>
+          <span className="kbadge kb-know rounded-full px-3 py-1 text-[10px] tracking-wide">Productos</span>
         </div>
         <h3 className="mt-4 text-lg font-medium">Agentes y creaciones</h3>
         <p className="mt-2 text-sm leading-6 text-white/75">
-          Un lugar para acceder a las herramientas y a los proyectos de Krypton.
+          Los productos y creaciones de Krypton en un solo lugar: desde el laboratorio hasta Nexora, el ecosistema gaming.
         </p>
         <div className="mt-4 flex flex-wrap gap-2">
           {CHIPS.map((c) => (
@@ -63,10 +63,10 @@ export default function PlatformCard() {
                 Agentes y creaciones
               </h2>
               <p className="mt-5 text-[15px] leading-7 text-white/90">
-                El espacio del ecosistema donde se reúnen las herramientas para probar y medir Krypton, y el acceso a nuevos proyectos y servicios, como el catálogo de juegos y recargas.
+                El espacio donde se reúnen los productos del ecosistema: las herramientas para probar y medir Krypton y nuevas creaciones, como Nexora, el ecosistema gaming de juegos y recargas.
               </p>
               <p className="mt-3 text-sm leading-6 text-white/60">
-                Algunos accesos abren sitios externos al ecosistema. Te avisaremos antes de salir de Krypton.
+                Algunos productos se abren en su propia plataforma. Te avisaremos antes de salir.
               </p>
               <div className="mt-7 flex gap-3">
                 <Link href="/platform" className="flex-1 rounded-full bg-white px-6 py-4 text-center text-sm font-medium text-black">

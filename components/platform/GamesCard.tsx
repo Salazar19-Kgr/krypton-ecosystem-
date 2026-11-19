@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 
 const GAMES_URL = "https://nexora.prds33735435.workers.dev/#juegos";
-const CHIPS = ["Catálogo de juegos", "Recarga de diamantes", "Acceso directo"];
+const CHIPS = ["Catálogo de juegos", "Recarga de diamantes", "Productos digitales"];
 
 const CSS = `
 .gm-modal{animation:gm-pop .4s cubic-bezier(.2,.9,.25,1.15) both}
@@ -50,12 +50,12 @@ export default function GamesCard() {
     <>
       <button type="button" onClick={() => setOpen(true)} className="k-glass-card block w-full rounded-3xl p-6 text-left">
         <div className="flex items-center justify-between">
-          <p className="krypton-eyebrow">JUEGOS Y RECARGAS</p>
-          <span className="kbadge kb-active rounded-full px-3 py-1 text-[10px] tracking-wide">Disponible</span>
+          <p className="krypton-eyebrow">NEXORA</p>
+          <span className="kbadge kb-know rounded-full px-3 py-1 text-[10px] tracking-wide">Producto</span>
         </div>
-        <h3 className="mt-4 text-lg font-medium">Catálogo de juegos y recargas</h3>
+        <h3 className="mt-4 text-lg font-medium">Nexora · Juegos y recargas</h3>
         <p className="mt-2 text-sm leading-6 text-white/75">
-          Explora el catálogo de juegos y recarga diamantes de forma rápida desde un acceso directo.
+          Tu ecosistema gaming: catálogo de juegos, recargas de diamantes y productos digitales.
         </p>
         <div className="mt-4 flex flex-wrap gap-2">
           {CHIPS.map((c) => (
@@ -94,19 +94,19 @@ export default function GamesCard() {
                 <Gem id="gmC" size={38} style={{ right: "4%", top: "30%", animationDelay: "2.1s" }} />
               </div>
 
-              <p className="text-xs uppercase tracking-[0.3em] text-white/65">KRYPTON PLATFORM</p>
+              <p className="text-xs uppercase tracking-[0.3em] text-white/65">KRYPTON PLATFORM · NEXORA</p>
               <h2 className="mt-3 text-3xl font-light" style={{ fontFamily: '"Source Serif 4", Georgia, serif' }}>
-                Juegos y recargas
+                Nexora
               </h2>
 
               <p className="mt-5 text-[15px] leading-7 text-white/90">
-                Este acceso te lleva a un sitio web dedicado a los videojuegos: un catálogo de juegos y un servicio de recarga de diamantes y saldo para tus cuentas.
+                Nexora es parte de los productos de Krypton Ecosystem: tu ecosistema gaming con catálogo de juegos, recarga de diamantes, productos digitales y herramientas de IA.
               </p>
 
               <div className="mt-4 rounded-2xl border border-white/15 bg-white/[0.06] p-4">
-                <p className="gm-shine text-xs font-medium uppercase tracking-[0.2em] text-violet-200">Sitio externo</p>
+                <p className="gm-shine text-xs font-medium uppercase tracking-[0.2em] text-violet-200">Producto de Krypton</p>
                 <p className="mt-2 text-sm leading-6 text-white/80">
-                  Se abrirá en una pestaña nueva, fuera de Krypton. Las recargas y sus condiciones se gestionan en ese sitio, así que revisa los detalles antes de confirmar cualquier operación.
+                  Se abrirá en una pestaña nueva, con su propia plataforma. Las recargas y sus condiciones se gestionan allí: revisa los detalles antes de confirmar cualquier operación. Nexora no es afiliada oficial de los juegos mostrados.
                 </p>
               </div>
 
