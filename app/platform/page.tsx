@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import KryptonShell from "@/components/layout/KryptonShell";
+import GamesCard from "@/components/platform/GamesCard";
 
 export default function PlatformPage() {
   const [admin, setAdmin] = useState(false);
@@ -32,6 +33,10 @@ export default function PlatformPage() {
             <p className="text-lg">Laboratorio</p>
           </div>
         )}
+
+        <div className="mt-4">
+          <GamesCard />
+        </div>
       </section>
     </KryptonShell>
   );
