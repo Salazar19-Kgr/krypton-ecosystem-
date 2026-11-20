@@ -5,6 +5,9 @@ import { runKrypton } from "@/lib/krypton/brain";
 import { geminiStream } from "@/lib/krypton/geminiStream";
 import { checkAndFix, needsPlan, planArchitecture } from "@/lib/krypton/codecheck";
 import { kbContext, kbRules } from "@/lib/krypton/kb";
+import { CODE_CRAFT } from "@/lib/krypton/codecraft";
+import { sandboxReady } from "@/lib/krypton/sandbox";
+import { verifyCode } from "@/lib/krypton/codeverify";
 import type { ChatMsg } from "@/lib/krypton/llm";
 
 const MAX_MESSAGE = 12000;
@@ -99,7 +102,7 @@ export async function POST(request: Request) {
             role: m.role === "assistant" ? "model" : "user",
             parts: [{ text: m.content }],
           }));
-          let system = `${CODE_SYSTEM}\n\nFecha actual: ${new Date().toISOString().slice(0, 10)}.`;
+          let system = `${CODE_SYSTEM}\n\n${CODE_CRAFT}\n\nFecha actual: ${new Date().toISOString().slice(0, 10)}.`;
           {
             const prevUser = [...history].reverse().find((h) => h.role === "user")?.content ?? "";
             const kbq = message.length < 40 ? prevUser + " " + message : message;
@@ -133,6 +136,14 @@ export async function POST(request: Request) {
             }
           } catch (e) {
             console.error("checkAndFix:", e);
+          }
+          try {
+            if (sandboxReady() && /```/.test(full)) {
+              const more = await verifyCode(message, full, (st) => send({ t: "s", v: st }), (txt) => send({ t: "d", v: txt }));
+              if (more) full += more;
+            }
+          } catch (e) {
+            console.error("verifyCode:", e);
           }
 
           let title: string | null = null;
