@@ -215,6 +215,13 @@ export function validate(map: Map<string, CodeFile>, targets: Set<string>, trunc
     }
 
     if (ext === "html") {
+      if (/<body[\s>]/i.test(code)) {
+        if (!/<meta[^>]+name=["']viewport["']/i.test(code)) problems.add(`${tag} falta <meta name="viewport"> (no se verá bien en móvil).`);
+        if (!/<html[^>]+lang=/i.test(code)) problems.add(`${tag} falta el atributo lang en <html>.`);
+        if (!/<title>[^<]+<\/title>/i.test(code)) problems.add(`${tag} falta el <title>.`);
+        if (/<img\b(?![^>]*\balt=)[^>]*>/i.test(code)) problems.add(`${tag} hay imágenes <img> sin atributo alt.`);
+        if (/lorem ipsum/i.test(code)) problems.add(`${tag} contiene texto de relleno "lorem ipsum": escribe contenido real.`);
+      }
       const refs: string[] = [];
       for (const m of code.matchAll(/<script[^>]+src=["']([^"']+)["']/gi)) refs.push(m[1]);
       for (const m of code.matchAll(/<link[^>]*>/gi)) {

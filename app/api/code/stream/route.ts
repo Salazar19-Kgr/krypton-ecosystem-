@@ -6,6 +6,7 @@ import { geminiStream } from "@/lib/krypton/geminiStream";
 import { checkAndFix, needsPlan, planArchitecture } from "@/lib/krypton/codecheck";
 import { kbContext, kbRules } from "@/lib/krypton/kb";
 import { CODE_CRAFT } from "@/lib/krypton/codecraft";
+import { WEB_CRAFT, isWebRequest, needsDesignBrief, planDesign } from "@/lib/krypton/webcraft";
 import { sandboxReady } from "@/lib/krypton/sandbox";
 import { verifyCode } from "@/lib/krypton/codeverify";
 import type { ChatMsg } from "@/lib/krypton/llm";
@@ -117,6 +118,14 @@ export async function POST(request: Request) {
             send({ t: "s", v: "Diseñando la arquitectura del proyecto" });
             const plan = await planArchitecture(message, history);
             if (plan) system += "\n\nPLAN DE ARQUITECTURA (síguelo al pie de la letra: mismas rutas, nombres, IDs y contratos):\n" + plan;
+          }
+          if (isWebRequest(message, history)) {
+            system += "\n\n" + WEB_CRAFT;
+            if (needsDesignBrief(message)) {
+              send({ t: "s", v: "Definiendo la dirección de diseño" });
+              const brief = await planDesign(message, history);
+              if (brief) system += "\n\nBRIEF DE DISEÑO (síguelo al pie de la letra: mismos colores, fuentes y textos):\n" + brief;
+            }
           }
           send({ t: "s", v: "Pensando la solución" });
 

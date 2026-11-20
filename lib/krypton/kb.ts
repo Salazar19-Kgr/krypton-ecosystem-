@@ -1,16 +1,30 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
+import { localCodeKb } from "./codekb-local";
+
 const CODE_PREFIX = "Code · ";
+
+type Row = { title: string; kind: string; content: string };
 
 export async function kbContext(supabase: any, message: string, scope: "core" | "code" = "core"): Promise<string> {
   try {
     const q = message.replace(/\s+/g, " ").trim().slice(0, 300);
     if (q.length < 6) return "";
-    const { data, error } = await supabase.rpc("kb_search", { q, lim: 12 });
-    if (error || !Array.isArray(data) || data.length === 0) return "";
     const isCode = (t: unknown) => String(t ?? "").startsWith(CODE_PREFIX);
-    const rows = (data as { title: string; kind: string; content: string }[])
-      .filter((r) => (scope === "code" ? isCode(r.title) : !isCode(r.title)))
-      .slice(0, scope === "code" ? 4 : 3);
+    let rows: Row[] = [];
+    try {
+      const { data, error } = await supabase.rpc("kb_search", { q, lim: 12 });
+      if (!error && Array.isArray(data)) {
+        rows = (data as Row[]).filter((r) => (scope === "code" ? isCode(r.title) : !isCode(r.title))).slice(0, scope === "code" ? 4 : 3);
+      }
+    } catch {
+      rows = [];
+    }
+    if (scope === "code") {
+      const have = new Set(rows.map((r) => String(r.title)));
+      for (const e of localCodeKb(q, 4 - rows.length)) {
+        if (!have.has(e.title)) rows.push({ title: e.title, kind: e.kind, content: e.content });
+      }
+    }
     if (!rows.length) return "";
     const items = rows.map(
       (r) =>
