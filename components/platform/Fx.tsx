@@ -204,7 +204,7 @@ export function GemRain({ className = "", count = 12 }: { className?: string; co
 /* Fondo de la pagina Platform */
 export function PlatformBackdrop() {
   return (
-    <div aria-hidden className="pointer-events-none fixed inset-0 -z-10">
+    <div aria-hidden className="pf-bg pointer-events-none fixed inset-0 -z-10">
       <div className="absolute inset-0" style={{ background: "radial-gradient(60% 40% at 50% 8%, rgba(99,102,241,.16), transparent 70%)" }} />
       <Constellation className="h-full w-full" link={130} hue={225} intensity={0.8} />
     </div>
