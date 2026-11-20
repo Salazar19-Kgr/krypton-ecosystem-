@@ -1,5 +1,6 @@
 "use client";
 
+import { Constellation } from "./Fx";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
@@ -65,7 +66,7 @@ export default function PlatformCard() {
             <style>{CSS}</style>
             <div
               onClick={(e) => e.stopPropagation()}
-              className="pf-modal relative isolate w-full max-w-md overflow-hidden rounded-[2rem] p-7 text-white"
+              className="kx-modal relative isolate w-full max-w-md overflow-hidden rounded-[2rem] p-7 text-white"
               style={{
                 background: "linear-gradient(150deg, #1f2a44 0%, #141a2e 55%, #0b0f1c 100%)",
                 border: "1px solid rgba(148,163,184,0.4)",
@@ -77,36 +78,7 @@ export default function PlatformCard() {
                 Agentes y creaciones
               </h2>
 
-              <svg viewBox="0 0 240 96" className="mt-5 h-24 w-full" aria-hidden>
-                <defs>
-                  <radialGradient id="pfHub" cx="50%" cy="50%" r="50%">
-                    <stop offset="0" stopColor="#ffffff" />
-                    <stop offset="0.6" stopColor="#a5b4fc" />
-                    <stop offset="1" stopColor="#6366f1" />
-                  </radialGradient>
-                </defs>
-                <g stroke="rgba(165,180,252,.55)" strokeWidth="1.2" fill="none" strokeLinecap="round">
-                  <line className="pf-dash" x1="120" y1="48" x2="22" y2="16" />
-                  <line className="pf-dash" x1="120" y1="48" x2="218" y2="20" />
-                  <line className="pf-dash" x1="120" y1="48" x2="30" y2="82" />
-                  <line className="pf-dash" x1="120" y1="48" x2="212" y2="80" />
-                </g>
-                <g fill="#c7d2fe">
-                  <circle cx="22" cy="16" r="3.5" className="pf-pulse" style={{ transformOrigin: "22px 16px" }} />
-                  <circle cx="218" cy="20" r="3.5" className="pf-pulse" style={{ transformOrigin: "218px 20px", animationDelay: ".6s" }} />
-                  <circle cx="30" cy="82" r="3.5" className="pf-pulse" style={{ transformOrigin: "30px 82px", animationDelay: "1.2s" }} />
-                  <circle cx="212" cy="80" r="3.5" className="pf-pulse" style={{ transformOrigin: "212px 80px", animationDelay: "1.8s" }} />
-                </g>
-                <g className="pf-ring">
-                  <ellipse cx="120" cy="48" rx="72" ry="30" fill="none" stroke="rgba(165,180,252,.45)" strokeWidth="1" />
-                  <circle cx="192" cy="48" r="4.5" fill="#a5b4fc" />
-                </g>
-                <g className="pf-ring pf-ring2">
-                  <ellipse cx="120" cy="48" rx="46" ry="20" fill="none" stroke="rgba(125,211,252,.5)" strokeWidth="1" />
-                  <polygon points="74,48 79,43 84,48 79,53" fill="#7dd3fc" />
-                </g>
-                <circle cx="120" cy="48" r="9" fill="url(#pfHub)" className="pf-pulse" />
-              </svg>
+              <div className="kx-fx relative mt-5 h-28 overflow-hidden rounded-2xl"><Constellation className="absolute inset-0 h-full w-full" count={22} link={95} hue={232} hubs={3} /></div>
               <p className="mt-5 text-[15px] leading-7 text-white/90">
                 El espacio donde se reúnen los productos del ecosistema: las herramientas para probar y medir Krypton y nuevas creaciones, como Nexora, el ecosistema gaming de juegos y recargas.
               </p>

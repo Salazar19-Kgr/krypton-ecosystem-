@@ -1,5 +1,6 @@
 "use client";
 
+import { PlatformBackdrop } from "@/components/platform/Fx";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import KryptonShell from "@/components/layout/KryptonShell";
@@ -34,7 +35,8 @@ export default function PlatformPage() {
           </div>
         )}
 
-        <div className="mt-4">
+        <PlatformBackdrop />
+<div className="mt-4">
           <GamesCard />
         </div>
       </section>

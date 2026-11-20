@@ -1,5 +1,6 @@
 "use client";
 
+import { GemRain } from "./Fx";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 
@@ -80,7 +81,7 @@ export default function GamesCard() {
             <style>{CSS}</style>
             <div
               onClick={(e) => e.stopPropagation()}
-              className="gm-modal relative isolate w-full max-w-md overflow-hidden rounded-[2rem] p-7 text-white"
+              className="kx-modal gm-modal relative isolate w-full max-w-md overflow-hidden rounded-[2rem] p-7 text-white"
               style={{
                 background: "linear-gradient(150deg, #2e1065 0%, #1e1b4b 50%, #0b1026 100%)",
                 border: "1px solid rgba(167,139,250,0.45)",
@@ -98,6 +99,7 @@ export default function GamesCard() {
               <h2 className="mt-3 text-3xl font-light" style={{ fontFamily: '"Source Serif 4", Georgia, serif' }}>
                 Nexora
               </h2>
+<div className="kx-fx relative mt-5 h-28 overflow-hidden rounded-2xl"><GemRain className="absolute inset-0 h-full w-full" count={12} /></div>
 
               <p className="mt-5 text-[15px] leading-7 text-white/90">
                 Nexora es parte de los productos de Krypton Ecosystem: tu ecosistema gaming con catálogo de juegos, recarga de diamantes, productos digitales y herramientas de IA.
