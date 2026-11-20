@@ -106,9 +106,12 @@ export async function POST(request: Request) {
           {
             const prevUser = [...history].reverse().find((h) => h.role === "user")?.content ?? "";
             const kbq = message.length < 40 ? prevUser + " " + message : message;
-            const [rules, kb] = await Promise.all([kbRules(supabase), kbContext(supabase, kbq)]);
+            const [rules, kb] = await Promise.all([kbRules(supabase), kbContext(supabase, kbq, "code")]);
             if (rules) system += "\n\n" + rules;
-            if (kb) system += "\n\n" + kb;
+            if (kb) {
+              send({ t: "s", v: "Consultando la biblioteca de Code" });
+              system += "\n\n" + kb;
+            }
           }
           if (needsPlan(message, history)) {
             send({ t: "s", v: "Diseñando la arquitectura del proyecto" });
@@ -129,6 +132,7 @@ export async function POST(request: Request) {
           }
           if (!full.trim()) throw new Error("respuesta vacía");
           try {
+            if (/```/.test(full)) send({ t: "s", v: "Verificando archivos, rutas e imports del código" });
             const extra = await checkAndFix(message, full, history, (st) => send({ t: "s", v: st }));
             if (extra) {
               send({ t: "d", v: extra });
