@@ -9,8 +9,8 @@ function Row({ label, value, sub, action, onClick }: { label: string; value: str
   return (
     <div className="flex items-center justify-between gap-3 rounded-2xl border border-white/10 bg-white/[0.04] px-4 py-3">
       <div className="min-w-0">
-        <p className="text-[11px] tracking-[0.18em] text-white/65">{label}</p>
-        <p className="mt-1 truncate text-base text-white">
+        <p className="flex items-center gap-1.5 text-[11px] tracking-[0.18em] text-white/65"><span className="h-1.5 w-1.5 rounded-full bg-[#d97757]" />{label}</p>
+        <p className="mt-1 truncate text-base text-[#d97757]">
           {value}
           {sub && <span className="ml-2 text-sm text-white/60">{sub}</span>}
         </p>
@@ -67,7 +67,7 @@ export default function RegionCard() {
 
   return (
     <div className="k-glass-card rounded-3xl p-6">
-      <p className="krypton-eyebrow">PAÍS E IDIOMA</p>
+      <p className="krypton-eyebrow flex items-center gap-2"><span className="h-2 w-2 rounded-full bg-[#d97757]" />PAÍS E IDIOMA</p>
       <p className="mt-3 text-sm leading-6 text-white/80">Krypton te responde en tu idioma y adapta lo que dependa de tu país.</p>
 
       <div className="mt-5 space-y-3">

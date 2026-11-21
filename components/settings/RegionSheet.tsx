@@ -101,7 +101,7 @@ export default function RegionSheet({
                   className={"flex w-full items-center justify-between rounded-xl px-3 py-3 text-left transition " + (value === i.id ? "bg-white/10" : "hover:bg-white/5")}
                 >
                   <span>
-                    <span className="block text-[15px]">{i.label}</span>
+                    <span className={"block text-[15px] " + (value === i.id ? "text-[#d97757]" : "")}>{i.label}</span>
                     {i.sub && <span className="block text-xs text-white/60">{i.sub}</span>}
                   </span>
                   <span aria-hidden="true" className={value === i.id ? "text-[#d97757]" : "text-white/40"}>
