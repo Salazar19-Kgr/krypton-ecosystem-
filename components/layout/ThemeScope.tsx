@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import { usePathname } from "next/navigation";
 import ProfileGate from "./ProfileGate";
+import CountryGate from "./CountryGate";
 
 // Páginas del ecosistema Krypton (Health y otros módulos independientes no se tocan)
 const ECOSYSTEM = ["/login", "/chat", "/dashboard", "/memory", "/settings", "/vision", "/tools", "/download", "/admin", "/bienvenida", "/marusa", "/code", "/plans", "/terms", "/privacy"];
@@ -17,5 +18,10 @@ export default function ThemeScope() {
     document.documentElement.dataset.scope = inEcosystem ? "ecosystem" : "other";
   }, [pathname]);
 
-  return <ProfileGate />;
+  return (
+    <>
+      <ProfileGate />
+      <CountryGate />
+    </>
+  );
 }

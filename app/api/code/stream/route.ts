@@ -6,6 +6,7 @@ import { geminiStream } from "@/lib/krypton/geminiStream";
 import { checkAndFix, needsPlan, planArchitecture } from "@/lib/krypton/codecheck";
 import { kbContext, kbRules } from "@/lib/krypton/kb";
 import { CODE_CRAFT } from "@/lib/krypton/codecraft";
+import { regionPrompt } from "@/lib/i18n/regions";
 import { WEB_CRAFT, isWebRequest, needsDesignBrief, planDesign } from "@/lib/krypton/webcraft";
 import { sandboxReady } from "@/lib/krypton/sandbox";
 import { verifyCode } from "@/lib/krypton/codeverify";
@@ -104,6 +105,7 @@ export async function POST(request: Request) {
             parts: [{ text: m.content }],
           }));
           let system = `${CODE_SYSTEM}\n\n${CODE_CRAFT}\n\nFecha actual: ${new Date().toISOString().slice(0, 10)}.`;
+          system += regionPrompt(user.user_metadata as Record<string, unknown>);
           {
             const prevUser = [...history].reverse().find((h) => h.role === "user")?.content ?? "";
             const kbq = message.length < 40 ? prevUser + " " + message : message;
