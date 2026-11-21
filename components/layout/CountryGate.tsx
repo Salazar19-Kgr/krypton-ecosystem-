@@ -59,6 +59,7 @@ export default function CountryGate() {
     const match = (n: string) => !f || norm(n).includes(f);
     return [
       { id: "latam", label: "LATINOAMÉRICA", items: COUNTRIES.filter((c) => c.region === "latam" && match(c.name)) },
+      { id: "namerica", label: "NORTEAMÉRICA", items: COUNTRIES.filter((c) => c.region === "namerica" && match(c.name)) },
       { id: "europe", label: "EUROPA", items: COUNTRIES.filter((c) => c.region === "europe" && match(c.name)) },
     ];
   }, [q]);

@@ -1,5 +1,5 @@
 export type Lang = "es" | "en" | "pt" | "it" | "fr";
-export type Country = { code: string; name: string; region: "latam" | "europe"; lang: Lang };
+export type Country = { code: string; name: string; region: "latam" | "namerica" | "europe"; lang: Lang };
 
 export const LANGS: { id: Lang; name: string; native: string }[] = [
   { id: "es", name: "Español", native: "Español" },
@@ -37,10 +37,12 @@ const EUROPE: [string, string, Lang][] = [
   ["RO", "Rumanía", "en"], ["SE", "Suecia", "en"], ["CH", "Suiza", "fr"],
 ];
 
+const NAMERICA: [string, string, Lang][] = [["CA", "Canadá", "en"], ["US", "Estados Unidos", "en"]];
+
 const mk = (rows: [string, string, Lang][], region: Country["region"]): Country[] =>
   rows.map(([code, name, lang]) => ({ code, name, region, lang })).sort((a, b) => a.name.localeCompare(b.name, "es"));
 
-export const COUNTRIES: Country[] = [...mk(LATAM, "latam"), ...mk(EUROPE, "europe")];
+export const COUNTRIES: Country[] = [...mk(LATAM, "latam"), ...mk(NAMERICA, "namerica"), ...mk(EUROPE, "europe")];
 export const OTHER_COUNTRY = "XX";
 
 export const countryByCode = (code?: string) => COUNTRIES.find((c) => c.code === code);

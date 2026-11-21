@@ -55,7 +55,7 @@ export default function RegionCard() {
 
   const countryItems = useMemo<SheetItem[]>(
     () => [
-      ...COUNTRIES.map((c) => ({ id: c.code, label: c.name, group: c.region === "latam" ? "Latinoamérica" : "Europa" })),
+      ...COUNTRIES.map((c) => ({ id: c.code, label: c.name, group: c.region === "latam" ? "Latinoamérica" : c.region === "namerica" ? "Norteamérica" : "Europa" })),
       { id: OTHER_COUNTRY, label: "Otro país", sub: "Te avisaremos cuando esté disponible", group: "Otros" },
     ],
     []
