@@ -5,6 +5,7 @@ import { kbContext, kbRules } from "@/lib/krypton/kb";
 import { isTextArt, docModePrefix } from "@/lib/krypton/codemode";
 import { createClient } from "@/lib/supabase/server";
 import { runKrypton } from "@/lib/krypton/brain";
+import { regionPrompt } from "@/lib/i18n/regions";
 import { analyzeImages, type ImagePart } from "@/lib/krypton/vision";
 import { wantsImage, createImageLimited } from "@/lib/krypton/imagegen";
 import type { ChatMsg } from "@/lib/krypton/llm";
@@ -157,7 +158,7 @@ export async function POST(request: Request) {
       ? await visionPlus(MARUSA_PREFIX + message, history, images)
       : (wantsImage(message) && !isTextArt(message))
         ? await createImageLimited(supabase, user.id, message)
-        : await runKrypton(message, history, ((await kbRules(supabase)) + (await kbContext(supabase, message)) + MARUSA_PREFIX + docModePrefix(message)).split("PETICIÓN DEL USUARIO:").join(""));
+        : await runKrypton(message, history, ((await kbRules(supabase)) + (await kbContext(supabase, message)) + MARUSA_PREFIX + docModePrefix(message) + regionPrompt(user.user_metadata as Record<string, unknown>)).split("PETICIÓN DEL USUARIO:").join(""));
 
     // Guardar en el historial (si falla, el usuario igual recibe su respuesta)
     let title: string | null = null;

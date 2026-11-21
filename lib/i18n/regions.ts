@@ -61,3 +61,11 @@ export function regionPrompt(meta: Record<string, unknown> | undefined | null): 
   }
   return t + "\n";
 }
+
+/** Health: su biblioteca de medicamentos es de Venezuela; avisa si la persona está en otro país. */
+export function healthCountryNote(meta: Record<string, unknown> | undefined | null): string {
+  const m = (meta ?? {}) as { country?: string };
+  const c = countryByCode(m.country);
+  if (!c || c.code === "VE") return "";
+  return `\n\n[AVISO DE PAÍS] La biblioteca interna de medicamentos corresponde a Venezuela. La persona está en ${c.name}: usa los nombres genéricos y las presentaciones habituales de su país y, si no estás seguro de que un medicamento o marca exista allí, dilo y recomienda confirmarlo con un farmacéutico local.\n`;
+}

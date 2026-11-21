@@ -3,6 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import { coreContext } from "@/lib/krypton/codemode";
 import { kbContext, kbRules } from "@/lib/krypton/kb";
 import { prepareKrypton, withSources } from "@/lib/krypton/brain";
+import { regionPrompt } from "@/lib/i18n/regions";
 import { geminiStream } from "@/lib/krypton/geminiStream";
 import { generate, type ChatMsg, type GeminiContent } from "@/lib/krypton/llm";
 import { generateSmart } from "@/lib/krypton/math";
@@ -165,7 +166,7 @@ export async function POST(request: Request) {
               full = v.direct.trim();
               send({ t: "d", v: full });
             } else {
-              full = await out(v.system, v.contents, async () => (await analyzeImages(message, history, images)).text);
+              full = await out(v.system + regionPrompt(user.user_metadata as Record<string, unknown>), v.contents, async () => (await analyzeImages(message, history, images)).text);
             }
           } else {
             const ctxP = Promise.all([kbRules(supabase), kbContext(supabase, message)]).then(([rules, kb]) => {
@@ -175,6 +176,7 @@ export async function POST(request: Request) {
             });
             ctxP.catch(() => {});
             const prep = await prepareKrypton(message, ctxP, (st) => send({ t: "s", v: st }));
+            prep.system += regionPrompt(user.user_metadata as Record<string, unknown>);
             lap.prep = Date.now() - t0;
             sources = prep.sources;
             const msgs: ChatMsg[] = [...history, { role: "user", content: message }];

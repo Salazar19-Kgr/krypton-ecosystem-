@@ -136,6 +136,7 @@ export const PRIVACY = {
         "Planes y pagos: tu plan, su vigencia y los pagos que reportas (plan, método, referencia, monto y fecha). No recibimos ni guardamos números de tarjeta.",
         "Uso y datos técnicos: cantidad y fecha de tus mensajes para aplicar límites, errores del servicio y registros técnicos básicos del alojamiento (como la dirección IP y el tipo de dispositivo).",
         "Preferencias: tus ajustes de animaciones y color se guardan en tu dispositivo.",
+        "País e idioma: al entrar te pedimos tu país y puedes elegir tu idioma. Se guardan en tu cuenta para adaptar las respuestas y el contenido a tu región y para saber en qué países hace falta el servicio. No se usan para publicidad.",
         "Voz: si usas el micrófono en Krypton Core, el audio se envía a Google (Gemini) solo para transcribirlo y no lo guardamos. Guardamos el texto resultante como cualquier otro mensaje y la cantidad de notas de voz para aplicar límites.",
         "Datos del formulario de Krypton Health: si indicas para quién es la consulta, edad, peso, alergias, enfermedades o medicamentos, esa información se guarda solo en tu dispositivo y se envía junto con tu consulta para orientar la respuesta.",
       ],
