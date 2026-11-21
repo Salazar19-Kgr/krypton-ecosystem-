@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { createClient } from "../../lib/supabase/client";
 import { COUNTRIES, OTHER_COUNTRY, defaultLang } from "../../lib/i18n/regions";
 
-const PROTECTED = ["/dashboard", "/chat", "/settings", "/memory", "/vision", "/marusa", "/code"];
+const PROTECTED = ["/", "/dashboard", "/chat", "/settings", "/memory", "/vision", "/marusa", "/code", "/health", "/tools", "/platform", "/sentinel", "/lab", "/plans", "/download"];
 const norm = (s: string) => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 
 /** Pide el país una sola vez (a cuentas nuevas y existentes). Después se cambia en Ajustes. */
