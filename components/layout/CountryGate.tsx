@@ -37,6 +37,7 @@ export default function CountryGate() {
         if (m.language) {
           try { localStorage.setItem("krypton-lang", m.language); } catch { /* sin almacenamiento */ }
           document.documentElement.lang = m.language;
+          window.dispatchEvent(new Event("krypton-lang"));
         }
         setHasLang(!!m.language);
         setNeed(!!m.onboarded && !m.country);
@@ -59,7 +60,7 @@ export default function CountryGate() {
     const match = (n: string) => !f || norm(n).includes(f);
     return [
       { id: "latam", label: "LATINOAMÉRICA", items: COUNTRIES.filter((c) => c.region === "latam" && match(c.name)) },
-      { id: "namerica", label: "NORTEAMÉRICA", items: COUNTRIES.filter((c) => c.region === "namerica" && match(c.name)) },
+      { id: "namerica", label: "NORTEAMÉRICA Y CARIBE", items: COUNTRIES.filter((c) => c.region === "namerica" && match(c.name)) },
       { id: "europe", label: "EUROPA", items: COUNTRIES.filter((c) => c.region === "europe" && match(c.name)) },
     ];
   }, [q]);
@@ -78,6 +79,7 @@ export default function CountryGate() {
     if (!hasLang) {
       try { localStorage.setItem("krypton-lang", lang); } catch { /* sin almacenamiento */ }
       document.documentElement.lang = lang;
+      window.dispatchEvent(new Event("krypton-lang"));
     }
     setNeed(false);
     setBusy(false);

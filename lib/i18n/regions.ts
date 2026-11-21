@@ -23,7 +23,7 @@ const LATAM: [string, string, Lang][] = [
   ["EC", "Ecuador", "es"], ["SV", "El Salvador", "es"], ["GT", "Guatemala", "es"], ["HT", "Haití", "fr"],
   ["HN", "Honduras", "es"], ["MX", "México", "es"], ["NI", "Nicaragua", "es"], ["PA", "Panamá", "es"],
   ["PY", "Paraguay", "es"], ["PE", "Perú", "es"], ["PR", "Puerto Rico", "es"], ["UY", "Uruguay", "es"],
-  ["VE", "Venezuela", "es"],
+  ["VE", "Venezuela", "es"], ["GY", "Guyana", "en"], ["SR", "Surinam", "en"],
 ];
 
 const EUROPE: [string, string, Lang][] = [
@@ -37,7 +37,12 @@ const EUROPE: [string, string, Lang][] = [
   ["RO", "Rumanía", "en"], ["SE", "Suecia", "en"], ["CH", "Suiza", "fr"],
 ];
 
-const NAMERICA: [string, string, Lang][] = [["CA", "Canadá", "en"], ["US", "Estados Unidos", "en"]];
+const NAMERICA: [string, string, Lang][] = [
+  ["CA", "Canadá", "en"], ["US", "Estados Unidos", "en"], ["AG", "Antigua y Barbuda", "en"], ["BS", "Bahamas", "en"],
+  ["BB", "Barbados", "en"], ["BZ", "Belice", "en"], ["DM", "Dominica", "en"], ["GD", "Granada", "en"],
+  ["JM", "Jamaica", "en"], ["KN", "San Cristóbal y Nieves", "en"], ["VC", "San Vicente y las Granadinas", "en"],
+  ["LC", "Santa Lucía", "en"], ["TT", "Trinidad y Tobago", "en"],
+];
 
 const mk = (rows: [string, string, Lang][], region: Country["region"]): Country[] =>
   rows.map(([code, name, lang]) => ({ code, name, region, lang })).sort((a, b) => a.name.localeCompare(b.name, "es"));

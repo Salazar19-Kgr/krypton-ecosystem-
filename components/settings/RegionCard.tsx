@@ -49,13 +49,14 @@ export default function RegionCard() {
     if (next.language) {
       try { localStorage.setItem("krypton-lang", next.language); } catch { /* sin almacenamiento */ }
       document.documentElement.lang = next.language;
+      window.dispatchEvent(new Event("krypton-lang"));
     }
     setMsg("Guardado.");
   }
 
   const countryItems = useMemo<SheetItem[]>(
     () => [
-      ...COUNTRIES.map((c) => ({ id: c.code, label: c.name, group: c.region === "latam" ? "Latinoamérica" : c.region === "namerica" ? "Norteamérica" : "Europa" })),
+      ...COUNTRIES.map((c) => ({ id: c.code, label: c.name, group: c.region === "latam" ? "Latinoamérica" : c.region === "namerica" ? "Norteamérica y Caribe" : "Europa" })),
       { id: OTHER_COUNTRY, label: "Otro país", sub: "Te avisaremos cuando esté disponible", group: "Otros" },
     ],
     []
