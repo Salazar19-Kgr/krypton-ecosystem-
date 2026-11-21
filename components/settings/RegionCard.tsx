@@ -1,14 +1,33 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { COUNTRIES, LANGS, OTHER_COUNTRY, type Lang } from "@/lib/i18n/regions";
+import RegionSheet, { type SheetItem } from "./RegionSheet";
+
+function Row({ label, value, sub, action, onClick }: { label: string; value: string; sub?: string; action: string; onClick: () => void }) {
+  return (
+    <div className="flex items-center justify-between gap-3 rounded-2xl border border-white/10 bg-white/[0.04] px-4 py-3">
+      <div className="min-w-0">
+        <p className="text-[11px] tracking-[0.18em] text-white/65">{label}</p>
+        <p className="mt-1 truncate text-base text-white">
+          {value}
+          {sub && <span className="ml-2 text-sm text-white/60">{sub}</span>}
+        </p>
+      </div>
+      <button type="button" onClick={onClick} className="k-glass-button shrink-0 rounded-full px-4 py-2 text-sm">
+        {action}
+      </button>
+    </div>
+  );
+}
 
 /** Ajustes: país e idioma, guardados en los datos del usuario. */
 export default function RegionCard() {
   const [country, setCountry] = useState("");
   const [lang, setLang] = useState<Lang>("es");
   const [msg, setMsg] = useState("");
+  const [sheet, setSheet] = useState<"" | "country" | "lang">("");
 
   useEffect(() => {
     createClient()
@@ -34,60 +53,56 @@ export default function RegionCard() {
     setMsg("Guardado.");
   }
 
+  const countryItems = useMemo<SheetItem[]>(
+    () => [
+      ...COUNTRIES.map((c) => ({ id: c.code, label: c.name, group: c.region === "latam" ? "Latinoamérica" : "Europa" })),
+      { id: OTHER_COUNTRY, label: "Otro país", sub: "Te avisaremos cuando esté disponible", group: "Otros" },
+    ],
+    []
+  );
+  const langItems = useMemo<SheetItem[]>(() => LANGS.map((l) => ({ id: l.id, label: l.name, sub: l.native })), []);
+
+  const countryName = country === OTHER_COUNTRY ? "Otro país" : COUNTRIES.find((c) => c.code === country)?.name ?? "Sin elegir";
+  const cur = LANGS.find((l) => l.id === lang) ?? LANGS[0];
+
   return (
     <div className="k-glass-card rounded-3xl p-6">
       <p className="krypton-eyebrow">PAÍS E IDIOMA</p>
-      <p className="mt-3 text-sm leading-6 text-white/75">
-        Krypton te responde en tu idioma y adapta lo que dependa de tu país.
-      </p>
+      <p className="mt-3 text-sm leading-6 text-white/80">Krypton te responde en tu idioma y adapta lo que dependa de tu país.</p>
 
-      <label className="mt-5 block text-xs tracking-[0.15em] text-white/60" htmlFor="kr-country">PAÍS</label>
-      <select
-        id="kr-country"
-        value={country}
-        onChange={(e) => {
-          setCountry(e.target.value);
-          void save({ country: e.target.value });
-        }}
-        className="mt-2 w-full rounded-2xl border border-white/15 bg-transparent px-4 py-3 text-sm outline-none focus:border-white/40"
-      >
-        <option value="" className="bg-[#1b1a18]">Elige tu país</option>
-        <optgroup label="Latinoamérica" className="bg-[#1b1a18]">
-          {COUNTRIES.filter((c) => c.region === "latam").map((c) => (
-            <option key={c.code} value={c.code} className="bg-[#1b1a18]">{c.name}</option>
-          ))}
-        </optgroup>
-        <optgroup label="Europa" className="bg-[#1b1a18]">
-          {COUNTRIES.filter((c) => c.region === "europe").map((c) => (
-            <option key={c.code} value={c.code} className="bg-[#1b1a18]">{c.name}</option>
-          ))}
-        </optgroup>
-        <option value={OTHER_COUNTRY} className="bg-[#1b1a18]">Otro país (próximamente)</option>
-      </select>
-
-      <p className="mt-5 text-xs tracking-[0.15em] text-white/60">IDIOMA</p>
-      <div className="krypton-seg mt-2">
-        {LANGS.map((l) => (
-          <button
-            key={l.id}
-            type="button"
-            aria-pressed={lang === l.id}
-            onClick={() => {
-              setLang(l.id);
-              void save({ language: l.id });
-            }}
-            className="k-glass-button"
-          >
-            <span>
-              <span className="block text-sm font-medium">{l.name}</span>
-              <small>{l.native}</small>
-            </span>
-            <span aria-hidden="true">{lang === l.id ? "●" : "○"}</span>
-          </button>
-        ))}
+      <div className="mt-5 space-y-3">
+        <Row label="PAÍS" value={countryName} action="Cambiar" onClick={() => setSheet("country")} />
+        <Row label="IDIOMA" value={cur.name} sub={cur.native !== cur.name ? cur.native : undefined} action="Idiomas" onClick={() => setSheet("lang")} />
       </div>
-      <p className="mt-3 text-xs text-white/60">Más idiomas llegarán con los nuevos países.</p>
       {msg && <p className="mt-3 text-sm text-white/85">{msg}</p>}
+
+      {sheet === "country" && (
+        <RegionSheet
+          title="Tu país"
+          items={countryItems}
+          value={country}
+          search
+          note="Asia y otras regiones: próximamente."
+          onPick={(id) => {
+            setCountry(id);
+            void save({ country: id });
+          }}
+          onClose={() => setSheet("")}
+        />
+      )}
+      {sheet === "lang" && (
+        <RegionSheet
+          title="Idioma"
+          items={langItems}
+          value={lang}
+          note="Más idiomas llegarán con los nuevos países."
+          onPick={(id) => {
+            setLang(id as Lang);
+            void save({ language: id as Lang });
+          }}
+          onClose={() => setSheet("")}
+        />
+      )}
     </div>
   );
 }
