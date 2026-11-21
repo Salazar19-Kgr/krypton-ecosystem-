@@ -19,6 +19,7 @@ export default function CountryGate() {
   const [q, setQ] = useState("");
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
+  const [ask, setAsk] = useState(false);
 
   useEffect(() => setMounted(true), []);
 
@@ -99,7 +100,7 @@ export default function CountryGate() {
             ¿Desde qué país usas Krypton?
           </h2>
           <p className="mt-2 text-sm leading-6 text-white/70">
-            Lo usamos para adaptar las respuestas y el contenido a tu país. Solo te lo pedimos una vez; después podrás cambiarlo en Ajustes.
+            Lo usamos para adaptar las respuestas y el contenido a tu país. Solo se elige una vez y después no se podrá cambiar, así que elige con cuidado.
           </p>
           <input
             value={q}
@@ -120,7 +121,7 @@ export default function CountryGate() {
                     key={c.code}
                     type="button"
                     aria-pressed={sel === c.code}
-                    onClick={() => setSel(c.code)}
+                    onClick={() => { setSel(c.code); setAsk(false); }}
                     className={"flex w-full items-center justify-between rounded-xl px-3 py-3 text-left text-sm transition " + (sel === c.code ? "bg-white/10" : "hover:bg-white/5")}
                   >
                     <span>{c.name}</span>
@@ -136,19 +137,24 @@ export default function CountryGate() {
           <p className="text-xs leading-5 text-white/55">Asia y otras regiones: próximamente.</p>
           <button
             type="button"
-            onClick={() => setSel(OTHER_COUNTRY)}
+            onClick={() => { setSel(OTHER_COUNTRY); setAsk(false); }}
             className={"mt-1 text-xs underline underline-offset-4 " + (sel === OTHER_COUNTRY ? "text-white" : "text-white/65")}
           >
             {sel === OTHER_COUNTRY ? "Otro país seleccionado: te avisaremos cuando esté disponible" : "Mi país no aparece aún"}
           </button>
+          {ask && (
+            <p className="mt-3 rounded-2xl border border-[#d97757]/40 bg-[#d97757]/10 px-4 py-3 text-xs leading-5 text-white/90">
+              Atención: tu país no se podrá cambiar después. Algunas funciones podrían tener restricciones según el país, y por eso este dato queda fijo. Si es correcto, confirma.
+            </p>
+          )}
           {err && <p className="mt-2 text-xs text-[#e88d7a]">{err}</p>}
           <button
             type="button"
-            onClick={save}
+            onClick={() => (ask ? void save() : setAsk(true))}
             disabled={!sel || busy}
             className="mt-4 w-full rounded-full bg-white py-3 text-sm font-medium text-black transition disabled:opacity-40"
           >
-            {busy ? "Guardando…" : "Continuar"}
+            {busy ? "Guardando…" : ask ? "Sí, confirmar mi país" : "Continuar"}
           </button>
         </div>
       </div>

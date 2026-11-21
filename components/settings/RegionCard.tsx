@@ -15,9 +15,11 @@ function Row({ label, value, sub, action, onClick }: { label: string; value: str
           {sub && <span className="ml-2 text-sm text-white/60">{sub}</span>}
         </p>
       </div>
-      <button type="button" onClick={onClick} className="k-glass-button shrink-0 rounded-full px-4 py-2 text-sm">
-        {action}
-      </button>
+      {action && (
+        <button type="button" onClick={onClick} className="k-glass-button shrink-0 rounded-full px-4 py-2 text-sm">
+          {action}
+        </button>
+      )}
     </div>
   );
 }
@@ -72,9 +74,10 @@ export default function RegionCard() {
       <p className="mt-3 text-sm leading-6 text-white/80">Krypton te responde en tu idioma y adapta lo que dependa de tu país.</p>
 
       <div className="mt-5 space-y-3">
-        <Row label="PAÍS" value={countryName} action="Cambiar" onClick={() => setSheet("country")} />
+        <Row label="PAÍS" value={countryName} sub={country ? "Fijo" : undefined} action={country ? "" : "Elegir"} onClick={() => setSheet("country")} />
         <Row label="IDIOMA" value={cur.name} sub={cur.native !== cur.name ? cur.native : undefined} action="Idiomas" onClick={() => setSheet("lang")} />
       </div>
+      {country && <p className="mt-3 text-xs leading-5 text-white/60">El país se elige una sola vez y no se puede cambiar. El idioma lo puedes cambiar cuando quieras.</p>}
       {msg && <p className="mt-3 text-sm text-white/85">{msg}</p>}
 
       {sheet === "country" && (
@@ -85,6 +88,7 @@ export default function RegionCard() {
           search
           note="Asia y otras regiones: próximamente."
           onPick={(id) => {
+            if (country) return;
             setCountry(id);
             void save({ country: id });
           }}
