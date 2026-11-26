@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type CSSProperties } from "react";
 import InstallButton from "@/components/app/InstallButton";
+import { createClient } from "@/lib/supabase/client";
 import { applyColor, readColor } from "@/lib/ui/motion";
 
 type Info = { version: string; apk: string; apkSizeMB: number };
@@ -11,20 +12,27 @@ type Look = "glass" | "core";
 const LOOK_KEY = "krypton-look2";
 
 function readLook(): Look {
-  try {
-    return localStorage.getItem(LOOK_KEY) === "glass" ? "glass" : "core";
-  } catch {
-    return "core";
-  }
+  return document.documentElement.getAttribute("data-look") === "glass" ? "glass" : "core";
 }
 
-function applyLook(l: Look) {
-  try {
-    localStorage.setItem(LOOK_KEY, l);
-  } catch {
-    /* sin almacenamiento */
-  }
+/** La apariencia es de la cuenta: se guarda en el usuario y, como copia rápida, en este dispositivo. */
+async function applyLook(l: Look) {
   document.documentElement.setAttribute("data-look", l);
+  try {
+    const sb = createClient();
+    const { data } = await sb.auth.getUser();
+    const u = data.user;
+    if (!u) return;
+    try {
+      localStorage.setItem("krypton-look-uid", u.id);
+      localStorage.setItem(LOOK_KEY + ":" + u.id, l);
+    } catch {
+      /* sin almacenamiento */
+    }
+    await sb.auth.updateUser({ data: { look: l } });
+  } catch {
+    /* sin conexión: queda aplicada en este dispositivo */
+  }
 }
 
 const LOOKS: { id: Look; name: string; hint: string; bg: string; dot: string }[] = [
@@ -47,6 +55,12 @@ export default function LookCard() {
       .catch(() => {});
   }, []);
 
+  useEffect(() => {
+    const onLook = () => setLook(readLook());
+    window.addEventListener("krypton-look", onLook);
+    return () => window.removeEventListener("krypton-look", onLook);
+  }, []);
+
   function change(next: number) {
     setColor(next);
     applyColor(next);
@@ -59,7 +73,7 @@ export default function LookCard() {
       <div className="k-glass-card rounded-3xl p-6">
         <p className="krypton-eyebrow">APARIENCIA</p>
         <p className="mt-3 text-sm leading-6 text-white/75">
-          Elige cómo quieres ver Krypton. El cambio se guarda en este dispositivo.
+          Elige cómo quieres ver Krypton. El cambio se guarda en tu cuenta.
         </p>
         <div className="mt-5 grid grid-cols-2 gap-3">
           {LOOKS.map((o) => (

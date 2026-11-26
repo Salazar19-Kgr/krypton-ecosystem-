@@ -130,6 +130,10 @@ export default function SideDrawer({ open, onClose }: { open: boolean; onClose: 
     try {
       await fetch("/api/signout", { method: "POST" });
     } catch {}
+    try {
+      localStorage.removeItem("krypton-look-uid");
+    } catch {}
+    document.documentElement.setAttribute("data-look", "core");
     window.location.href = "/login";
   }
 
