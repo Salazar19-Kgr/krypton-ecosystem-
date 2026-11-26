@@ -1742,3 +1742,30 @@ html:not([data-look="glass"]) :is(main, header) :is(.k-glass-card, .k-glass-pane
 html:not([data-look="glass"]) :is(main, header) :is(.k-glass-card, .k-glass-panel, .k-glass-button)::after,
 html:not([data-look="glass"]) .krypton-brand-capsule::before,
 html:not([data-look="glass"]) .krypton-brand-capsule::after { display: none !important; }
+
+/* ===== Aviso de plan (interfaz Core, naranja) ===== */
+@property --kp-a{syntax:"<angle>";initial-value:0deg;inherits:false}
+.kp-back{animation:kp-fade .35s ease both}
+@keyframes kp-fade{from{opacity:0}}
+.kp-card{position:relative;isolation:isolate;animation:kp-in .6s cubic-bezier(.16,1,.3,1) both}
+@keyframes kp-in{from{opacity:0;transform:translateY(32px) scale(.94);filter:blur(8px)}}
+.kp-card::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.5px;pointer-events:none;z-index:3;
+  background:conic-gradient(from var(--kp-a),transparent 0 55%,rgba(217,119,87,.95) 78%,rgba(240,170,140,.9) 90%,transparent 100%);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;
+  mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);
+  animation:kp-spin 5s linear infinite}
+@keyframes kp-spin{to{--kp-a:360deg}}
+.kp-card::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:2;
+  background:linear-gradient(115deg,transparent 42%,rgba(217,119,87,.10) 50%,transparent 58%);
+  transform:translateX(-120%);animation:kp-sweep 6s ease-in-out 1.2s infinite}
+@keyframes kp-sweep{0%{transform:translateX(-120%)}35%,100%{transform:translateX(120%)}}
+.kp-glow{position:absolute;left:-20%;right:-20%;top:-35%;height:65%;z-index:-1;pointer-events:none;
+  background:radial-gradient(closest-side,rgba(217,119,87,.30),transparent);filter:blur(10px);animation:kp-breathe 4s ease-in-out infinite}
+@keyframes kp-breathe{50%{opacity:.55;transform:scale(1.06)}}
+.kp-rise{animation:kp-rise .65s cubic-bezier(.16,1,.3,1) backwards}
+@keyframes kp-rise{from{opacity:0;transform:translateY(16px)}}
+.kp-lock{animation:kp-rise .65s cubic-bezier(.16,1,.3,1) .1s backwards,kp-ring 2.6s ease-out 1.2s infinite}
+@keyframes kp-ring{0%{box-shadow:0 0 0 0 rgba(217,119,87,.5)}70%,100%{box-shadow:0 0 0 16px rgba(217,119,87,0)}}
+.kp-cta{animation:kp-rise .65s cubic-bezier(.16,1,.3,1) .46s backwards,kp-pulse 2.4s ease-out 1.4s infinite}
+@keyframes kp-pulse{0%{box-shadow:0 0 0 0 rgba(217,119,87,.55)}70%,100%{box-shadow:0 0 0 16px rgba(217,119,87,0)}}
+@media (prefers-reduced-motion: reduce){.kp-back,.kp-card,.kp-card::before,.kp-card::after,.kp-glow,.kp-rise,.kp-lock,.kp-cta{animation:none !important}}
