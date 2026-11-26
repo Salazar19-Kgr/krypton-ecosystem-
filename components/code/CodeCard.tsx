@@ -4,14 +4,22 @@ import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
 import CodeTyper from "./CodeTyper";
+import { canUse } from "@/lib/access";
 
 const CHIPS = ["Proyectos", "Depurar", "Explicaciones", "Archivos y capturas"];
 
 export default function CodeCard() {
   const [open, setOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
+  const [locked, setLocked] = useState(false);
 
   useEffect(() => setMounted(true), []);
+  useEffect(() => {
+    fetch("/api/plan")
+      .then((r) => r.json())
+      .then((d) => setLocked(!canUse(String(d?.plan ?? "free"), "code")))
+      .catch(() => {});
+  }, []);
   useEffect(() => {
     if (!open) return;
     const k = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
@@ -78,9 +86,12 @@ export default function CodeCard() {
                 Es una IA y puede cometer errores. Prueba y revisa siempre el código antes de usarlo.
               </p>
 
+              {locked && (
+                <p className="mt-5 rounded-2xl bg-black/25 px-4 py-3 text-sm">Krypton Code es exclusivo del plan Max.</p>
+              )}
               <div className="mt-7 flex gap-3">
-                <Link href="/code" className="flex-1 rounded-full bg-white px-6 py-4 text-center text-sm font-medium text-black">
-                  Entrar
+                <Link href={locked ? "/plans" : "/code"} className="flex-1 rounded-full bg-white px-6 py-4 text-center text-sm font-medium text-black">
+                  {locked ? "Ver planes" : "Entrar"}
                 </Link>
                 <button type="button" onClick={() => setOpen(false)} className="rounded-full border border-white/30 px-6 py-4 text-sm text-white/85">
                   Cerrar

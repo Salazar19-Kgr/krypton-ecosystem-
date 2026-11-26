@@ -1,3 +1,4 @@
+import { canUse } from "@/lib/access";
 import { NextResponse } from "next/server";
 import { PLAN_LIMITS } from "@/lib/plans";
 import { visionPlus } from "@/lib/krypton/visionplus";
@@ -42,9 +43,9 @@ export async function POST(request: Request) {
       const r = await supabase.rpc("my_plan");
       if (typeof r.data === "string") plan = r.data;
     } catch {}
-    if (REQUIRE_PAID && plan === "free") {
+    if (!canUse(plan, "code") || (REQUIRE_PAID && plan === "free")) {
       return NextResponse.json(
-        { ok: false, error: "KRYPTON CODE está disponible desde el plan Básico. Mejora tu plan en el menú ☰ Planes." },
+        { ok: false, error: "KRYPTON CODE es exclusivo del plan Max. Mejora tu plan en el menú ☰ Planes." },
         { status: 403 }
       );
     }

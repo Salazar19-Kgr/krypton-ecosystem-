@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import { canUse } from "@/lib/access";
 
 type Recent = { id: string; title: string | null };
 type Me = { plan?: string; admin?: boolean; email?: string; name?: string };
@@ -140,8 +141,8 @@ export default function SideDrawer({ open, onClose }: { open: boolean; onClose: 
     { label: "Krypton Core", href: "/chat", icon: ICON.chat },
     { label: "Krypton Health", href: "/health", icon: ICON.heart },
     { label: "Krypton Platform", href: "/platform", icon: ICON.layers },
-    { label: "Krypton Marusa", href: "/marusa", icon: ICON.cap },
-    { label: "Krypton Code", href: "/code", icon: ICON.code },
+    { label: "Krypton Marusa", href: "/marusa", icon: ICON.cap, need: "marusa" as const },
+    { label: "Krypton Code", href: "/code", icon: ICON.code, need: "code" as const },
   ];
   const soon: typeof nav = [];
   const initial = (me.name || me.email || "K").trim().charAt(0).toUpperCase();
@@ -166,6 +167,9 @@ export default function SideDrawer({ open, onClose }: { open: boolean; onClose: 
             <Link key={i.href} href={i.href} onClick={close} className={ROW + (on(i.href) ? " bg-white/10 text-white" : "")}>
               <Icon d={i.icon} />
               <span className="flex-1">{i.label}</span>
+              {i.need && me.plan !== undefined && !canUse(me.plan, i.need) && (
+                <span className="rounded-full border border-white/30 px-2 py-0.5 text-[10px]">{i.need === "code" ? "Max" : "Básico"}</span>
+              )}
             </Link>
           ))}
           {soon.map((i) => (

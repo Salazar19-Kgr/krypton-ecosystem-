@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import { usePathname } from "next/navigation";
 import ProfileGate from "./ProfileGate";
 import CountryGate from "./CountryGate";
+import PlanGate from "./PlanGate";
 import PlanExpiredNotice from "./PlanExpiredNotice";
 
 // Páginas del ecosistema Krypton (Health y otros módulos independientes no se tocan)
@@ -23,6 +24,7 @@ export default function ThemeScope() {
     <>
       <ProfileGate />
       <CountryGate />
+      <PlanGate />
       <PlanExpiredNotice />
     </>
   );

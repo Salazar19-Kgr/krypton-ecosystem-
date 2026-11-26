@@ -1,3 +1,4 @@
+import { canUse } from "@/lib/access";
 import { PLAN_LIMITS } from "@/lib/plans";
 import { createClient } from "@/lib/supabase/server";
 import { CODE_SYSTEM } from "@/lib/krypton/codebrain";
@@ -47,8 +48,8 @@ export async function POST(request: Request) {
       const r = await supabase.rpc("my_plan");
       if (typeof r.data === "string") plan = r.data;
     } catch {}
-    if (plan === "free") {
-      return json({ ok: false, error: "KRYPTON CODE está disponible desde el plan Básico. Mejora tu plan en el menú ☰ Planes." }, 403);
+    if (!canUse(plan, "code")) {
+      return json({ ok: false, error: "KRYPTON CODE es exclusivo del plan Max. Mejora tu plan en el menú ☰ Planes." }, 403);
     }
     const [perMin, perDay] = PLAN_LIMITS[plan] ?? PLAN_LIMITS.free;
     const since = (ms: number) => new Date(Date.now() - ms).toISOString();

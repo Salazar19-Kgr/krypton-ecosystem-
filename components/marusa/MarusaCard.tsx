@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { canUse } from "@/lib/access";
 
 const CHIPS = ["Lecciones", "Pruebas", "Exámenes", "Encuestas", "Repaso", "Tus PDF y fotos"];
 
@@ -27,7 +28,7 @@ export default function MarusaCard() {
       .then((r) => r.json())
       .then((d) => {
         const plan = String(d?.plan ?? "free");
-        setLocked(!d?.admin && plan === "free");
+        setLocked(!canUse(plan, "marusa"));
       })
       .catch(() => {});
   }, []);
