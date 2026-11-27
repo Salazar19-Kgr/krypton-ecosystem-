@@ -16,6 +16,8 @@ import ChatSky from "@/components/chat/ChatSky";
 import NetworkSphere from "@/components/chat/NetworkSphere";
 import { SparkIcon, ClockIcon } from "@/components/chat/ChatIcons";
 import { createClient } from "@/lib/supabase/client";
+import CareerSurvey from "@/components/chat/CareerSurvey";
+import { isUniversityQuery } from "@/lib/krypton/careers";
 
 type Message = {
   id: string;
@@ -25,6 +27,7 @@ type Message = {
   images?: string[];
   files?: string[];
   hadImage?: boolean;
+  survey?: { text: string; history: { role: "user" | "model"; content: string }[] };
 };
 
 const SUGGESTIONS = [
@@ -142,6 +145,8 @@ export default function ChatPage() {
     null
   );
   const endRef = useRef<HTMLDivElement>(null);
+  // undefined = aún no se preguntó en esta conversación; null = dijo que no; texto = carrera elegida
+  const careerRef = useRef<string | null | undefined>(undefined);
   const [replyScale, setReplyScale] = useState(1);
   useEffect(() => {
     try {
@@ -283,6 +288,11 @@ export default function ChatPage() {
     setNotice("");
     setLoading(true);
 
+    if (sent.length === 0 && careerRef.current === undefined && isUniversityQuery(text)) {
+      setMessages((c) => [...c, { id: crypto.randomUUID(), role: "model", content: "", survey: { text, history } }]);
+      return;
+    }
+
     try {
       if (
       sent.some((a) => a.mimeType.startsWith("image/")) &&
@@ -333,7 +343,7 @@ export default function ChatPage() {
       }
     }
     if (!wantsDoc(text)) {
-      await streamChat(apiText, history, apiImages.map((a) => ({ mimeType: a.mimeType, data: a.data })));
+      await streamChat(apiText, history, apiImages.map((a) => ({ mimeType: a.mimeType, data: a.data })), typeof careerRef.current === "string" ? careerRef.current : undefined);
       return;
     }
     liveStamp.t = Date.now();
@@ -374,7 +384,7 @@ export default function ChatPage() {
     }
   }
 
-  async function streamChat(text: string, history: { role: "user" | "model"; content: string }[], images: { mimeType: string; data: string }[] = []) {
+  async function streamChat(text: string, history: { role: "user" | "model"; content: string }[], images: { mimeType: string; data: string }[] = [], career?: string) {
     const id = crypto.randomUUID();
     let acc = "";
     let started = false;
@@ -391,7 +401,7 @@ export default function ChatPage() {
       const response = await fetchWithRetry("/api/chat/stream", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message: text, conversationId, history, images }),
+        body: JSON.stringify({ message: text, conversationId, history, images, career }),
       });
       if (response.status === 401) {
         window.location.replace("/login");
@@ -465,7 +475,25 @@ export default function ChatPage() {
     }
   }
 
+  function surveyDone(id: string, label: string | null, text: string, history: { role: "user" | "model"; content: string }[]) {
+    careerRef.current = label;
+    try {
+      if (label) localStorage.setItem("krypton-career", label);
+    } catch {}
+    setMessages((c) => c.filter((m) => m.id !== id));
+    void streamChat(text, history, [], label ?? undefined).finally(() => setLoading(false));
+  }
+
+  function lastCareer(): string | null {
+    try {
+      return localStorage.getItem("krypton-career");
+    } catch {
+      return null;
+    }
+  }
+
   function newChat() {
+    careerRef.current = undefined;
     setMessages([]);
     setAttachments([]);
     setConversationId(null);
@@ -513,9 +541,19 @@ export default function ChatPage() {
             </div>
           )}
 
-          {messages.map((item) => (
-            <Bubble key={item.id} item={item} />
-          ))}
+          {messages.map((item) =>
+            item.survey ? (
+              <div key={item.id} className="flex justify-start">
+                <CareerSurvey
+                  message={item.survey.text}
+                  last={lastCareer()}
+                  onDone={(label) => surveyDone(item.id, label, item.survey!.text, item.survey!.history)}
+                />
+              </div>
+            ) : (
+              <Bubble key={item.id} item={item} />
+            )
+          )}
 
           {loading && messages[messages.length - 1]?.role !== "model" && (
             <div className="flex justify-start">
