@@ -1769,3 +1769,23 @@ html:not([data-look="glass"]) .krypton-brand-capsule::after { display: none !imp
 .kp-cta{animation:kp-rise .65s cubic-bezier(.16,1,.3,1) .46s backwards,kp-pulse 2.4s ease-out 1.4s infinite}
 @keyframes kp-pulse{0%{box-shadow:0 0 0 0 rgba(217,119,87,.55)}70%,100%{box-shadow:0 0 0 16px rgba(217,119,87,0)}}
 @media (prefers-reduced-motion: reduce){.kp-back,.kp-card,.kp-card::before,.kp-card::after,.kp-glow,.kp-rise,.kp-lock,.kp-cta{animation:none !important}}
+
+/* ===== Encuesta de carrera ===== */
+.kc-card{animation:kc-in .5s cubic-bezier(.16,1,.3,1) both}
+@keyframes kc-in{from{opacity:0;transform:translateY(14px) scale(.97)}}
+.kc-step{animation:kc-step .45s cubic-bezier(.16,1,.3,1) both}
+@keyframes kc-step{from{opacity:0;transform:translateX(16px)}}
+.kc-bar{display:block;width:18px;height:4px;border-radius:99px;background:rgba(255,255,255,.14);transition:background .35s,width .35s}
+.kc-bar-on{background:#d97757;width:26px}
+.kc-chip{display:inline-flex;align-items:center;gap:.5rem;border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:.55rem .95rem;font-size:.875rem;color:rgba(255,255,255,.9);background:transparent;transition:transform .15s,border-color .2s,background .2s;animation:kc-pop .5s cubic-bezier(.16,1,.3,1) backwards}
+.kc-chip:hover{border-color:rgba(217,119,87,.7);background:rgba(217,119,87,.08)}
+.kc-chip:active{transform:scale(.95)}
+.kc-chip.kc-on{border-color:#d97757;background:rgba(217,119,87,.16);color:#fff}
+.kc-dot{width:8px;height:8px;border-radius:50%;flex:none}
+.kc-check{width:14px;height:14px;color:#d97757;animation:kc-bounce .4s cubic-bezier(.34,1.56,.64,1) both}
+@keyframes kc-pop{from{opacity:0;transform:translateY(10px) scale(.9)}}
+@keyframes kc-bounce{from{opacity:0;transform:scale(.2)}}
+@media (prefers-reduced-motion: reduce){.kc-card,.kc-step,.kc-chip,.kc-check{animation:none !important}}
+
+/* ===== Dibujos hechos con caracteres de caja: líneas pegadas ===== */
+.k-codewrap pre[data-diagram],.k-codewrap pre[data-diagram] code{line-height:1.12 !important;letter-spacing:0 !important;font-variant-ligatures:none !important;font-family:"DejaVu Sans Mono","Noto Sans Mono","Roboto Mono",ui-monospace,Menlo,Consolas,monospace !important}

@@ -41,6 +41,12 @@ export default function TypedContent({
     return () => clearInterval(id);
   }, [content, animate]);
 
+  useEffect(() => {
+    box.current?.querySelectorAll("pre").forEach((pre) => {
+      if (/[─│┌┐└┘├┤┬┴┼▼▲►◄]/.test(pre.textContent ?? "")) pre.setAttribute("data-diagram", "1");
+    });
+  }, [shown, content]);
+
   function onCodeClick(e: RMouseEvent<HTMLDivElement>) {
     const pre = (e.target as HTMLElement).closest("pre");
     if (!pre) return;

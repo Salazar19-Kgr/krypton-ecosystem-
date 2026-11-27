@@ -4,6 +4,8 @@ import { coreContext } from "@/lib/krypton/codemode";
 import { kbContext, kbRules } from "@/lib/krypton/kb";
 import { prepareKrypton, withSources } from "@/lib/krypton/brain";
 import { regionPrompt } from "@/lib/i18n/regions";
+import { careerPrompt } from "@/lib/krypton/careers";
+import { drawRules } from "@/lib/krypton/draw";
 import { geminiStream } from "@/lib/krypton/geminiStream";
 import { generate, type ChatMsg, type GeminiContent } from "@/lib/krypton/llm";
 import { generateSmart } from "@/lib/krypton/math";
@@ -22,6 +24,7 @@ type Body = {
   conversationId?: string | null;
   history?: { role: "user" | "model"; content: string }[];
   images?: ImagePart[];
+  career?: string;
 };
 type Row = { role: string; content: string };
 
@@ -67,6 +70,7 @@ export async function POST(request: Request) {
 
     const body = (await request.json()) as Body;
     const message = (body.message ?? "").trim();
+    const extra = (): string => drawRules(message) + careerPrompt(typeof body.career === "string" ? body.career : null);
     const images = (Array.isArray(body.images) ? body.images : [])
       .filter(
         (i) =>
@@ -166,7 +170,7 @@ export async function POST(request: Request) {
               full = v.direct.trim();
               send({ t: "d", v: full });
             } else {
-              full = await out(v.system + regionPrompt(user.user_metadata as Record<string, unknown>), v.contents, async () => (await analyzeImages(message, history, images)).text);
+              full = await out(v.system + regionPrompt(user.user_metadata as Record<string, unknown>) + extra(), v.contents, async () => (await analyzeImages(message, history, images)).text);
             }
           } else {
             const ctxP = Promise.all([kbRules(supabase), kbContext(supabase, message)]).then(([rules, kb]) => {
@@ -176,7 +180,7 @@ export async function POST(request: Request) {
             });
             ctxP.catch(() => {});
             const prep = await prepareKrypton(message, ctxP, (st) => send({ t: "s", v: st }));
-            prep.system += regionPrompt(user.user_metadata as Record<string, unknown>);
+            prep.system += regionPrompt(user.user_metadata as Record<string, unknown>) + extra();
             lap.prep = Date.now() - t0;
             sources = prep.sources;
             const msgs: ChatMsg[] = [...history, { role: "user", content: message }];
