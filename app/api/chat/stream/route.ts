@@ -71,6 +71,8 @@ export async function POST(request: Request) {
     const body = (await request.json()) as Body;
     const message = (body.message ?? "").trim();
     const extra = (): string => drawRules(message) + careerPrompt(typeof body.career === "string" ? body.career : null);
+    // Razonamiento más profundo en tareas de carrera y en dibujos técnicos
+    const deep = (typeof body.career === "string" && body.career.trim() !== "") || drawRules(message) !== "";
     const images = (Array.isArray(body.images) ? body.images : [])
       .filter(
         (i) =>
@@ -139,8 +141,8 @@ export async function POST(request: Request) {
                   acc += chunk;
                   send({ t: "d", v: chunk });
                 },
-                "low",
-                8192
+                deep ? "medium" : "low",
+                deep ? 16000 : 8192
               );
             } catch (e) {
               console.error("Core stream:", reason(e));
