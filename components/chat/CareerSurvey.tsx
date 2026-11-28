@@ -29,10 +29,10 @@ function Chip({ label, color, on, delay, onClick }: ChipProps) {
   );
 }
 
-type Props = { message: string; last?: string | null; onDone: (label: string | null) => void };
+type Props = { message: string; last?: string | null; guess?: string | null; onDone: (label: string | null) => void };
 
 /** Encuesta instantánea (sin IA): ¿estudias una carrera? -> carrera -> rama. Solo muestra opciones relacionadas con la pregunta. */
-export default function CareerSurvey({ message, last, onDone }: Props) {
+export default function CareerSurvey({ message, last, guess, onDone }: Props) {
   const [step, setStep] = useState(0);
   const [fam, setFam] = useState<Family | null>(null);
   const [allFam, setAllFam] = useState(false);
@@ -78,8 +78,9 @@ export default function CareerSurvey({ message, last, onDone }: Props) {
           </h3>
           <p className="mt-2 text-sm leading-6 text-white/65">Así adapto la respuesta a tu materia y a la forma en que te la piden.</p>
           <div className="mt-4 flex flex-wrap gap-2">
-            {last && <Chip label={"Misma de antes: " + last} on={picked === last} delay={0} onClick={() => finish(last)} />}
-            <Chip label="Sí, estoy estudiando" on={false} delay={60} onClick={() => setStep(1)} />
+            {guess && <Chip label={"Sí, " + guess} on={picked === guess} delay={0} onClick={() => finish(guess)} />}
+            {last && last !== guess && <Chip label={"Misma de antes: " + last} on={picked === last} delay={30} onClick={() => finish(last)} />}
+            <Chip label={guess ? "Sí, otra carrera" : "Sí, estoy estudiando"} on={false} delay={60} onClick={() => setStep(1)} />
             <Chip label="No, es solo una consulta" on={picked === "__none__"} delay={120} onClick={() => finish(null)} />
           </div>
         </div>

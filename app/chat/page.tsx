@@ -17,7 +17,7 @@ import NetworkSphere from "@/components/chat/NetworkSphere";
 import { SparkIcon, ClockIcon } from "@/components/chat/ChatIcons";
 import { createClient } from "@/lib/supabase/client";
 import CareerSurvey from "@/components/chat/CareerSurvey";
-import { isUniversityQuery } from "@/lib/krypton/careers";
+import { maybeStudy } from "@/lib/krypton/study";
 
 type Message = {
   id: string;
@@ -27,7 +27,7 @@ type Message = {
   images?: string[];
   files?: string[];
   hadImage?: boolean;
-  survey?: { text: string; history: { role: "user" | "model"; content: string }[] };
+  survey?: { text: string; history: { role: "user" | "model"; content: string }[]; guess?: string | null };
 };
 
 const SUGGESTIONS = [
@@ -288,9 +288,14 @@ export default function ChatPage() {
     setNotice("");
     setLoading(true);
 
-    if (sent.length === 0 && careerRef.current === undefined && isUniversityQuery(text)) {
-      setMessages((c) => [...c, { id: crypto.randomUUID(), role: "model", content: "", survey: { text, history } }]);
-      return;
+    if (sent.length === 0 && careerRef.current === undefined && maybeStudy(text)) {
+      setStatus("Entendiendo tu pregunta");
+      const gate = await askStudy(text);
+      setStatus("");
+      if (gate) {
+        setMessages((c) => [...c, { id: crypto.randomUUID(), role: "model", content: "", survey: { text, history, guess: gate.guess } }]);
+        return;
+      }
     }
 
     try {
@@ -475,6 +480,25 @@ export default function ChatPage() {
     }
   }
 
+  // La IA decide si es una tarea de carrera (no una consulta o investigación). Si falla o tarda, no molesta.
+  async function askStudy(text: string): Promise<{ guess: string | null } | null> {
+    try {
+      const r = await fetch("/api/chat/intent", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message: text }),
+        signal: AbortSignal.timeout(4500),
+      });
+      if (!r.ok) return null;
+      const j = (await r.json()) as { study?: boolean; label?: string; conf?: number };
+      const conf = Number(j.conf ?? 0);
+      if (!j.study || conf < 60) return null;
+      return { guess: j.label && conf >= 75 ? j.label : null };
+    } catch {
+      return null;
+    }
+  }
+
   function surveyDone(id: string, label: string | null, text: string, history: { role: "user" | "model"; content: string }[]) {
     careerRef.current = label;
     try {
@@ -547,6 +571,7 @@ export default function ChatPage() {
                 <CareerSurvey
                   message={item.survey.text}
                   last={lastCareer()}
+                  guess={item.survey.guess}
                   onDone={(label) => surveyDone(item.id, label, item.survey!.text, item.survey!.history)}
                 />
               </div>
