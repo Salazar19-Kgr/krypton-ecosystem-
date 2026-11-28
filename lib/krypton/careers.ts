@@ -303,7 +303,9 @@ export function isUniversityQuery(message: string): boolean {
   if (STRONG.test(n)) return true;
   const r = rankFamilies(n);
   const top = r.length ? r[0].s : 0;
-  return (WEAK.test(n) || CUE.test(n)) && top >= 3;
+  // Investigar o aprender un tema no activa la encuesta: hace falta señal de tarea o entrega.
+  if (!WEAK.test(n)) return false;
+  return top >= 3 && (CUE.test(n) || top >= 5);
 }
 
 /** Carreras relacionadas con la pregunta: solo las pertinentes, máximo `max`. */
