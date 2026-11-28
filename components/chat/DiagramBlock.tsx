@@ -1,12 +1,12 @@
 "use client";
 
-import { Children, isValidElement, useEffect, useRef, useState, type ComponentProps } from "react";
+import { Children, isValidElement, useEffect, useRef, useState, type ComponentProps, type PointerEvent as RPointerEvent, type WheelEvent as RWheelEvent } from "react";
+import { createPortal } from "react-dom";
 import CodeBlock from "./CodeBlock";
 import { downloadFile } from "@/lib/docs/export";
 
 const PAPER = "#f7f5ef";
 const DARK = "#1c1b19";
-const BTN = "rounded-full border border-white/15 px-3 py-1.5 text-xs text-white/75 transition hover:border-white/30 hover:text-white";
 
 const MERMAID_CFG = {
   startOnLoad: false,
@@ -104,10 +104,143 @@ async function toPng(svg: string, bg: string): Promise<Blob | null> {
   return await new Promise<Blob | null>((res) => canvas.toBlob((b) => res(b), "image/png"));
 }
 
+const ICO = { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 2, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
+const CIRCLE = "flex h-12 w-12 items-center justify-center rounded-full bg-[#2b2b2b] text-white transition active:scale-95";
+const clamp = (n: number, a: number, b: number) => Math.min(b, Math.max(a, n));
+
+type ViewerProps = {
+  onClose: () => void;
+  onPng: () => void;
+  onSvg: () => void;
+  onCopy: () => void;
+  onShare: () => void;
+  flash: string;
+  children: React.ReactNode;
+};
+
+/** Visor a pantalla completa: fondo negro, barra superior (cerrar, menú, descargar, compartir) y zoom con dos dedos. */
+function Viewer({ onClose, onPng, onSvg, onCopy, onShare, flash, children }: ViewerProps) {
+  const [t, setT] = useState({ s: 1, x: 0, y: 0 });
+  const [menu, setMenu] = useState(false);
+  const pts = useRef(new Map<number, { x: number; y: number }>());
+  const pinch = useRef({ d: 0, s: 1 });
+  const closeRef = useRef(onClose);
+  closeRef.current = onClose;
+
+  useEffect(() => {
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const key = (e: KeyboardEvent) => {
+      if (e.key === "Escape") closeRef.current();
+    };
+    window.addEventListener("keydown", key);
+    return () => {
+      document.body.style.overflow = prev;
+      window.removeEventListener("keydown", key);
+    };
+  }, []);
+
+  const dist = () => {
+    const [a, b] = Array.from(pts.current.values());
+    return Math.hypot(a.x - b.x, a.y - b.y);
+  };
+  const down = (e: RPointerEvent<HTMLDivElement>) => {
+    e.currentTarget.setPointerCapture(e.pointerId);
+    pts.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pts.current.size === 2) pinch.current = { d: dist(), s: t.s };
+  };
+  const move = (e: RPointerEvent<HTMLDivElement>) => {
+    const p = pts.current.get(e.pointerId);
+    if (!p) return;
+    const next = { x: e.clientX, y: e.clientY };
+    pts.current.set(e.pointerId, next);
+    if (pts.current.size === 2) {
+      if (!pinch.current.d) return;
+      const s = clamp((pinch.current.s * dist()) / pinch.current.d, 1, 6);
+      setT((v) => (s === 1 ? { s, x: 0, y: 0 } : { ...v, s }));
+    } else if (pts.current.size === 1) {
+      const dx = next.x - p.x;
+      const dy = next.y - p.y;
+      setT((v) => (v.s > 1 ? { ...v, x: v.x + dx, y: v.y + dy } : v));
+    }
+  };
+  const up = (e: RPointerEvent<HTMLDivElement>) => {
+    pts.current.delete(e.pointerId);
+    pinch.current.d = 0;
+  };
+  const wheel = (e: RWheelEvent<HTMLDivElement>) => {
+    const s = clamp(t.s * (e.deltaY < 0 ? 1.15 : 0.87), 1, 6);
+    setT(s === 1 ? { s, x: 0, y: 0 } : { ...t, s });
+  };
+  const dbl = () => setT((v) => (v.s > 1 ? { s: 1, x: 0, y: 0 } : { s: 2.5, x: 0, y: 0 }));
+
+  const item = "block w-full px-4 py-3 text-left text-sm text-white hover:bg-white/10";
+
+  return createPortal(
+    <div className="fixed inset-0 z-[100] bg-black" role="dialog" aria-label="Dibujo">
+      <div
+        className="flex h-full w-full touch-none select-none items-center justify-center overflow-hidden"
+        onPointerDown={down}
+        onPointerMove={move}
+        onPointerUp={up}
+        onPointerCancel={up}
+        onWheel={wheel}
+        onDoubleClick={dbl}
+      >
+        <div
+          style={{ transform: "translate(" + t.x + "px," + t.y + "px) scale(" + t.s + ")", width: "min(100vw, 1100px)" }}
+          className="px-2 transition-transform duration-75"
+        >
+          {children}
+        </div>
+      </div>
+
+      <div className="pointer-events-none absolute inset-x-0 top-0 flex items-center justify-between px-4 pb-3 pt-[max(env(safe-area-inset-top),16px)]">
+        <button type="button" onClick={onClose} aria-label="Cerrar" className={CIRCLE + " pointer-events-auto"}>
+          <svg {...ICO} className="h-6 w-6">
+            <path d="M6 6l12 12M18 6L6 18" />
+          </svg>
+        </button>
+        <div className="pointer-events-auto relative flex items-center gap-3">
+          <button type="button" onClick={() => setMenu((m) => !m)} aria-label="Más opciones" className={CIRCLE}>
+            <svg viewBox="0 0 24 24" fill="currentColor" className="h-6 w-6">
+              <circle cx="12" cy="5" r="1.8" />
+              <circle cx="12" cy="12" r="1.8" />
+              <circle cx="12" cy="19" r="1.8" />
+            </svg>
+          </button>
+          <button type="button" onClick={onPng} aria-label="Descargar" className={CIRCLE}>
+            <svg {...ICO} className="h-6 w-6">
+              <path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14" />
+            </svg>
+          </button>
+          <button type="button" onClick={onShare} className="rounded-full bg-white px-6 py-3 text-base font-medium text-black transition active:scale-95">
+            Compartir
+          </button>
+          {menu && (
+            <div className="absolute right-0 top-14 w-56 overflow-hidden rounded-2xl border border-white/10 bg-[#222] py-1 shadow-xl">
+              <button type="button" className={item} onClick={() => { setMenu(false); onPng(); }}>Descargar PNG</button>
+              <button type="button" className={item} onClick={() => { setMenu(false); onSvg(); }}>Descargar SVG</button>
+              <button type="button" className={item} onClick={() => { setMenu(false); onCopy(); }}>Copiar código</button>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {flash && (
+        <div className="pointer-events-none absolute inset-x-0 bottom-10 flex justify-center">
+          <span className="rounded-full bg-white/15 px-4 py-2 text-sm text-white backdrop-blur">{flash}</span>
+        </div>
+      )}
+    </div>,
+    document.body
+  );
+}
+
 function Diagram({ lang, code }: { lang: Kind; code: string }) {
   const [svg, setSvg] = useState<string | null>(null);
   const [stale, setStale] = useState(false);
-  const [zoom, setZoom] = useState(false);
+  const [open, setOpen] = useState(false);
   const [flash, setFlash] = useState("");
   const seq = useRef(0);
 
@@ -156,49 +289,76 @@ function Diagram({ lang, code }: { lang: Kind; code: string }) {
       const b = await toPng(svg, bg);
       if (!b) throw new Error("png");
       downloadFile(b, "krypton-dibujo.png", "image/png");
-      say("PNG listo");
+      say("Imagen guardada");
     } catch {
       say("No se pudo crear la imagen");
+    }
+  }
+
+  async function share() {
+    if (!svg) return;
+    try {
+      const b = await toPng(svg, bg);
+      if (!b) throw new Error("png");
+      const file = new File([b], "krypton-dibujo.png", { type: "image/png" });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({ files: [file], title: "Dibujo de Krypton" });
+      } else {
+        downloadFile(b, "krypton-dibujo.png", "image/png");
+        say("Imagen guardada");
+      }
+    } catch {
+      /* el usuario cerró el menú de compartir */
     }
   }
 
   async function copyCode() {
     try {
       await navigator.clipboard.writeText(code);
-      say("Copiado");
+      say("Código copiado");
     } catch {
       say("No se pudo copiar");
     }
   }
 
+  const picture =
+    svg &&
+    (lang === "svg" ? (
+      <div className="rounded-2xl p-3" style={{ background: PAPER }}>
+        <img alt="Dibujo" draggable={false} className="h-auto w-full" src={"data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg)} />
+      </div>
+    ) : (
+      <div className="rounded-2xl p-3 [&_svg]:h-auto [&_svg]:max-w-full" style={{ background: DARK }} dangerouslySetInnerHTML={{ __html: svg }} />
+    ));
+
   return (
     <div className="my-3">
-      <div
-        className={"overflow-x-auto rounded-2xl border " + (svg && lang === "svg" ? "border-black/10" : "border-white/10")}
-        style={{ background: svg ? bg : DARK }}
-      >
-        {svg ? (
-          <div className={"p-3 " + (zoom ? "min-w-[860px]" : "")}>
-            {lang === "svg" ? (
-              <img alt="Dibujo" className="h-auto w-full" src={"data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg)} />
-            ) : (
-              <div className="[&_svg]:h-auto [&_svg]:max-w-full" dangerouslySetInnerHTML={{ __html: svg }} />
-            )}
-          </div>
-        ) : stale ? (
-          <pre className="whitespace-pre-wrap p-3 text-xs text-white/70">{code}</pre>
-        ) : (
-          <p className="p-4 text-sm text-white/55">Dibujando…</p>
-        )}
-      </div>
-      {svg && (
-        <div className="mt-2 flex flex-wrap items-center gap-2">
-          <button type="button" className={BTN} onClick={png}>Descargar PNG</button>
-          <button type="button" className={BTN} onClick={() => downloadFile(svg, "krypton-dibujo.svg", "image/svg+xml;charset=utf-8")}>SVG</button>
-          <button type="button" className={BTN} onClick={() => setZoom((z) => !z)}>{zoom ? "Ajustar" : "Ampliar"}</button>
-          <button type="button" className={BTN} onClick={copyCode}>Copiar código</button>
-          {flash && <span className="text-xs text-white/60">{flash}</span>}
-        </div>
+      {svg ? (
+        <button
+          type="button"
+          onClick={() => setOpen(true)}
+          aria-label="Abrir dibujo"
+          className={"block w-full overflow-hidden rounded-2xl border text-left transition active:scale-[0.99] " + (lang === "svg" ? "border-black/10" : "border-white/10")}
+          style={{ background: bg }}
+        >
+          {picture}
+        </button>
+      ) : stale ? (
+        <pre className="whitespace-pre-wrap rounded-2xl border border-white/10 p-3 text-xs text-white/70" style={{ background: DARK }}>{code}</pre>
+      ) : (
+        <p className="rounded-2xl border border-white/10 p-4 text-sm text-white/55" style={{ background: DARK }}>Dibujando…</p>
+      )}
+      {open && svg && (
+        <Viewer
+          onClose={() => setOpen(false)}
+          onPng={png}
+          onSvg={() => downloadFile(svg, "krypton-dibujo.svg", "image/svg+xml;charset=utf-8")}
+          onCopy={copyCode}
+          onShare={share}
+          flash={flash}
+        >
+          {picture}
+        </Viewer>
       )}
     </div>
   );
