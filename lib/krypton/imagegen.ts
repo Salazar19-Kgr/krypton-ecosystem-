@@ -227,8 +227,12 @@ export async function createImage(
   try {
     url = await uploadToCloudinary(image);
     provider += "+cloudinary";
-  } catch {
-    url = `data:${image.mime};base64,${image.data}`;
+  } catch (e) {
+    const why = String(e instanceof Error ? e.message : e).slice(0, 200);
+    return {
+      text: `La imagen se generó, pero no pude guardarla para mostrártela.\n\n**Motivo:** ${why}\n\n**Prompt usado:** ${prompt}`,
+      provider: "sin-guardado",
+    };
   }
 
   return {
