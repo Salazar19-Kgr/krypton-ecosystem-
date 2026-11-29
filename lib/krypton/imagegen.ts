@@ -2,6 +2,7 @@ import { IMAGE_WINDOW } from "@/lib/plans";
 import { geminiKey } from "./keys";
 import { openaiImage } from "./openai";
 import { generate, UA } from "./llm";
+import { isTextArt } from "./codemode";
 
 const NOT_REQUEST = /^\s*¿?\s*(c[oó]mo|qu[eé]|por qu[eé]|cu[aá]l(es)?|d[oó]nde|expl[ií]ca\w*|ens[eé]ñ\w*|dime|ay[uú]da\w*|pasos|tutorial|recomi[eé]nda\w*)\b/i;
 const NOUN =
@@ -17,6 +18,12 @@ const WANT = new RegExp(
 const DRAW = /\b(?:dibuj|ilustr|pint)\w*\s+(?:me\s+)?(?:un|una|el|la|unos|unas)\b/i;
 const ENGLISH =
   /\b(?:gen[eé]rate|create|draw|make|design)\b[^.?!\n]{0,30}\b(?:image|picture|photo|illustration|logo|poster|wallpaper)\b/i;
+
+// Pide una imagen de verdad (imagen, foto, logo, póster…) y no un plano o diagrama (esos van como dibujo vectorial).
+const IMG_NOUN = /\b(im[aá]gen(es)?|foto(graf[ií]a)?s?|ilustraci[oó]n(es)?|logo(tipo)?s?|p[oó]ster|wallpaper|fondo de pantalla|retratos?|render|banner|miniatura|avatar|arte digital|pintura)\b/i;
+const TECH = /\b(diagrama|flujograma|organigrama|esquema|croquis|plano|mapa (conceptual|mental)|cronograma|gantt|circuito|despiece|isom[eé]trico|vista (frontal|lateral|superior)|bosquejo|boceto)\b/i;
+export const imageIntent = (message: string) =>
+  wantsImage(message) && !isTextArt(message) && IMG_NOUN.test(message) && !TECH.test(message);
 
 export const wantsImage = (message: string) =>
   !NOT_REQUEST.test(message) &&
@@ -184,23 +191,28 @@ export async function createImage(
     prompt = message;
   }
 
+  // Proveedores en orden (variable IMAGE_PROVIDERS en Cloudflare). Por defecto solo el gratuito de Cloudflare.
+  const order = split(process.env.IMAGE_PROVIDERS, ["cloudflare"]);
   let image: Img | null = null;
   let provider = "";
-
-  try {
-    image = await openaiImage(prompt, message).catch(() => geminiImage(prompt));
-    provider = "premium";
-  } catch {
+  for (const name of order) {
     try {
-      image = await openrouterImage(prompt);
-      provider = "openrouter";
-    } catch {
-      try {
-        image = await cloudflareImage(prompt);
-        provider = "cloudflare";
-      } catch {
-        image = null;
+      image =
+        name === "cloudflare"
+          ? await cloudflareImage(prompt)
+          : name === "openrouter"
+            ? await openrouterImage(prompt)
+            : name === "gemini"
+              ? await geminiImage(prompt)
+              : name === "openai"
+                ? await openaiImage(prompt, message)
+                : null;
+      if (image) {
+        provider = name;
+        break;
       }
+    } catch {
+      image = null;
     }
   }
 

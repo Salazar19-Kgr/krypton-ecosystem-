@@ -4,6 +4,7 @@ import { coreContext } from "@/lib/krypton/codemode";
 import { kbContext, kbRules } from "@/lib/krypton/kb";
 import { prepareKrypton, withSources } from "@/lib/krypton/brain";
 import { regionPrompt } from "@/lib/i18n/regions";
+import { imageIntent, createImageLimited } from "@/lib/krypton/imagegen";
 import { careerPrompt } from "@/lib/krypton/careers";
 import { drawRules } from "@/lib/krypton/draw";
 import { geminiStream } from "@/lib/krypton/geminiStream";
@@ -174,6 +175,10 @@ export async function POST(request: Request) {
             } else {
               full = await out(v.system + regionPrompt(user.user_metadata as Record<string, unknown>) + extra(), v.contents, async () => (await analyzeImages(message, history, images)).text);
             }
+          } else if (imageIntent(message)) {
+            send({ t: "s", v: "Creando tu imagen" });
+            full = (await createImageLimited(supabase, user.id, message)).text.trim();
+            send({ t: "d", v: full });
           } else {
             const ctxP = Promise.all([kbRules(supabase), kbContext(supabase, message)]).then(([rules, kb]) => {
               lap.kb = Date.now() - t0;
