@@ -4,6 +4,7 @@ import HealthCard from "@/components/health/HealthCard";
 import MarusaCard from "@/components/marusa/MarusaCard";
 import CodeCard from "@/components/code/CodeCard";
 import PlatformCard from "@/components/platform/PlatformCard";
+import AcademyCard from "@/components/academy/AcademyCard";
 import Link from "next/link";
 import KryptonShell from "@/components/layout/KryptonShell";
 import ModuleGuide from "@/components/home/ModuleGuide";
@@ -73,6 +74,8 @@ export default function DashboardPage() {
       <CodeCard />
 
       <PlatformCard />
+
+      <AcademyCard />
         </div>
       </section>
       <footer className="mx-auto max-w-5xl px-5 pb-12 pt-6">
