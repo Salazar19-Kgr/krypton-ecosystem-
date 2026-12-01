@@ -26,7 +26,7 @@ export default function IntroAnimation() {
     }
     root.removeAttribute("data-krypton-intro");
     // tope de seguridad: la intro nunca puede dejar la app bloqueada
-    const guard = setTimeout(() => setShow(false), 7000);
+    const guard = setTimeout(() => setShow(false), 8500);
     return () => {
       clearTimeout(guard);
       control.current?.stop();
