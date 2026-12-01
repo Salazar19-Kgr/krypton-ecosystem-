@@ -248,19 +248,23 @@ export async function createImage(
   } catch (e) {
     const why = String(e instanceof Error ? e.message : e).slice(0, 200);
     return {
-      text: `La imagen se generó, pero no pude guardarla para mostrártela.\n\n**Motivo:** ${why}\n\n**Prompt usado:** ${prompt}`,
+      text: `La imagen se generó, pero no pude guardarla para mostrártela.\n\n**Motivo:** ${why}`,
       provider: "sin-guardado",
     };
   }
 
-  return {
-    text: `Aquí tienes tu imagen.\n\n
+  return { text: `![Imagen generada](${url})`, provider };
+}
 
-![Imagen generada](${url})
-
-\n\n**Prompt usado:** ${prompt}`,
-    provider,
-  };
+/** Seguimiento corto tras una imagen ("de un amanecer", "otra", "ahora de noche"): se pide la imagen con el cambio. */
+export function imageFollowUp(message: string, history: { role: string; content: string }[]): string | null {
+  const last = history[history.length - 1];
+  if (!last || last.role === "user" || !last.content.includes("![Imagen generada](")) return null;
+  if (message.length > 90 || NOT_REQUEST.test(message)) return null;
+  if (!/^\s*(y\s+)?(ahora\s+)?(de|con|en|sin|pero|otra|otro|una m[aá]s|uno m[aá]s|m[aá]s|menos|hazla|hazlo|c[aá]mbiala|c[aá]mbialo|que sea|que tenga)\b/i.test(message)) return null;
+  const before = history[history.length - 2];
+  const base = before && before.role === "user" ? before.content.slice(0, 300) : "";
+  return base ? `Genera una imagen. Idea anterior: ${base}. Cambio pedido: ${message}` : `Genera una imagen ${message}`;
 }
 
 /** Generador gratuito de Cloudflare Workers AI (FLUX.1 schnell). */

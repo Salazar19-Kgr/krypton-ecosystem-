@@ -605,7 +605,7 @@ export default function ChatPage() {
               {/^Creando tu /i.test(status) ? (
                 <div>
                   <ThinkingLabel label={status} />
-                  <ImageLoader className="mt-3 block h-52 w-72 max-w-full rounded-2xl" />
+                  <ImageLoader className="mt-3 block h-60 w-[min(20rem,82vw)] rounded-2xl" />
                 </div>
               ) : (
                 <ThinkingLabel label={status || undefined} />

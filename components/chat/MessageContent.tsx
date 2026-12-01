@@ -8,6 +8,7 @@ import remarkMath from "remark-math";
 import rehypeKatex from "rehype-katex";
 import "katex/dist/katex.min.css";
 import PreSwitch from "./DiagramBlock";
+import GenImage from "./GenImage";
 import {
   downloadFile,
   extractSources,
@@ -189,7 +190,7 @@ export default function MessageContent({ content, markdown }: Props) {
       {segments.map((segment, index) =>
         segment.type === "md" ? (
           <div key={index} className="krypton-md">
-            <ReactMarkdown components={{ pre: PreSwitch }} remarkPlugins={[remarkGfm, [remarkMath, { singleDollarTextMath: false }]]} rehypePlugins={[[rehypeKatex, { throwOnError: false, strict: false }]]}>{fixMath(segment.text)}</ReactMarkdown>
+            <ReactMarkdown components={{ pre: PreSwitch, img: ({ src, alt }) => <GenImage src={src} alt={alt} /> }} remarkPlugins={[remarkGfm, [remarkMath, { singleDollarTextMath: false }]]} rehypePlugins={[[rehypeKatex, { throwOnError: false, strict: false }]]}>{fixMath(segment.text)}</ReactMarkdown>
           </div>
         ) : (
           <div key={index} className="krypton-file-card">
