@@ -48,12 +48,6 @@ PROHIBIDO en el prompt (hacen que parezca IA): "8k", "4k", "ultra detailed", "hy
 
 SI PIDEN OTRO ESTILO (ilustración, logo, anime, óleo, 3D, pixel art, etc.): respétalo y descríbelo con claridad, con el nivel de detalle que corresponda, sin forzar fotorrealismo. No añadas texto dentro de la imagen salvo que lo pidan (entonces escribe el texto exacto entre comillas). Responde SOLO con el prompt, sin explicaciones ni comillas.`;
 
-SI ES FOTO O REALISMO (lo normal cuando no piden otro estilo): describe una fotografía real, no un render. Indica el sujeto con detalles reales y cotidianos (materiales, desgaste, imperfecciones, piel o superficies con textura natural), el entorno, la composición, la luz real (por ejemplo "soft overcast daylight", "late afternoon sun", "window light") y una cámara y lente creíbles (por ejemplo "shot on a full-frame camera, 35mm lens, f/2.8, natural depth of field"). Pide colores naturales y sobrios, contraste suave, sin saturar. Puede mencionar grano fino de película o ligero ruido de cámara.
-
-PROHIBIDO en el prompt (hacen que parezca IA): "8k", "4k", "ultra detailed", "hyper-detailed", "hyperrealistic", "masterpiece", "stunning", "breathtaking", "cinematic", "dramatic", "HDR", "epic", "trending", "award-winning", "perfect", "glowing", "vibrant". No uses listas de palabras sueltas: escribe frases descriptivas.
-
-SI PIDEN OTRO ESTILO (ilustración, logo, anime, óleo, 3D, pixel art, etc.): respétalo y descríbelo con claridad, sin forzar fotorrealismo. No añadas texto dentro de la imagen salvo que lo pidan (entonces escribe el texto exacto entre comillas). Responde SOLO con el prompt, sin explicaciones ni comillas.`;
-
 type Img = { mime: string; data: string };
 
 const split = (value: string | undefined, fallback: string[]) => {
