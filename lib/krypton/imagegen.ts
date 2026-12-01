@@ -121,15 +121,26 @@ async function openrouterImage(prompt: string): Promise<Img> {
   throw new Error(errors.join(" | "));
 }
 
-function cloudinaryConfig() {
-  const url = (process.env.CLOUDINARY_URL ?? "").trim().replace(/^CLOUDINARY_URL\s*=\s*/i, "").replace(/^["']|["']$/g, "").trim();
-  const fromUrl = /^cloudinary:\/\/([^:\s]+):([^@\s]+)@(\S+)$/.exec(url);
-  if (fromUrl) return { key: fromUrl[1], secret: fromUrl[2], cloud: fromUrl[3] };
+const clean = (v: string | undefined) => (v ?? "").replace(/[<>\s"']/g, "");
 
-  const cloud = process.env.CLOUDINARY_CLOUD_NAME;
-  const key = process.env.CLOUDINARY_API_KEY;
-  const secret = process.env.CLOUDINARY_API_SECRET;
-  return cloud && key && secret ? { cloud, key, secret } : null;
+let cloudinarySource = "";
+
+function cloudinaryConfig() {
+  const raw = (process.env.CLOUDINARY_URL ?? "").trim().replace(/^CLOUDINARY_URL\s*=\s*/i, "");
+  const fromUrl = /^cloudinary:\/\/([^:]+):([^@]+)@(.+)$/.exec(clean(raw));
+  if (fromUrl && fromUrl[1] && fromUrl[2] && fromUrl[3]) {
+    cloudinarySource = "CLOUDINARY_URL";
+    return { key: fromUrl[1], secret: fromUrl[2], cloud: fromUrl[3] };
+  }
+
+  const cloud = clean(process.env.CLOUDINARY_CLOUD_NAME);
+  const key = clean(process.env.CLOUDINARY_API_KEY);
+  const secret = clean(process.env.CLOUDINARY_API_SECRET);
+  if (cloud && key && secret) {
+    cloudinarySource = "variables sueltas CLOUDINARY_CLOUD_NAME/API_KEY/API_SECRET";
+    return { cloud, key, secret };
+  }
+  return null;
 }
 
 async function sha1(text: string) {
@@ -175,7 +186,7 @@ async function uploadToCloudinary(image: Img): Promise<string> {
     body: form,
     signal: AbortSignal.timeout(30000),
   });
-  if (!res.ok) throw new Error(`Cloudinary ${res.status} ${(await res.text()).slice(0, 120)}`);
+  if (!res.ok) throw new Error(`Cloudinary ${res.status} (llaves de: ${cloudinarySource}; cloud ${config.cloud}) ${(await res.text()).slice(0, 120)}`);
 
   const data = await res.json();
   const url = String(data?.secure_url ?? "");
