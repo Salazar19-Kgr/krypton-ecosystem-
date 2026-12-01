@@ -18,6 +18,7 @@ import NetworkSphere from "@/components/chat/NetworkSphere";
 import { SparkIcon, ClockIcon } from "@/components/chat/ChatIcons";
 import { createClient } from "@/lib/supabase/client";
 import CareerSurvey from "@/components/chat/CareerSurvey";
+import ChoiceAsk, { needsDrawChoice } from "@/components/chat/ChoiceAsk";
 import { maybeStudy } from "@/lib/krypton/study";
 
 type Message = {
@@ -28,6 +29,7 @@ type Message = {
   images?: string[];
   files?: string[];
   hadImage?: boolean;
+  ask?: { text: string; history: { role: "user" | "model"; content: string }[] };
   survey?: { text: string; history: { role: "user" | "model"; content: string }[]; guess?: string | null };
 };
 
@@ -289,6 +291,12 @@ export default function ChatPage() {
     setNotice("");
     setLoading(true);
 
+    if (sent.length === 0 && needsDrawChoice(text)) {
+      setMessages((c) => [...c, { id: crypto.randomUUID(), role: "model", content: "", ask: { text, history } }]);
+      setLoading(false);
+      return;
+    }
+
     if (sent.length === 0 && careerRef.current === undefined && maybeStudy(text)) {
       setStatus("Entendiendo tu pregunta");
       const gate = await askStudy(text);
@@ -500,6 +508,13 @@ export default function ChatPage() {
     }
   }
 
+  function askDone(id: string, kind: "image" | "drawing", text: string, history: { role: "user" | "model"; content: string }[]) {
+    setMessages((c) => c.filter((m) => m.id !== id));
+    setLoading(true);
+    const asked = kind === "image" ? text + " (en formato de imagen)" : text + " (como dibujo, con trazos y formas)";
+    void streamChat(asked, history, []).finally(() => setLoading(false));
+  }
+
   function surveyDone(id: string, label: string | null, text: string, history: { role: "user" | "model"; content: string }[]) {
     careerRef.current = label;
     try {
@@ -567,7 +582,11 @@ export default function ChatPage() {
           )}
 
           {messages.map((item) =>
-            item.survey ? (
+            item.ask ? (
+              <div key={item.id} className="flex justify-start">
+                <ChoiceAsk onPick={(kind) => askDone(item.id, kind, item.ask!.text, item.ask!.history)} />
+              </div>
+            ) : item.survey ? (
               <div key={item.id} className="flex justify-start">
                 <CareerSurvey
                   message={item.survey.text}
