@@ -29,7 +29,13 @@ export const wantsImage = (message: string) =>
   !NOT_REQUEST.test(message) &&
   (MAKE.test(message) || WANT.test(message) || DRAW.test(message) || ENGLISH.test(message));
 
-const PROMPT_SYSTEM = `Eres un director de arte experto en prompts para generadores de imágenes. Convierte la petición del usuario en UN solo prompt en inglés, detallado y visual: sujeto, entorno, composición y encuadre (y formato o proporción si los piden), iluminación, paleta de color, lente o técnica artística, atmósfera y nivel de detalle. Si pide fotorrealismo, usa lenguaje fotográfico; si pide ilustración, logo u otro estilo, respétalo. No añadas texto dentro de la imagen salvo que lo pida (en ese caso escribe el texto exacto entre comillas). Responde SOLO con el prompt, sin explicaciones ni comillas.`;
+const PROMPT_SYSTEM = `Eres un fotógrafo y director de arte experto en prompts para FLUX. Convierte la petición del usuario en UN solo prompt en inglés, en lenguaje natural y concreto (entre 45 y 90 palabras).
+
+SI ES FOTO O REALISMO (lo normal cuando no piden otro estilo): describe una fotografía real, no un render. Indica el sujeto con detalles reales y cotidianos (materiales, desgaste, imperfecciones, piel o superficies con textura natural), el entorno, la composición, la luz real (por ejemplo "soft overcast daylight", "late afternoon sun", "window light") y una cámara y lente creíbles (por ejemplo "shot on a full-frame camera, 35mm lens, f/2.8, natural depth of field"). Pide colores naturales y sobrios, contraste suave, sin saturar. Puede mencionar grano fino de película o ligero ruido de cámara.
+
+PROHIBIDO en el prompt (hacen que parezca IA): "8k", "4k", "ultra detailed", "hyper-detailed", "hyperrealistic", "masterpiece", "stunning", "breathtaking", "cinematic", "dramatic", "HDR", "epic", "trending", "award-winning", "perfect", "glowing", "vibrant". No uses listas de palabras sueltas: escribe frases descriptivas.
+
+SI PIDEN OTRO ESTILO (ilustración, logo, anime, óleo, 3D, pixel art, etc.): respétalo y descríbelo con claridad, sin forzar fotorrealismo. No añadas texto dentro de la imagen salvo que lo pidan (entonces escribe el texto exacto entre comillas). Responde SOLO con el prompt, sin explicaciones ni comillas.`;
 
 type Img = { mime: string; data: string };
 
@@ -279,7 +285,7 @@ async function cloudflareImage(prompt: string): Promise<Img> {
     {
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}`, ...UA },
-      body: JSON.stringify({ prompt: prompt.slice(0, 2000) }),
+      body: JSON.stringify({ prompt: prompt.slice(0, 2000), steps: 8 }),
       signal: AbortSignal.timeout(60000),
     }
   );
