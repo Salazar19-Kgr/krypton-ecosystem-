@@ -1,4 +1,4 @@
-import { regionPrompt, healthCountryNote } from "@/lib/i18n/regions";
+import { regionPrompt } from "@/lib/i18n/regions";
 import { NextResponse } from "next/server";
 import { HEALTH_DAILY } from "@/lib/plans";
 import { createClient } from "@/lib/supabase/server";
@@ -202,8 +202,8 @@ async function handle(request: Request, emit?: (stage: string) => void) {
             : "Responde completo con tratamiento y medicamentos; no derives al hospital salvo señales de alarma reales.")
         : "";
     emit?.("library");
-    const kbNote = await healthKbContext(supabase, userContext);
-    const system = HEALTH_SYSTEM_PROMPT + "\n\n" + HEALTH_SCOPE_PROMPT + triageNote + kbNote + settingsNote(body.settings) + regionPrompt(user.user_metadata as Record<string, unknown>) + healthCountryNote(user.user_metadata as Record<string, unknown>);
+    const kbNote = await healthKbContext(supabase, userContext, (user.user_metadata as { country?: string } | null)?.country);
+    const system = HEALTH_SYSTEM_PROMPT + "\n\n" + HEALTH_SCOPE_PROMPT + triageNote + kbNote + settingsNote(body.settings) + regionPrompt(user.user_metadata as Record<string, unknown>);
     emit?.("generating");
     const messages: ChatMsg[] = [...history, { role: "user", content: message }];
 
