@@ -8,6 +8,7 @@ import { DOC_MARK, chatToMarkdown } from "@/lib/docs/mdpdf";
 import { wantsDoc } from "@/lib/krypton/codemode";
 import { imagesToPdf, downloadBlob } from "@/lib/docs/imgpdf";
 import ThinkingLabel from "@/components/chat/ThinkingLabel";
+import ImageLoader from "@/components/chat/ImageLoader";
 import Link from "next/link";
 import KryptonShell from "@/components/layout/KryptonShell";
 import ChatComposer, { type Attachment } from "@/components/chat/ChatComposer";
@@ -582,7 +583,14 @@ export default function ChatPage() {
 
           {loading && messages[messages.length - 1]?.role !== "model" && (
             <div className="flex justify-start">
-              <ThinkingLabel label={status || undefined} />
+              {/^Creando tu /i.test(status) ? (
+                <div>
+                  <ThinkingLabel label={status} />
+                  <ImageLoader className="mt-3 block h-52 w-72 max-w-full rounded-2xl" />
+                </div>
+              ) : (
+                <ThinkingLabel label={status || undefined} />
+              )}
             </div>
           )}
 

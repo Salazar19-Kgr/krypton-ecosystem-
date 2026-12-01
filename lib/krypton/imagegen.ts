@@ -122,8 +122,8 @@ async function openrouterImage(prompt: string): Promise<Img> {
 }
 
 function cloudinaryConfig() {
-  const url = (process.env.CLOUDINARY_URL ?? "").trim();
-  const fromUrl = /^cloudinary:\/\/([^:]+):([^@]+)@(.+)$/.exec(url);
+  const url = (process.env.CLOUDINARY_URL ?? "").trim().replace(/^CLOUDINARY_URL\s*=\s*/i, "").replace(/^["']|["']$/g, "").trim();
+  const fromUrl = /^cloudinary:\/\/([^:\s]+):([^@\s]+)@(\S+)$/.exec(url);
   if (fromUrl) return { key: fromUrl[1], secret: fromUrl[2], cloud: fromUrl[3] };
 
   const cloud = process.env.CLOUDINARY_CLOUD_NAME;
@@ -140,7 +140,14 @@ async function sha1(text: string) {
 /** Guarda la imagen en Cloudinary y devuelve su dirección optimizada. */
 async function uploadToCloudinary(image: Img): Promise<string> {
   const config = cloudinaryConfig();
-  if (!config) throw new Error("Cloudinary no está configurado");
+  if (!config) {
+    const raw = (process.env.CLOUDINARY_URL ?? "").trim();
+    throw new Error(
+      !raw && !process.env.CLOUDINARY_CLOUD_NAME
+        ? "Cloudinary no está configurado: la variable CLOUDINARY_URL no llega al servidor (revisa que esté en Producción y que el deploy terminó)"
+        : "Cloudinary no está configurado: CLOUDINARY_URL tiene un formato inválido (debe ser cloudinary://API_KEY:API_SECRET@CLOUD_NAME)"
+    );
+  }
 
   const timestamp = Math.floor(Date.now() / 1000);
   const publicId = `img_${timestamp}_${Math.random().toString(36).slice(2, 8)}`;
