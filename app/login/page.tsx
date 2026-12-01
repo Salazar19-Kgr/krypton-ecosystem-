@@ -37,12 +37,16 @@ function Icon({ p, size = 22 }: { p: Provider; size?: number }) {
 export default function LoginPage() {
   const [mode, setMode] = useState<Mode>("in");
   const [loading, setLoading] = useState(false);
+  const [active, setActive] = useState<Provider | null>(null);
   const [error, setError] = useState("");
   const up = mode === "up";
 
   useEffect(() => {
     const reset = () => {
-      if (!document.hidden) setLoading(false);
+      if (!document.hidden) {
+        setLoading(false);
+        setActive(null);
+      }
     };
     window.addEventListener("pageshow", reset);
     document.addEventListener("visibilitychange", reset);
@@ -61,6 +65,7 @@ export default function LoginPage() {
 
   async function loginProvider(provider: Provider) {
     setLoading(true);
+    setActive(provider);
     setError("");
     try {
       if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) {
@@ -74,6 +79,7 @@ export default function LoginPage() {
     } catch (e) {
       setError(e instanceof Error ? e.message : "Error desconocido");
       setLoading(false);
+      setActive(null);
     }
   }
 
@@ -125,7 +131,7 @@ export default function LoginPage() {
                   className="k-glass-button flex w-full items-center justify-center gap-3 rounded-2xl px-5 py-3.5 text-sm disabled:opacity-60"
                 >
                   <Icon p={p} />
-                  {loading ? "Conectando..." : NAMES[p]}
+                  {loading && active === p ? "Conectando..." : NAMES[p]}
                 </button>
               ))}
             </div>
