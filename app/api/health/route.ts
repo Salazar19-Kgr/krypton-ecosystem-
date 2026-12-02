@@ -66,7 +66,7 @@ function settingsNote(s: Body["settings"]): string {
     if (s.detail === "short") parts.push("Responde breve y directo, máximo unas 120 palabras.");
     if (s.detail === "long") parts.push("Responde de forma detallada y completa.");
   }
-  parts.push("Si la persona pide algo para un síntoma, nombra opciones concretas de venta en Venezuela con su precaución principal y a quién no convienen, usando los datos de la consulta; no te limites a medidas generales. Pregunta lo que falte (sexo, edad, alergias, enfermedades, medicamentos) solo si cambia la recomendación.");
+  parts.push("Si la persona pide algo para un síntoma, nombra opciones concretas disponibles en el país de la persona (según la regla de oro de país) con su precaución principal y a quién no convienen, usando los datos de la consulta; no te limites a medidas generales. Pregunta lo que falte (sexo, edad, alergias, enfermedades, medicamentos) solo si cambia la recomendación.");
   return "\n\n[DATOS DE LA CONSULTA indicados por la persona: " + parts.join(" ") + " Úsalos como contexto y no los repitas.]\n";
 }
 
