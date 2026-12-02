@@ -28,6 +28,8 @@ export async function GET() {
         { status: 401 }
       );
     }
+    const { data: adm } = await supabase.rpc("is_admin");
+    if (adm !== true) return NextResponse.json({ ok: false, error: "No autorizado." }, { status: 403 });
   } catch (e) {
     return NextResponse.json(
       { ok: false, stage: "auth", detail: String(e).slice(0, 300) },

@@ -27,6 +27,8 @@ export async function GET() {
   const supabase = await createClient();
   const { data } = await supabase.auth.getUser();
   if (!data.user) return NextResponse.json({ error: "Inicia sesión." }, { status: 401 });
+  const { data: adm } = await supabase.rpc("is_admin");
+  if (adm !== true) return NextResponse.json({ error: "No autorizado." }, { status: 403 });
 
   const ask = [{ role: "user" as const, content: "Responde solo con la palabra OK." }];
   const pruebas = await Promise.all([

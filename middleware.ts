@@ -1,10 +1,19 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 
+/** Cabeceras de seguridad básicas para todas las páginas. */
+function secure(r: NextResponse): NextResponse {
+  r.headers.set("X-Content-Type-Options", "nosniff");
+  r.headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
+  r.headers.set("X-Frame-Options", "SAMEORIGIN");
+  r.headers.set("Permissions-Policy", "camera=(self), microphone=(self), geolocation=(), payment=()");
+  return r;
+}
+
 export async function middleware(request: NextRequest) {
   let response = NextResponse.next({ request });
   response.headers.set("x-krypton-mw", "1");
-  if (!request.cookies.getAll().some((c) => c.name.startsWith("sb-"))) return response;
+  if (!request.cookies.getAll().some((c) => c.name.startsWith("sb-"))) return secure(response);
   try {
     const supabase = createServerClient(
       process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -23,7 +32,7 @@ export async function middleware(request: NextRequest) {
     );
     await supabase.auth.getUser();
   } catch {}
-  return response;
+  return secure(response);
 }
 
 export const config = {
