@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { CODE_KB } from "@/lib/krypton/codekb-seed";
+import { CODE_KB_MORE } from "@/lib/krypton/codekb-more";
 
 export async function GET(request: Request) {
   try {
@@ -10,7 +11,7 @@ export async function GET(request: Request) {
     const list = await supabase.rpc("admin_kb_list");
     if (list.error) return NextResponse.json({ ok: false, error: "No autorizado." }, { status: 403 });
     const have = new Set(((list.data ?? []) as { title?: string }[]).map((d) => String(d.title ?? "")));
-    const pending = CODE_KB.filter((e) => !have.has(e.title));
+    const pending = [...CODE_KB, ...CODE_KB_MORE].filter((e) => !have.has(e.title));
     if (new URL(request.url).searchParams.get("go") !== "1") {
       return NextResponse.json({ ok: true, pendientes: pending.length, aviso: "Agrega ?go=1 a la dirección para cargarlas." });
     }
