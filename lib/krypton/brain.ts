@@ -131,7 +131,9 @@ export async function runKrypton(
 
   const [web, wiki] = await Promise.all([
     plan.needsSearch ? safe(Promise.race([webSearch(plan.searchQuery), new Promise<Source[]>((r) => setTimeout(() => r([]), 8000))])) : Promise.resolve([] as Source[]),
-    plan.needsWikipedia ? safe(wikipediaSearch(plan.wikiQuery)) : Promise.resolve([] as Source[]),
+    plan.needsWikipedia
+      ? safe(Promise.race([wikipediaSearch(plan.wikiQuery), new Promise<Source[]>((r) => setTimeout(() => r([]), 5000))]))
+      : Promise.resolve([] as Source[]),
   ]);
 
   const calcs = plan.calculations
@@ -195,7 +197,9 @@ export async function prepareKrypton(
     plan.needsSearch
       ? safe(Promise.race([webSearch(plan.searchQuery), new Promise<Source[]>((r) => setTimeout(() => r([]), 8000))]))
       : Promise.resolve([] as Source[]),
-    plan.needsWikipedia ? safe(wikipediaSearch(plan.wikiQuery)) : Promise.resolve([] as Source[]),
+    plan.needsWikipedia
+      ? safe(Promise.race([wikipediaSearch(plan.wikiQuery), new Promise<Source[]>((r) => setTimeout(() => r([]), 5000))]))
+      : Promise.resolve([] as Source[]),
   ]);
 
   const calcs = plan.calculations

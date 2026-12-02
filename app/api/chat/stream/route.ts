@@ -49,27 +49,44 @@ export async function POST(request: Request) {
     } = await supabase.auth.getUser();
     if (!user) return json({ ok: false, error: "Debes iniciar sesión." }, 401);
 
-    let plan = "free";
-    try {
-      const r = await supabase.rpc("my_plan");
-      if (typeof r.data === "string") plan = r.data;
-    } catch {}
-    const [perMin, perDay] = PLAN_LIMITS[plan] ?? PLAN_LIMITS.free;
-    const since = (ms: number) => new Date(Date.now() - ms).toISOString();
-    try {
-      const [m, d] = await Promise.all([
-        supabase.from("messages").select("role", { count: "exact", head: true }).eq("user_id", user.id).eq("role", "user").gte("created_at", since(60000)),
-        supabase.from("messages").select("role", { count: "exact", head: true }).eq("user_id", user.id).eq("role", "user").gte("created_at", since(86400000)),
-      ]);
-      if ((m.count ?? 0) >= perMin) {
-        return json({ ok: false, error: "Vas muy rápido: tu plan permite " + perMin + " mensajes por minuto. Espera un momento y vuelve a escribir." }, 429);
-      }
-      if ((d.count ?? 0) >= perDay) {
-        return json({ ok: false, error: "Llegaste al límite diario de tu plan (" + perDay + " mensajes). Se reinicia en 24 horas, o mejora tu plan en el menú → Planes." }, 429);
-      }
-    } catch {}
-
     const body = (await request.json()) as Body;
+
+    // Plan, límites e historial se piden a la vez (antes eran 4 esperas seguidas antes de empezar a responder)
+    const histP: Promise<ChatMsg[]> = body.conversationId
+      ? Promise.resolve(
+          supabase
+            .from("messages")
+            .select("role,content")
+            .eq("conversation_id", body.conversationId)
+            .order("created_at", { ascending: false })
+            .limit(MAX_HISTORY)
+        )
+          .then(({ data, error }) => {
+            if (error) throw error;
+            return toChat(((data ?? []) as Row[]).reverse());
+          })
+          .catch(() => [] as ChatMsg[])
+      : Promise.resolve([] as ChatMsg[]);
+    const since = (ms: number) => new Date(Date.now() - ms).toISOString();
+    const [planR, m, d] = await Promise.all([
+      Promise.resolve(supabase.rpc("my_plan")).then((r) => r, () => null),
+      Promise.resolve(
+        supabase.from("messages").select("role", { count: "exact", head: true }).eq("user_id", user.id).eq("role", "user").gte("created_at", since(60000))
+      ).then((r) => r, () => null),
+      Promise.resolve(
+        supabase.from("messages").select("role", { count: "exact", head: true }).eq("user_id", user.id).eq("role", "user").gte("created_at", since(86400000))
+      ).then((r) => r, () => null),
+    ]);
+    let plan = "free";
+    if (typeof planR?.data === "string") plan = planR.data;
+    const [perMin, perDay] = PLAN_LIMITS[plan] ?? PLAN_LIMITS.free;
+    if ((m?.count ?? 0) >= perMin) {
+      return json({ ok: false, error: "Vas muy rápido: tu plan permite " + perMin + " mensajes por minuto. Espera un momento y vuelve a escribir." }, 429);
+    }
+    if ((d?.count ?? 0) >= perDay) {
+      return json({ ok: false, error: "Llegaste al límite diario de tu plan (" + perDay + " mensajes). Se reinicia en 24 horas, o mejora tu plan en el menú → Planes." }, 429);
+    }
+
     const message = (body.message ?? "").trim();
     const extra = (): string => drawRules(message) + careerPrompt(typeof body.career === "string" ? body.career : null);
     // Razonamiento más profundo en tareas de carrera y en dibujos técnicos
@@ -90,21 +107,7 @@ export async function POST(request: Request) {
     if (message.length > MAX_MESSAGE) return json({ ok: false, error: "El mensaje es demasiado largo." }, 400);
 
     let conversationId = body.conversationId ?? null;
-    let history: ChatMsg[] = [];
-    if (conversationId) {
-      try {
-        const { data, error } = await supabase
-          .from("messages")
-          .select("role,content")
-          .eq("conversation_id", conversationId)
-          .order("created_at", { ascending: false })
-          .limit(MAX_HISTORY);
-        if (error) throw error;
-        history = toChat(((data ?? []) as Row[]).reverse());
-      } catch {
-        history = [];
-      }
-    }
+    let history: ChatMsg[] = await histP;
     if (!history.length && Array.isArray(body.history)) {
       history = toChat(
         body.history
@@ -227,12 +230,12 @@ export async function POST(request: Request) {
               { conversation_id: conversationId, user_id: user.id, role: "user", content: message || "[Imagen adjunta]", has_image: images.length > 0, created_at: new Date(now).toISOString() },
               { conversation_id: conversationId, user_id: user.id, role: "model", content: full, has_image: false, created_at: new Date(now + 1).toISOString() },
             ];
-            for (const row of rows) {
-              const { error } = await supabase.from("messages").insert(row);
-              if (error) saveErrors.push(`mensaje: ${reason(error)}`);
-            }
-            const { error } = await supabase.from("conversations").update({ updated_at: new Date(now + 2).toISOString() }).eq("id", conversationId);
-            if (error) saveErrors.push(`actualizar: ${reason(error)}`);
+            const [ins, upd] = await Promise.all([
+              supabase.from("messages").insert(rows),
+              supabase.from("conversations").update({ updated_at: new Date(now + 2).toISOString() }).eq("id", conversationId),
+            ]);
+            if (ins.error) saveErrors.push(`mensaje: ${reason(ins.error)}`);
+            if (upd.error) saveErrors.push(`actualizar: ${reason(upd.error)}`);
           }
           send({ t: "done", conversationId, title, saved: saveErrors.length === 0, saveError: saveErrors[0], ms: { ...lap, total: Date.now() - t0 } });
         } catch (e) {

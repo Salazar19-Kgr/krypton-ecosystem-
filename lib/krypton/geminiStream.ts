@@ -44,13 +44,14 @@ export async function geminiStream(
   const order = ready.length ? ready : all;
   const started = Date.now();
   const errors: string[] = [];
-  let turn = 0;
+  // Empieza por una clave al azar para repartir la carga entre todas y no gastar siempre la primera
+  let turn = Math.floor(Math.random() * keys.length);
   let emitted = false;
 
   for (const model of order) {
     if (errors.length && Date.now() - started > 40000) break;
     let lastStatus = 0;
-    for (let k = 0; k < Math.min(2, keys.length); k++) {
+    for (let k = 0; k < Math.min(3, keys.length); k++) {
       const key = keys[turn++ % keys.length];
       let timedOut = false;
       const ctl = new AbortController();
