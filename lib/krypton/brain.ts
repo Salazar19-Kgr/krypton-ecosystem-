@@ -30,8 +30,15 @@ const SCIENCE =
   /f[ií]sica|qu[ií]mica|biolog|energ[ií]a|fuerza|velocidad|aceleraci[oó]n|newton|termodin|el[eé]ctric|voltaje|corriente|[aá]tomo|mol[eé]cula|c[eé]lula|planeta|universo/i;
 const NEEDS_WEB =
   /\b(hoy|ahora|actual(mente|es)?|[uú]ltim[oa]s?|reciente(s)?|noticias?|precios?|cu[aá]nto (cuesta|vale)|d[oó]nde (comprar|puedo comprar)|202[4-9]|esta semana|este mes)\b/i;
-const WIKI =
-  /^\s*[¿]?\s*(qu[eé] (es|son|fue|significa)|qui[eé]n(es)? (es|son|fue|fueron|era)|define|definici[oó]n de|significado de|historia de|cu[aá]l es la capital)/i;
+// Frases de arranque de las preguntas de conocimiento en los idiomas de Krypton (Wikipedia responde estas)
+const WIKI_LEAD =
+  "qu[eé] (?:es|son|fue|fueron|significa|significan)|qui[eé]n(?:es)? (?:es|son|fue|fueron|era)|define|definici[oó]n de|significado de|historia de|origen de|c[oó]mo funciona(?:n)?|en qu[eé] consiste|para qu[eé] sirve(?:n)?|h[aá]blame (?:de|sobre)|cu[eé]ntame (?:sobre|de)" +
+  "|what (?:is|are|was|were)|who (?:is|are|was|were)|definition of|history of|meaning of|tell me about|how does|how do" +
+  "|o que (?:[eé]|s[aã]o|foi)|quem (?:[eé]|foi|s[aã]o)|hist[oó]ria d[eoa]|como funciona" +
+  "|qu['’]est-ce que|qui (?:est|[eé]tait)|histoire d[eu]|comment fonctionne" +
+  "|che cos['’]?[eè]|cos['’][eè]|chi (?:[eè]|era)|storia di|come funziona";
+const WIKI = new RegExp("^\\s*[¿]?\\s*(?:" + WIKI_LEAD + "|cu[aá]l es la capital)", "i");
+const WIKI_STRIP = new RegExp("^\\s*[¿]?\\s*(?:" + WIKI_LEAD + ")\\s+(?:(?:una?|el|la|los|las|unos|unas|the|an?|o|os|as|le|les|un|une|il|lo|gli|i)\\s+|l['’])?", "i");
 
 const SEARCH_VERBS =
   /(?<![a-záéíóúñ])(busca|buscar|b[uú]scame|googlea|en internet|en la red|fuentes?|referencias?|enlaces?|links?|noticias?)(?![a-záéíóúñ])/i;
@@ -67,15 +74,14 @@ export function recognize(message: string): Plan {
           ? "information"
           : "conversation";
 
-  const isWiki = WIKI.test(message);
   const wikiQuery = message
-    .replace(
-      /^\s*[¿]?\s*(qu[eé] (es|son|fue|significa)|qui[eé]n(es)? (es|son|fue|fueron|era)|define|definici[oó]n de|significado de|historia de)\s+(una?|el|la|los|las|unos|unas)?\s*/i,
-      ""
-    )
+    .replace(WIKI_STRIP, "")
     .replace(/[¿?¡!.]/g, "")
     .trim()
     .slice(0, 100);
+  // Solo preguntas cortas de conocimiento: no sobre el propio código o trabajo de la persona ("qué es esto que me pasa")
+  const isWiki =
+    message.length <= 160 && WIKI.test(message) && !NOT_SEARCH.test(message) && !/^(esto|esta|este|eso|esa|ese|this|that|it|isto|isso|ceci|cela|questo)\b/i.test(wikiQuery);
 
   return {
     intent,
@@ -132,7 +138,7 @@ export async function runKrypton(
   const [web, wiki] = await Promise.all([
     plan.needsSearch ? safe(Promise.race([webSearch(plan.searchQuery), new Promise<Source[]>((r) => setTimeout(() => r([]), 8000))])) : Promise.resolve([] as Source[]),
     plan.needsWikipedia
-      ? safe(Promise.race([wikipediaSearch(plan.wikiQuery), new Promise<Source[]>((r) => setTimeout(() => r([]), 5000))]))
+      ? safe(Promise.race([wikipediaSearch(plan.wikiQuery), new Promise<Source[]>((r) => setTimeout(() => r([]), 8000))]))
       : Promise.resolve([] as Source[]),
   ]);
 
@@ -187,7 +193,8 @@ export type Prepared = {
 export async function prepareKrypton(
   message: string,
   context: string | Promise<string>,
-  onStatus: (s: string) => void
+  onStatus: (s: string) => void,
+  lang = "es"
 ): Promise<Prepared> {
   const plan = recognize(message);
   if (plan.needsSearch) onStatus("Buscando información en la web");
@@ -198,7 +205,7 @@ export async function prepareKrypton(
       ? safe(Promise.race([webSearch(plan.searchQuery), new Promise<Source[]>((r) => setTimeout(() => r([]), 8000))]))
       : Promise.resolve([] as Source[]),
     plan.needsWikipedia
-      ? safe(Promise.race([wikipediaSearch(plan.wikiQuery), new Promise<Source[]>((r) => setTimeout(() => r([]), 5000))]))
+      ? safe(Promise.race([wikipediaSearch(plan.wikiQuery, lang), new Promise<Source[]>((r) => setTimeout(() => r([]), 8000))]))
       : Promise.resolve([] as Source[]),
   ]);
 

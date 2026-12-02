@@ -29,34 +29,42 @@ export async function tavilySearch(query: string): Promise<Source[]> {
   }));
 }
 
-export async function wikipediaSearch(query: string): Promise<Source[]> {
+const WIKI_LANGS = new Set(["es", "en", "pt", "it", "fr"]);
+
+/** Busca en Wikipedia en el idioma de la persona (es, en, pt, it o fr). Las dos páginas se piden a la vez. */
+export async function wikipediaSearch(query: string, lang = "es"): Promise<Source[]> {
+  const host = `${WIKI_LANGS.has(lang) ? lang : "es"}.wikipedia.org`;
   const headers = { "User-Agent": "KryptonEcosystem/1.0" };
 
   const search = await fetch(
-    `https://es.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(query)}&srlimit=2&format=json&origin=*`,
-    { headers, signal: AbortSignal.timeout(10000) }
+    `https://${host}/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(query)}&srlimit=3&format=json&origin=*`,
+    { headers, signal: AbortSignal.timeout(7000) }
   );
   if (!search.ok) throw new Error(`Wikipedia ${search.status}`);
 
   const found = await search.json();
-  const hits: { title: string }[] = found?.query?.search ?? [];
-  const out: Source[] = [];
+  const hits: { title: string }[] = (found?.query?.search ?? []).slice(0, 3);
 
-  for (const hit of hits) {
-    const page = await fetch(
-      `https://es.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(hit.title)}`,
-      { headers, signal: AbortSignal.timeout(10000) }
-    );
-    if (!page.ok) continue;
-    const d = await page.json();
-    out.push({
-      title: String(d.title ?? hit.title),
-      url: String(d?.content_urls?.desktop?.page ?? ""),
-      snippet: String(d.extract ?? "").slice(0, 700),
-    });
-  }
-
-  return out;
+  const pages = await Promise.all(
+    hits.map(async (hit): Promise<Source | null> => {
+      try {
+        const page = await fetch(`https://${host}/api/rest_v1/page/summary/${encodeURIComponent(hit.title)}`, {
+          headers,
+          signal: AbortSignal.timeout(7000),
+        });
+        if (!page.ok) return null;
+        const d = await page.json();
+        return {
+          title: String(d.title ?? hit.title),
+          url: String(d?.content_urls?.desktop?.page ?? ""),
+          snippet: String(d.extract ?? "").slice(0, 700),
+        };
+      } catch {
+        return null;
+      }
+    })
+  );
+  return pages.filter((x): x is Source => x !== null && x.snippet.length > 0);
 }
 
 const FUNCS: Record<string, (x: number) => number> = {

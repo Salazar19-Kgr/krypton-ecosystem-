@@ -76,3 +76,10 @@ export function healthCountryNote(meta: Record<string, unknown> | undefined | nu
   if (!c || c.code === "VE") return "";
   return `\n\n[AVISO DE PAÍS] La biblioteca interna de medicamentos corresponde a Venezuela. La persona está en ${c.name}: usa los nombres genéricos y las presentaciones habituales de su país y, si no estás seguro de que un medicamento o marca exista allí, dilo y recomienda confirmarlo con un farmacéutico local.\n`;
 }
+
+/** Idioma de la persona: el que eligió, si no el de su país, si no español. */
+export function userLang(meta: Record<string, unknown> | undefined | null): Lang {
+  const m = (meta ?? {}) as { country?: string; language?: string };
+  if (m.language && m.language in LANG_NAME_ES) return m.language as Lang;
+  return defaultLang(m.country);
+}
