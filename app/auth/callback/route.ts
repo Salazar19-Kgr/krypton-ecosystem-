@@ -28,6 +28,15 @@ export async function GET(request: Request) {
         await supabase.auth.signOut()
         return NextResponse.redirect(`${origin}/login?aviso=sin_cuenta`)
       }
+      // Si venía de "Iniciar sesión con KRYPTON" (otra app), vuelve a la pantalla de permiso
+      let next = ''
+      try {
+        next = decodeURIComponent(store.get('krypton-next')?.value ?? '')
+      } catch {}
+      if (done && /^\/oauth\/consent\?authorization_id=[\w-]{8,200}$/.test(next)) {
+        store.set('krypton-next', '', { path: '/', maxAge: 0 })
+        return NextResponse.redirect(`${origin}${next}`)
+      }
       return NextResponse.redirect(`${origin}${done ? '/dashboard' : '/bienvenida'}`)
     }
   }
