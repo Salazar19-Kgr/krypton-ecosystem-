@@ -3,19 +3,7 @@
 import { useEffect, useState } from "react";
 import { createClient } from "../../../lib/supabase/client";
 
-type Details = {
-  authorization_id?: string;
-  redirect_url?: string;
-  redirect_uri?: string;
-  scope?: string;
-  client?: { name?: string };
-};
-type Result<T> = { data: T | null; error: { message: string } | null };
-type OAuthApi = {
-  getAuthorizationDetails: (id: string) => Promise<Result<Details>>;
-  approveAuthorization: (id: string) => Promise<Result<{ redirect_url?: string }>>;
-  denyAuthorization: (id: string) => Promise<Result<{ redirect_url?: string }>>;
-};
+type Details = { client: string; scopes: string[]; host: string };
 
 const SCOPES: Record<string, string> = {
   openid: "Reconocerte como usuario de tu cuenta KRYPTON",
@@ -49,34 +37,25 @@ export default function ConsentPage() {
         setState("error");
       };
       try {
-        const id = new URLSearchParams(location.search).get("authorization_id") ?? "";
-        if (!/^[\w-]{8,200}$/.test(id)) return fail("La solicitud no es válida. Vuelve a la app e inténtalo de nuevo.");
+        const r = new URLSearchParams(location.search).get("r") ?? "";
+        if (!/^[\w.-]{20,3500}$/.test(r)) return fail("La solicitud no es válida. Vuelve a la app e inténtalo de nuevo.");
         const supabase = createClient();
         const {
           data: { user },
         } = await supabase.auth.getUser();
         if (!user) {
           const secure = location.protocol === "https:" ? "; secure" : "";
-          document.cookie = `krypton-next=${encodeURIComponent("/oauth/consent?authorization_id=" + id)}; path=/; max-age=600; samesite=lax${secure}`;
+          document.cookie = `krypton-next=${encodeURIComponent("/oauth/consent?r=" + r)}; path=/; max-age=600; samesite=lax${secure}`;
           location.href = "/login?aviso=login";
           return;
         }
-        const oauth = (supabase.auth as unknown as { oauth: OAuthApi }).oauth;
-        const { data, error: e } = await oauth.getAuthorizationDetails(id);
-        if (e || !data) return fail(e?.message || "No se pudo leer la solicitud.");
-        // Si ya diste permiso antes, Supabase devuelve directamente a dónde volver
-        if (!data.authorization_id) {
-          const back = safeUrl(data.redirect_url);
-          if (back) {
-            location.href = back;
-            return;
-          }
-          return fail("No se pudo completar la solicitud.");
-        }
+        const res = await fetch("/api/oauth/request?r=" + encodeURIComponent(r), { cache: "no-store" });
+        const j = (await res.json()) as { ok: boolean; error?: string; client?: string; scopes?: string[]; host?: string };
+        if (!j.ok) return fail(j.error || "No se pudo leer la solicitud.");
         if (off) return;
-        setAuthId(id);
+        setAuthId(r);
         setEmail(user.email ?? "");
-        setDetails(data);
+        setDetails({ client: j.client ?? "", scopes: j.scopes ?? [], host: j.host ?? "" });
         setState("ready");
       } catch (e) {
         fail(e instanceof Error ? e.message : "Error desconocido");
@@ -91,10 +70,14 @@ export default function ConsentPage() {
     setBusy(ok ? "ok" : "no");
     setError("");
     try {
-      const oauth = (createClient().auth as unknown as { oauth: OAuthApi }).oauth;
-      const { data, error: e } = ok ? await oauth.approveAuthorization(authId) : await oauth.denyAuthorization(authId);
-      const back = safeUrl(data?.redirect_url);
-      if (e || !back) throw new Error(e?.message || "No se pudo completar la solicitud.");
+      const res = await fetch("/api/oauth/decide", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ r: authId, approve: ok }),
+      });
+      const j = (await res.json()) as { ok: boolean; error?: string; redirect?: string };
+      const back = safeUrl(j.redirect);
+      if (!j.ok || !back) throw new Error(j.error || "No se pudo completar la solicitud.");
       location.href = back;
     } catch (e) {
       setError(e instanceof Error ? e.message : "Error desconocido");
@@ -102,11 +85,8 @@ export default function ConsentPage() {
     }
   }
 
-  const scopes = (details?.scope ?? "").split(" ").filter(Boolean);
-  let host = "";
-  try {
-    host = new URL(details?.redirect_uri ?? "").host;
-  } catch {}
+  const scopes = details?.scopes ?? [];
+  const host = details?.host ?? "";
 
   return (
     <main className="krypton-ocean krypton-liquid min-h-screen px-5 py-5 text-white">
@@ -127,7 +107,7 @@ export default function ConsentPage() {
             {state === "ready" && details && (
               <>
                 <h1 className="mt-5 text-center text-2xl font-light">
-                  {details.client?.name ? `${details.client.name} quiere entrar con tu cuenta KRYPTON` : "Una app quiere entrar con tu cuenta KRYPTON"}
+                  {details.client ? `${details.client} quiere entrar con tu cuenta KRYPTON` : "Una app quiere entrar con tu cuenta KRYPTON"}
                 </h1>
                 {email && <p className="mt-3 text-center text-xs text-white/50">Sesión iniciada como {email}</p>}
 

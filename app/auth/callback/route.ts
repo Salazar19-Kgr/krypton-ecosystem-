@@ -33,7 +33,7 @@ export async function GET(request: Request) {
       try {
         next = decodeURIComponent(store.get('krypton-next')?.value ?? '')
       } catch {}
-      if (done && /^\/oauth\/consent\?authorization_id=[\w-]{8,200}$/.test(next)) {
+      if (done && /^\/oauth\/consent\?r=[\w.-]{20,3500}$/.test(next)) {
         store.set('krypton-next', '', { path: '/', maxAge: 0 })
         return NextResponse.redirect(`${origin}${next}`)
       }

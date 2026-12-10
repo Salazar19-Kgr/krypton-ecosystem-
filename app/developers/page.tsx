@@ -1,21 +1,22 @@
 import Link from "next/link";
 
-const BASE = (process.env.NEXT_PUBLIC_SUPABASE_URL ?? "https://TU-PROYECTO.supabase.co").replace(/\/$/, "");
+const BASE = "https://krypton-ecosystem.prds33735435.workers.dev";
 
 const ENDPOINTS: [string, string][] = [
-  ["Emisor (Issuer)", `${BASE}/auth/v1`],
-  ["Descubrimiento OIDC", `${BASE}/auth/v1/.well-known/openid-configuration`],
-  ["Autorización", `${BASE}/auth/v1/oauth/authorize`],
-  ["Token", `${BASE}/auth/v1/oauth/token`],
-  ["Llaves públicas (JWKS)", `${BASE}/auth/v1/.well-known/jwks.json`],
+  ["Emisor (Issuer)", BASE],
+  ["Descubrimiento OIDC", `${BASE}/.well-known/openid-configuration`],
+  ["Autorización", `${BASE}/oauth/authorize`],
+  ["Token", `${BASE}/oauth/token`],
+  ["Datos del usuario", `${BASE}/oauth/userinfo`],
+  ["Llaves públicas (JWKS)", `${BASE}/.well-known/jwks.json`],
 ];
 
 const STEPS = [
-  "El equipo de KRYPTON registra tu app y te entrega un Client ID y un Client Secret. Tú indicas la dirección de retorno (redirect URI) de tu app.",
-  "En tu proyecto de Supabase entra en Authentication → Providers → New Provider → Auto-discovery (OIDC).",
-  "Identificador: custom:krypton. Pega el Client ID, el Client Secret y como Issuer la dirección de Emisor de arriba. Scopes: openid email profile.",
-  "Copia la Callback URL que muestra Supabase y envíasela al equipo de KRYPTON para registrarla como dirección de retorno.",
-  "En tu app llama a supabase.auth.signInWithOAuth({ provider: 'custom:krypton' }). Tus usuarios verán la pantalla de permiso de KRYPTON y volverán a tu app con la sesión iniciada.",
+  "El equipo de KRYPTON registra tu producto y te entrega un Client ID (y un Client Secret si tu app tiene servidor). Tú indicas la dirección de retorno exacta.",
+  "Tu app envía al usuario a la dirección de Autorización con: response_type=code, client_id, redirect_uri, scope=openid email profile, state y PKCE (code_challenge con método S256).",
+  "El usuario inicia sesión en KRYPTON (Google, Facebook o GitHub) y acepta o cancela. Si acepta, vuelve a tu app con un code válido por 60 segundos.",
+  "Tu app cambia el code en la dirección de Token enviando el code_verifier (y el Client Secret si tiene). Recibe un id_token firmado (ES256) y un access_token.",
+  "Verifica el id_token con las llaves públicas (JWKS), o consulta Datos del usuario con el access_token. El campo sub es el identificador único de la persona.",
 ];
 
 export default function DevelopersPage() {
@@ -34,16 +35,16 @@ export default function DevelopersPage() {
 
         <section className="pt-12">
           <p className="krypton-eyebrow">KRYPTON DEVELOPERS</p>
-          <h1 className="mt-5 text-3xl font-light sm:text-4xl">Inicia sesión con KRYPTON en tus apps.</h1>
+          <h1 className="mt-5 text-3xl font-light sm:text-4xl">Inicia sesión con KRYPTON.</h1>
           <p className="mt-4 max-w-2xl text-sm leading-6 text-white/60">
-            Una sola cuenta para todo el ecosistema: tus plataformas, tu tienda de recargas y tus juegos pueden recibir a los usuarios con su cuenta KRYPTON. La persona
-            siempre ve qué datos comparte y decide si lo permite. Esta función está en beta y las apps las registra por ahora el equipo de KRYPTON.
+            Una sola cuenta para los productos de KRYPTON: la tienda de recargas, los juegos y lo que venga. Es un sistema propio y de uso exclusivo de productos hechos por
+            KRYPTON; no está abierto a terceros. La persona siempre ve qué datos comparte y decide si lo permite.
           </p>
         </section>
 
         <section className="mt-12">
           <h2 className="text-xl font-light">Datos de conexión</h2>
-          <p className="mt-2 text-sm text-white/50">Flujo: código de autorización con PKCE (OAuth 2.1 y OpenID Connect). Permisos disponibles: openid, email y profile.</p>
+          <p className="mt-2 text-sm text-white/50">Flujo: código de autorización con PKCE obligatorio (OpenID Connect estándar, funciona con cualquier librería OIDC). Permisos disponibles: openid, email y profile.</p>
           <dl className="mt-5 divide-y divide-white/10 border-y border-white/10 text-sm">
             {ENDPOINTS.map(([k, v]) => (
               <div key={k} className="grid gap-1 py-3 sm:grid-cols-[200px_1fr] sm:gap-4">
@@ -65,7 +66,7 @@ export default function DevelopersPage() {
             ))}
           </ol>
           <p className="mt-8 text-xs leading-5 text-white/40">
-            Guarda el Client Secret solo en tu servidor. Nunca lo pongas en el código de la app ni en un repositorio público.
+            Los tokens duran 1 hora y no hay refresh tokens. Guarda el Client Secret solo en tu servidor. Nunca lo pongas en el código de la app ni en un repositorio público.
           </p>
         </section>
       </div>
