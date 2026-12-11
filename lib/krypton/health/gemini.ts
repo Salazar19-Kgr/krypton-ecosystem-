@@ -1,4 +1,4 @@
-import { keyPool } from "@/lib/krypton/keys";
+import { geminiKeys, healthKeys } from "@/lib/krypton/keys";
 import type { ChatMsg } from "@/lib/krypton/llm";
 
 const DEFAULT_MODELS = "gemini-3.6-flash,gemini-3.5-flash,gemini-3.5-flash-lite,gemini-3.1-flash-lite";
@@ -18,13 +18,9 @@ async function healthOnce(
   args: { system: string; messages: ChatMsg[] },
   opts: Opts = {}
 ): Promise<{ text: string }> {
-  const keys = keyPool(
-    "GEMINI_KEY_KRYTON-HEALT",
-    "GEMINI_KEY_KRYTON_HEALT",
-    "GEMINI_KEY_KRYTON-HEALTH",
-    "GEMINI_KEY_KRYTON_HEALTH"
-  );
-  if (!keys.length) throw new Error("Falta la variable GEMINI_KEY_KRYTON-HEALT");
+  // Primero las claves exclusivas de Health; si no hay, usa las compartidas
+  const keys = healthKeys().length ? healthKeys() : geminiKeys();
+  if (!keys.length) throw new Error("Falta la clave de Krypton Health (API_KRYPTON_HEALT)");
   const models = (opts.models || process.env.HEALTH_GEMINI_MODELS || DEFAULT_MODELS)
     .split(",")
     .map((s) => s.trim())

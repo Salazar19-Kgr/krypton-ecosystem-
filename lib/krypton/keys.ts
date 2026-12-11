@@ -16,8 +16,25 @@ export function keyPool(...names: string[]): string[] {
 }
 
 // Acepta los nombres tal como se guardaron en Cloudflare (incluidas las variantes con errores de escritura)
-export const geminiKeys = () =>
-  keyPool("GEMINI_API_KEY", "gemini_api", "GEMINI_API_KEY_2", "GEMINI_API_KEY_3", "GEMINI_API_KEY_4", "GEMINI_API_KEY_5", "GEMINI_API_KEY_6", "GEMINI_API_KEY_7", "GEMINI_API_KEY_8", "GEMINI_API_KEY_9", "GEMINI_API_KEY_10", "GEMINI_API_KEY_11", "GEMINI_API_KEY_12");
+// Claves compartidas (Core, Marusa, Tools y respaldo de todo). También acepta GEMINI_API_KEY_1 a _12 y la de módulos.
+const SHARED_GEMINI = [
+  "GEMINI_API_KEY", "gemini_api",
+  ...Array.from({ length: 12 }, (_, i) => `GEMINI_API_KEY_${i + 1}`),
+  "GEMINI_API_MODULOS", "GEMINI_API_MODULES",
+];
+// Claves exclusivas de Krypton Health (acepta las variantes con errores de escritura)
+const HEALTH_GEMINI = [
+  "API_KRYPTON_HEALT", "API_KRYPTON_HEALT_1", "API_KRYPTON_HEALT_2", "API_KRYPTON_HEALTH", "API_KRYPTON_HEALTH_1", "API_KRYPTON_HEALTH_2",
+  "GEMINI_KEY_KRYTON-HEALT", "GEMINI_KEY_KRYTON_HEALT", "GEMINI_KEY_KRYTON-HEALTH", "GEMINI_KEY_KRYTON_HEALTH",
+];
+// Claves exclusivas de Krypton Code
+const CODE_GEMINI = [
+  "API_KRIPTON_CODE", "API_KRIPTON_CODE_1", "API_KRIPTON_CODE_2", "API_KRIPTON_CODE_3",
+  "API_KRYPTON_CODE", "API_KRYPTON_CODE_1", "API_KRYPTON_CODE_2", "API_KRYPTON_CODE_3",
+];
+export const geminiKeys = () => keyPool(...SHARED_GEMINI);
+export const healthKeys = () => keyPool(...HEALTH_GEMINI);
+export const codeKeys = () => keyPool(...CODE_GEMINI);
 export const geminiKey = () => geminiKeys()[0] ?? "";
 export const deepseekKeys = () =>
   keyPool("DEEPSEEK_API_KEY", "DEESEEK_API_KEY", "DEESEEK_IMAGENES_API_KEY", "DEEPSEEK_IMAGENES_API_KEY");

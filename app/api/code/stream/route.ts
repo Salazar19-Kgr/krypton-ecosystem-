@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { CODE_SYSTEM } from "@/lib/krypton/codebrain";
 import { runKrypton } from "@/lib/krypton/brain";
 import { geminiStream } from "@/lib/krypton/geminiStream";
+import { codeKeys } from "@/lib/krypton/keys";
 import { checkAndFix, needsPlan, planArchitecture } from "@/lib/krypton/codecheck";
 import { kbContext, kbRules } from "@/lib/krypton/kb";
 import { CODE_CRAFT } from "@/lib/krypton/codecraft";
@@ -134,7 +135,7 @@ export async function POST(request: Request) {
 
           let full = "";
           try {
-            full = await geminiStream(system, contents, (chunk) => send({ t: "d", v: chunk }));
+            full = await geminiStream(system, contents, (chunk) => send({ t: "d", v: chunk }), "medium", 24000, codeKeys());
           } catch (e) {
             if (full) throw e;
             send({ t: "s", v: "Buscando otra vía" });

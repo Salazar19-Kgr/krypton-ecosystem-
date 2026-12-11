@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { VOICE_LIMITS } from "@/lib/plans";
+import { geminiKeys } from "@/lib/krypton/keys";
 
 const MAX_BYTES = 5_000_000;
 
@@ -93,7 +94,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ ok: false, error: "El audio es muy largo. Máximo 2 minutos." }, { status: 413 });
     }
 
-    const key = process.env.GEMINI_API_KEY;
+    const key = geminiKeys()[0];
     if (!key) {
       return NextResponse.json({ ok: false, error: "La transcripción no está configurada." }, { status: 500 });
     }

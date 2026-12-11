@@ -35,9 +35,11 @@ export async function geminiStream(
   contents: GeminiContent[],
   onText: (t: string) => void,
   think = "medium",
-  maxOut = 24000
+  maxOut = 24000,
+  priority: string[] = []
 ): Promise<string> {
-  const keys = geminiKeys();
+  // Las claves exclusivas del módulo van primero; las compartidas quedan de respaldo
+  const keys = [...priority, ...geminiKeys().filter((k) => !priority.includes(k))];
   if (!keys.length) throw new Error("sin clave");
   const all = models();
   const ready = all.filter((m) => (cooldown.get(m) ?? 0) <= Date.now());
@@ -45,7 +47,7 @@ export async function geminiStream(
   const started = Date.now();
   const errors: string[] = [];
   // Empieza por una clave al azar para repartir la carga entre todas y no gastar siempre la primera
-  let turn = Math.floor(Math.random() * keys.length);
+  let turn = Math.floor(Math.random() * (priority.length || keys.length));
   let emitted = false;
 
   for (const model of order) {
