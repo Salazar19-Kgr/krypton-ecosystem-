@@ -61,10 +61,19 @@ jobs:
       - name: TypeScript check
         run: npx tsc --noEmit
 
-      - name: Deploy Krypton Ecosystem
+      # Se despliega con wrangler: conserva los secretos (claves) del panel de Cloudflare.
+      # El comando anterior (vinext-cloudflare deploy) los borraba en cada despliegue.
+      - name: Instalar wrangler
+        run: npm install wrangler@4 --save-dev --legacy-peer-deps --before=2026-11-16T10:00:00Z
+
+      - name: Construir Krypton Ecosystem
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
+        run: npx vite build
+
+      - name: Desplegar Krypton Ecosystem (conserva las claves)
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
-          NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
-        run: npm run deploy:vinext
+        run: npx wrangler deploy --name krypton-ecosystem --keep-vars
