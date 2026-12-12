@@ -1,9 +1,8 @@
 name: Deploy Krypton Ecosystem
 
+# PAUSADO a proposito (2026-12-11): desplegar desde aqui borraba las claves (API keys) del worker en Cloudflare.
+# Solo corre si alguien lo lanza a mano. No volver a activar "push" hasta que conserve las claves.
 on:
-  push:
-    branches:
-      - main
   workflow_dispatch:
 
 jobs:
