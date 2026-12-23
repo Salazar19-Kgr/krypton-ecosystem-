@@ -5,7 +5,9 @@
 // Nunca lee ni imprime el valor de una clave: solo nombres.
 import { readFileSync, writeFileSync } from "node:fs";
 
-const { CLOUDFLARE_API_TOKEN: token, CLOUDFLARE_ACCOUNT_ID: account } = process.env;
+const token = process.env.CLOUDFLARE_API_TOKEN;
+// El ID de cuenta no es secreto; GitHub no lo tiene guardado.
+const account = process.env.CLOUDFLARE_ACCOUNT_ID || "b9115ebb6652e53752ae8f04f1238978";
 const worker = "krypton-ecosystem";
 const minimum = Number(process.env.MIN_SECRETS || 20);
 const file = process.env.KEEP_SECRETS_FILE || "keep-secrets.json";
