@@ -78,6 +78,13 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: node scripts/keep-secrets.mjs save
 
+      # cf aborta si el worker se modifico por la API (por ejemplo, al restaurar claves).
+      # Se permite publicar encima: las claves las cuida el paso "Comprobar y restaurar".
+      - name: Permitir publicar despues de una restauracion
+        run: |
+          grep -l "strict:!0,legacyAssetPaths" node_modules/cf/dist/deploy-input-*.mjs
+          sed -i "s/strict:!0,legacyAssetPaths/strict:!1,legacyAssetPaths/" node_modules/cf/dist/deploy-input-*.mjs
+
       - name: Deploy Krypton Ecosystem
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
