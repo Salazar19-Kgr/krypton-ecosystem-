@@ -40,7 +40,7 @@ jobs:
           npm install \
             vite@8 \
             @vitejs/plugin-rsc \
-            @cloudflare/vite-plugin@latest \
+            @cloudflare/vite-plugin@2.0.0-beta.v.17 \
             vinext@1.4.5 \
             @vinext/cloudflare@1.3.4 \
             cf@1.0.0-beta.32 \
@@ -52,7 +52,11 @@ jobs:
         run: npm ls vinext @vinext/cloudflare @cloudflare/vite-plugin vite wrangler cf --depth=0 || true
 
       - name: Initialize Vinext for Cloudflare
-        run: npx vinext init --platform=cloudflare --skip-check
+        # npm ya no tiene la etiqueta "beta" de ese paquete: se anota en package.json
+        # para que init use la version instalada arriba y no la vuelva a pedir.
+        run: |
+          npm pkg set "devDependencies.@cloudflare/vite-plugin=beta"
+          npx vinext init --platform=cloudflare --skip-check
 
       - name: Fijar compatibilityDate
         run: |
