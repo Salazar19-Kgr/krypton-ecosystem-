@@ -345,7 +345,7 @@ export default function SideDrawer({ open, onClose }: { open: boolean; onClose: 
           {me.admin && (
             <Link href="/admin" onClick={close} className={ROW}>
               <Icon d={ICON.shield} />
-              <span className="flex-1">Administración</span>
+              <span className="flex-1">KRYPTON Developer</span>
             </Link>
           )}
           <button type="button" onClick={signOut} className={ROW}>

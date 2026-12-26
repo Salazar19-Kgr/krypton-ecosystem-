@@ -16,7 +16,7 @@ export async function GET(request: Request) {
   const q = url.searchParams;
   try {
     // 1) Validar la app y la dirección de retorno. Si algo falla aquí NO se redirige a ningún lado.
-    const client = findClient(q.get("client_id"));
+    const client = await findClient(q.get("client_id"));
     const ru = q.get("redirect_uri") ?? "";
     if (!client || !client.redirects.includes(ru)) {
       return page("Esta app no está autorizada para iniciar sesión con KRYPTON.");

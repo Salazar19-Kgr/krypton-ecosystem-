@@ -25,9 +25,14 @@ export default function SettingsPage() {
   const [avatar, setAvatar] = useState("");
   const [confirming, setConfirming] = useState(false);
   const [notice, setNotice] = useState("");
+  const [owner, setOwner] = useState(false);
 
   useEffect(() => {
     setMode(readMotion());
+    // Solo decide si se muestra el acceso; la seguridad real está en el servidor y en la base.
+    createClient()
+      .rpc("is_admin")
+      .then(({ data }) => setOwner(data === true));
     createClient()
       .auth.getUser()
       .then(({ data }) => {
@@ -124,6 +129,13 @@ export default function SettingsPage() {
               ))}
             </div>
           </div>
+
+          {owner && (
+            <Link href="/admin" className="k-glass-card block rounded-3xl p-6">
+              <p className="krypton-eyebrow">KRYPTON DEVELOPER</p>
+              <p className="mt-3 text-sm leading-6 text-white/75">Cuentas, planes, pagos, biblioteca, conexiones y accesos de tus productos.</p>
+            </Link>
+          )}
 
           <LookCard />
 

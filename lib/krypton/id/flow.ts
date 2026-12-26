@@ -65,7 +65,7 @@ export async function readAuthReq(token: string | null): Promise<(AuthReq & { cl
   if (!token || token.length > 4000) return null;
   const p = (await verifyJwt(token)) as AuthReq | null;
   if (!p || p.typ !== "authreq") return null;
-  const client = findClient(p.cid);
+  const client = await findClient(p.cid);
   if (!client || !client.redirects.includes(p.ru)) return null;
   return { ...p, client };
 }

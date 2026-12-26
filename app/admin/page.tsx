@@ -90,13 +90,14 @@ export default function AdminPage() {
   return (
     <KryptonShell>
       <section className="mx-auto max-w-3xl px-1 pb-12 pt-4">
-        <p className="krypton-eyebrow">ADMINISTRACIÓN</p>
+        <p className="krypton-eyebrow">KRYPTON DEVELOPER</p>
         <h1 className="mt-1 text-2xl font-light">Pagos y suscripciones</h1>
-        <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
           {[
             { href: "/admin/base", t: "Biblioteca", d: "Modelos y conocimiento" },
             { href: "/admin/pruebas", t: "Banco de pruebas", d: "Probar el cerebro de Krypton" },
             { href: "/admin/apis", t: "Conexiones", d: "APIs y servicios de Krypton" },
+            { href: "/admin/developer", t: "Apps y accesos", d: "Inicio de sesión de tus productos" },
           ].map((l) => (
             <a key={l.href} href={l.href} className="k-glass-card group flex items-center justify-between rounded-2xl px-4 py-3.5">
               <span>

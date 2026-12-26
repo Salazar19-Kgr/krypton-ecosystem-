@@ -24,7 +24,7 @@ export async function POST(request: Request) {
         return fail("invalid_client", "Autenticación de la app no válida", 401);
       }
     }
-    const client = findClient(clientId);
+    const client = await findClient(clientId);
     if (!client || !(await checkSecret(client, secret))) return fail("invalid_client", "App o secreto no válido", 401);
     if (form.get("grant_type") !== "authorization_code") return fail("unsupported_grant_type", "Solo authorization_code");
 
