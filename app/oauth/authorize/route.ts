@@ -49,6 +49,7 @@ export async function GET(request: Request) {
     } = await supabase.auth.getUser();
 
     if (user && client.trusted) {
+      await supabase.rpc("id_log_login", { p_client_id: client.id });
       return NextResponse.redirect(await successRedirect({ ...req, typ: "authreq", exp: 0 }, user));
     }
     const token = await makeAuthReq(req);

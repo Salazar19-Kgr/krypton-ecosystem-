@@ -98,6 +98,7 @@ export default function AdminPage() {
             { href: "/admin/pruebas", t: "Banco de pruebas", d: "Probar el cerebro de Krypton" },
             { href: "/admin/apis", t: "Conexiones", d: "APIs y servicios de Krypton" },
             { href: "/admin/developer", t: "Apps y accesos", d: "Inicio de sesión de tus productos" },
+            { href: "/admin/personas", t: "Usuarios y actividad", d: "Quién se une y qué usa" },
           ].map((l) => (
             <a key={l.href} href={l.href} className="k-glass-card group flex items-center justify-between rounded-2xl px-4 py-3.5">
               <span>

@@ -16,7 +16,9 @@ export async function POST(request: Request) {
     if (!user) return jsonNoStore({ ok: false, error: "Inicia sesión en KRYPTON." }, 401);
 
     if (!body.approve) return jsonNoStore({ ok: true, redirect: errorRedirect(req.ru, req.st, "access_denied") });
-    return jsonNoStore({ ok: true, redirect: await successRedirect(req, user) });
+    const redirect = await successRedirect(req, user);
+    await supabase.rpc("id_log_login", { p_client_id: req.client.id });
+    return jsonNoStore({ ok: true, redirect });
   } catch {
     return jsonNoStore({ ok: false, error: "No se pudo completar la solicitud." }, 500);
   }
