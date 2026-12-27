@@ -1,20 +1,50 @@
-/* Liquid glass propio de KRYPTON Developer */
-.kdev {
+/* KRYPTON Developer: carbón + vidrio líquido con efecto de agua. Clases propias (kd-) para no heredar otros estilos. */
+html:has(.kdev), html:has(.kdev) body { background: #1b1a18 !important; }
+.kdev { position: relative; isolation: isolate; min-height: 100vh; padding: 18px 16px 108px; color: #f4f2ec; background: #1b1a18; }
+.kdev * { text-shadow: none; }
+.kd-wrap { max-width: 760px; margin: 0 auto; }
+
+/* Gotas de luz detrás del vidrio para que se note la transparencia */
+.kd-water { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+.kd-water i { position: absolute; border-radius: 46% 54% 58% 42% / 52% 44% 56% 48%; filter: blur(14px); animation: kd-flow 16s ease-in-out infinite alternate; }
+.kd-water i:nth-child(1) { width: 300px; height: 260px; top: 40px; left: -90px; background: radial-gradient(circle at 35% 30%, rgba(255,255,255,.30), rgba(150,215,230,.12) 55%, transparent 72%); }
+.kd-water i:nth-child(2) { width: 260px; height: 300px; top: 340px; right: -100px; background: radial-gradient(circle at 40% 35%, rgba(255,255,255,.24), rgba(217,119,87,.16) 55%, transparent 74%); animation-delay: -5s; }
+.kd-water i:nth-child(3) { width: 320px; height: 240px; bottom: -40px; left: -40px; background: radial-gradient(circle at 55% 40%, rgba(255,255,255,.22), rgba(120,200,190,.12) 55%, transparent 74%); animation-delay: -9s; }
+@keyframes kd-flow { to { transform: translate3d(34px, -30px, 0) rotate(24deg) scale(1.12); border-radius: 58% 42% 44% 56% / 46% 58% 42% 54%; } }
+
+.kd-glass {
+  position: relative; overflow: hidden; border-radius: 26px;
+  background: linear-gradient(150deg, rgba(255,255,255,.13), rgba(255,255,255,.035) 45%, rgba(255,255,255,.08));
+  border: 1px solid rgba(255,255,255,.22);
+  box-shadow: inset 0 1.5px 0 rgba(255,255,255,.45), inset 0 -14px 28px rgba(255,255,255,.05), 0 16px 34px rgba(0,0,0,.38);
+  -webkit-backdrop-filter: blur(9px) saturate(170%) brightness(1.08);
+  backdrop-filter: blur(9px) saturate(170%) brightness(1.08);
+}
+/* Ondas de agua sobre la superficie */
+.kd-glass::after {
+  content: ""; position: absolute; inset: -60% -30%; pointer-events: none;
   background:
-    radial-gradient(60% 40% at 10% 8%, rgba(56, 189, 248, .35), transparent 70%),
-    radial-gradient(55% 40% at 95% 30%, rgba(168, 85, 247, .32), transparent 70%),
-    radial-gradient(70% 45% at 30% 100%, rgba(249, 115, 22, .24), transparent 70%),
-    #070b14;
+    radial-gradient(38% 9% at 30% 36%, rgba(255,255,255,.13), transparent 70%),
+    radial-gradient(30% 6% at 68% 58%, rgba(255,255,255,.10), transparent 70%),
+    radial-gradient(44% 7% at 48% 72%, rgba(255,255,255,.07), transparent 70%);
+  animation: kd-ripple 9s ease-in-out infinite alternate;
 }
-.kdev .k-glass-card,
-.kdev .k-glass-button {
-  background: linear-gradient(135deg, rgba(255, 255, 255, .14), rgba(255, 255, 255, .04));
-  border: 1px solid rgba(255, 255, 255, .2);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .28), 0 12px 32px rgba(0, 0, 0, .35);
-  -webkit-backdrop-filter: blur(22px) saturate(170%);
-  backdrop-filter: blur(22px) saturate(170%);
-}
-.kdev input:not([type="checkbox"]) {
-  background: rgba(255, 255, 255, .06);
-  color: #fff;
-}
+@keyframes kd-ripple { to { transform: translate3d(9%, -5%, 0) rotate(-6deg); } }
+
+.kd-btn { border-radius: 999px; padding: 9px 16px; font-size: 13px; color: #fff; background: rgba(255,255,255,.10); border: 1px solid rgba(255,255,255,.28); box-shadow: inset 0 1px 0 rgba(255,255,255,.4); }
+.kd-btn:active { transform: scale(.96); }
+.kd-main { background: #f4f2ec; color: #1b1a18; font-weight: 600; }
+.kd-field { width: 100%; border-radius: 18px; padding: 13px 16px; font-size: 14px; color: #fff; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.22); }
+.kd-dim { color: rgba(244,242,236,.66); }
+.kd-eyebrow { font-size: 10px; letter-spacing: .22em; color: rgba(244,242,236,.6); }
+.kd-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: #8a857c; }
+.kd-ok { background: #3ddc97; box-shadow: 0 0 10px #3ddc97; }
+.kd-bad { background: #ff7a5c; box-shadow: 0 0 10px #ff7a5c; }
+.kd-bar { border-radius: 6px 6px 3px 3px; background: linear-gradient(180deg, #ffffff, #8fd3df); min-height: 3px; }
+.kd-code { display: block; overflow-x: auto; white-space: pre; border-radius: 16px; padding: 12px; font: 11.5px/1.6 ui-monospace, monospace; background: rgba(0,0,0,.35); }
+.kd-tabs { position: fixed; left: 10px; right: 10px; bottom: max(10px, env(safe-area-inset-bottom)); z-index: 20; max-width: 740px; margin: 0 auto; display: grid; grid-template-columns: repeat(5, 1fr); padding: 6px; }
+.kd-tabs button { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 2px; border-radius: 18px; font-size: 10.5px; color: rgba(244,242,236,.7); background: none; border: 0; }
+.kd-tabs button[aria-current="page"] { color: #fff; background: rgba(255,255,255,.17); box-shadow: inset 0 1px 0 rgba(255,255,255,.4); }
+@media (prefers-reduced-motion: reduce) { .kd-water i, .kd-glass::after { animation: none; } }
+
+.kd-glass > * { position: relative; z-index: 1; }
