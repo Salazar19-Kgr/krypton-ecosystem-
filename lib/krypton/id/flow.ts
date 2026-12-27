@@ -41,11 +41,7 @@ export function identityOf(user: User): Identity {
   return {
     sub: user.id,
     email: user.email ?? undefined,
-    // Solo cuenta como verificado el correo que viene de Google, GitHub o Facebook
-    ev:
-      Boolean(user.email_confirmed_at) &&
-      !((user.app_metadata?.providers ?? []) as string[]).includes("email") &&
-      ((user.app_metadata?.providers ?? []) as string[]).some((p) => ["google", "github", "facebook"].includes(p)),
+    ev: Boolean(user.email_confirmed_at),
     name: str(m.full_name) ?? str(m.name) ?? (full || undefined),
     picture: str(m.avatar_url) ?? str(m.picture),
   };
