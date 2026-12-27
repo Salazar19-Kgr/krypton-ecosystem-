@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import KryptonShell from "@/components/layout/KryptonShell";
 
 type Person = {
   id: string; email: string | null; name: string | null; created_at: string; last_sign_in_at: string | null;
@@ -32,7 +31,7 @@ export default function PeoplePage() {
   const list = (data?.people ?? []).filter((p) => `${p.email} ${p.name}`.toLowerCase().includes(q.toLowerCase()));
 
   return (
-    <KryptonShell>
+    <>
       <section className="mx-auto max-w-3xl px-1 pb-12 pt-4">
         <p className="krypton-eyebrow">KRYPTON DEVELOPER</p>
         <h1 className="mt-1 text-2xl font-light">Usuarios y actividad</h1>
@@ -65,6 +64,6 @@ export default function PeoplePage() {
           </>
         )}
       </section>
-    </KryptonShell>
+    </>
   );
 }

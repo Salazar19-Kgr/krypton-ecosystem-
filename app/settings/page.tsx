@@ -131,9 +131,9 @@ export default function SettingsPage() {
           </div>
 
           {owner && (
-            <Link href="/admin" className="k-glass-card block rounded-3xl p-6">
+            <Link href="/developer" className="k-glass-card block rounded-3xl p-6">
               <p className="krypton-eyebrow">KRYPTON DEVELOPER</p>
-              <p className="mt-3 text-sm leading-6 text-white/75">Cuentas, planes, pagos, biblioteca, conexiones y accesos de tus productos.</p>
+              <p className="mt-3 text-sm leading-6 text-white/75">Accesos, inicio de sesión y usuarios de tus productos.</p>
             </Link>
           )}
 

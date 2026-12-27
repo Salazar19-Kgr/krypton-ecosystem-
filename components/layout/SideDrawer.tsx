@@ -345,6 +345,12 @@ export default function SideDrawer({ open, onClose }: { open: boolean; onClose: 
           {me.admin && (
             <Link href="/admin" onClick={close} className={ROW}>
               <Icon d={ICON.shield} />
+              <span className="flex-1">Administración</span>
+            </Link>
+          )}
+          {me.admin && (
+            <Link href="/developer" onClick={close} className={ROW}>
+              <Icon d={ICON.layers} />
               <span className="flex-1">KRYPTON Developer</span>
             </Link>
           )}

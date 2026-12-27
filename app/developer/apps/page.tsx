@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import KryptonShell from "@/components/layout/KryptonShell";
 
 type App = { client_id: string; name: string; redirects: string[]; confidential: boolean; active: boolean };
 const FIELD = "w-full rounded-2xl border border-white/20 bg-black/30 px-4 py-3 text-sm";
@@ -52,7 +51,7 @@ export default function DeveloperAppsPage() {
   }
 
   return (
-    <KryptonShell>
+    <>
       <section className="mx-auto max-w-3xl px-1 pb-12 pt-4">
         <p className="krypton-eyebrow">KRYPTON DEVELOPER</p>
         <h1 className="mt-1 text-2xl font-light">Apps y accesos</h1>
@@ -100,6 +99,6 @@ export default function DeveloperAppsPage() {
           ))}
         </ul>
       </section>
-    </KryptonShell>
+    </>
   );
 }
