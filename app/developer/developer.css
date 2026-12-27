@@ -14,11 +14,11 @@ html:has(.kdev), html:has(.kdev) body { background: #1b1a18 !important; }
 
 .kd-glass {
   position: relative; overflow: hidden; border-radius: 26px;
-  background: linear-gradient(150deg, rgba(255,255,255,.13), rgba(255,255,255,.035) 45%, rgba(255,255,255,.08));
-  border: 1px solid rgba(255,255,255,.22);
-  box-shadow: inset 0 1.5px 0 rgba(255,255,255,.45), inset 0 -14px 28px rgba(255,255,255,.05), 0 16px 34px rgba(0,0,0,.38);
-  -webkit-backdrop-filter: blur(9px) saturate(170%) brightness(1.08);
-  backdrop-filter: blur(9px) saturate(170%) brightness(1.08);
+  background: linear-gradient(150deg, rgba(255,255,255,.17), rgba(255,255,255,.04) 45%, rgba(255,255,255,.11));
+  border: 1px solid rgba(255,255,255,.30);
+  box-shadow: inset 0 1.5px 0 rgba(255,255,255,.62), inset 0 -1px 0 rgba(255,255,255,.22), inset 0 -14px 28px rgba(255,255,255,.08), inset 12px 0 24px rgba(255,255,255,.035), 0 16px 34px rgba(0,0,0,.38);
+  -webkit-backdrop-filter: blur(9px) saturate(180%) brightness(1.14);
+  backdrop-filter: blur(9px) saturate(180%) brightness(1.14);
 }
 /* Ondas de agua sobre la superficie */
 .kd-glass::after {
@@ -44,7 +44,36 @@ html:has(.kdev), html:has(.kdev) body { background: #1b1a18 !important; }
 .kd-code { display: block; overflow-x: auto; white-space: pre; border-radius: 16px; padding: 12px; font: 11.5px/1.6 ui-monospace, monospace; background: rgba(0,0,0,.35); }
 .kd-tabs { position: fixed; left: 10px; right: 10px; bottom: max(10px, env(safe-area-inset-bottom)); z-index: 20; max-width: 740px; margin: 0 auto; display: grid; grid-template-columns: repeat(5, 1fr); padding: 6px; }
 .kd-tabs button { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 2px; border-radius: 18px; font-size: 10.5px; color: rgba(244,242,236,.7); background: none; border: 0; }
-.kd-tabs button[aria-current="page"] { color: #fff; background: rgba(255,255,255,.17); box-shadow: inset 0 1px 0 rgba(255,255,255,.4); }
-@media (prefers-reduced-motion: reduce) { .kd-water i, .kd-glass::after { animation: none; } }
+.kd-tabs button[aria-current="page"] { color: #fff; }
+.kd-tabs button svg { transition: transform .5s cubic-bezier(.34,1.56,.64,1); }
+.kd-tabs button[aria-current="page"] svg { transform: translateY(-2px) scale(1.14); }
+.kd-tabs button:active svg { transform: scale(.86); }
+
+/* Gota de agua que se desliza y se estira entre pestañas */
+.kd-tabs > .kd-pill { position: absolute; z-index: 0; top: 6px; bottom: 6px; left: 6px; width: calc((100% - 12px) / 5); transition: transform .6s cubic-bezier(.32,1.28,.42,1); pointer-events: none; }
+.kd-pill i {
+  display: block; width: 100%; height: 100%; border-radius: 22px;
+  background: radial-gradient(70% 45% at 35% 18%, rgba(255,255,255,.42), transparent 70%), linear-gradient(170deg, rgba(255,255,255,.22), rgba(150,215,230,.12) 60%, rgba(255,255,255,.18));
+  box-shadow: inset 0 1.5px 0 rgba(255,255,255,.65), inset 0 -6px 12px rgba(255,255,255,.12), 0 4px 14px rgba(0,0,0,.25);
+  animation: kd-drop .7s ease-out;
+}
+@keyframes kd-drop {
+  0% { transform: scale(1,1); }
+  30% { transform: scale(1.34,.82); border-radius: 46% / 50%; }
+  55% { transform: scale(.92,1.08); }
+  75% { transform: scale(1.05,.97); }
+  100% { transform: scale(1,1); }
+}
+
+/* El contenido entra como una ola, bloque por bloque */
+.kd-page > * { animation: kd-wave .55s cubic-bezier(.22,1,.36,1) backwards; }
+.kd-page > * > * { animation: kd-wave .6s cubic-bezier(.22,1,.36,1) backwards; }
+.kd-page > * > :nth-child(2) { animation-delay: .05s; }
+.kd-page > * > :nth-child(3) { animation-delay: .1s; }
+.kd-page > * > :nth-child(4) { animation-delay: .15s; }
+.kd-page > * > :nth-child(n+5) { animation-delay: .2s; }
+@keyframes kd-wave { from { opacity: 0; transform: translateY(16px) scale(.975); } }
+@media (prefers-reduced-motion: reduce) { .kd-water i, .kd-glass::after, .kd-pill i, .kd-page > *, .kd-page > * > * { animation: none; }
+  .kd-tabs > .kd-pill, .kd-tabs button svg { transition: none; } }
 
 .kd-glass > * { position: relative; z-index: 1; }

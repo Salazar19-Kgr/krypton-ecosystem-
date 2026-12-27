@@ -164,6 +164,7 @@ export default function DeveloperPage() {
           </div>
         </header>
 
+        <div key={tab} className="kd-page">
         {msg && <p className="kd-glass mt-4 p-4 text-sm">{msg}</p>}
         {!panel && !msg && <p className="kd-dim mt-6 text-sm">Cargando datos…</p>}
 
@@ -346,9 +347,13 @@ export default function DeveloperPage() {
             </div>
           </div>
         )}
+        </div>
       </div>
 
       <nav className="kd-glass kd-tabs">
+        <span className="kd-pill" style={{ transform: `translateX(${TABS.findIndex((t) => t.id === tab) * 100}%)` }} aria-hidden>
+          <i key={tab} />
+        </span>
         {TABS.map((t) => (
           <button key={t.id} type="button" aria-current={tab === t.id ? "page" : undefined} onClick={() => { setTab(t.id); window.scrollTo(0, 0); }}>
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
