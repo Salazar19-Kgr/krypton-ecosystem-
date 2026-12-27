@@ -1,6 +1,7 @@
 import LookBoot from "@/components/settings/LookBoot";
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
+import "./sistema.css";
 import AquaticBackground from "@/components/layout/AquaticBackground";
 import PerformanceGuard from "@/components/layout/PerformanceGuard";
 import PwaClient from "@/components/app/PwaClient";
@@ -44,7 +45,7 @@ export default function RootLayout({
         <script
           dangerouslySetInnerHTML={{
             __html:
-              '(function(){try{if(localStorage.getItem("krypton-look")==="core")document.documentElement.setAttribute("data-look","core")}catch(e){}})();',
+              '(function(){try{var u=localStorage.getItem("krypton-look-uid");if(u&&document.cookie.indexOf("sb-")>-1&&localStorage.getItem("krypton-look2:"+u)==="glass")document.documentElement.setAttribute("data-look","glass")}catch(e){}})();',
           }}
         />
       </head>

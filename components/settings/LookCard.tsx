@@ -37,7 +37,7 @@ async function applyLook(l: Look) {
 
 const LOOKS: { id: Look; name: string; hint: string; bg: string; dot: string }[] = [
   { id: "core", name: "Core", hint: "Cálida y sobria", bg: "#1b1a18", dot: "#d97757" },
-  { id: "glass", name: "Sistema", hint: "Vidrio líquido suave", bg: "linear-gradient(145deg,rgba(255,255,255,.14),rgba(255,255,255,.03)), #0d0d0e", dot: "#cfd6dc" },
+  { id: "glass", name: "Sistema", hint: "Carbón y vidrio líquido", bg: "radial-gradient(70% 80% at 12% 10%,rgba(255,255,255,.30),transparent 70%), radial-gradient(60% 70% at 95% 90%,rgba(217,119,87,.28),transparent 70%), #1b1a18", dot: "#8fd3df" },
 ];
 
 /** Tarjetas de Configuración: volumen de color de los fondos y descarga de la app. */

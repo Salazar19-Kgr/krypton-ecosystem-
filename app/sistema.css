@@ -1,0 +1,112 @@
+/* =========================================================
+   Apariencia SISTEMA: carbón + vidrio líquido (igual que KRYPTON Developer).
+   TODO va bajo html:root[data-look="glass"], así Core no cambia.
+   Sin desenfoque en vivo ni animaciones por tarjeta: es ligero y no atrapa ventanas fijas.
+   Marusa, Code, Health y Sentinel conservan su fondo propio.
+   ========================================================= */
+
+/* Gotas de luz del fondo (solo existen en Sistema) */
+.ks-water { display: none; }
+html:root[data-look="glass"] {
+  --k-text: #f4f2ec;
+  --k-muted: rgba(244, 242, 236, 0.66);
+  --k-cyan: #8fd3df;
+  --ks-fill: linear-gradient(150deg, rgba(255,255,255,.17), rgba(255,255,255,.04) 45%, rgba(255,255,255,.11));
+  --ks-ripple:
+    radial-gradient(46% 14% at 28% 22%, rgba(255,255,255,.11), transparent 70%),
+    radial-gradient(40% 10% at 72% 62%, rgba(255,255,255,.07), transparent 70%);
+  --ks-edge: inset 0 1.5px 0 rgba(255,255,255,.55), inset 0 -1px 0 rgba(255,255,255,.18), inset 0 -14px 28px rgba(255,255,255,.06), 0 14px 30px rgba(0,0,0,.34);
+  background: #1b1a18 !important;
+  color-scheme: dark;
+}
+html:root[data-look="glass"] body { background: transparent !important; color: #f4f2ec; }
+html:root[data-look="glass"] body::before,
+html:root[data-look="glass"] body .sky-nebula,
+html:root[data-look="glass"] body .pf-bg { display: none !important; }
+html:root[data-look="glass"] body .ks-back { background: #1b1a18 !important; }
+html:root[data-look="glass"] body .ks-water { display: block; position: absolute; inset: 0; overflow: hidden; }
+.ks-water i { position: absolute; border-radius: 46% 54% 58% 42% / 52% 44% 56% 48%; filter: blur(14px); animation: ks-flow 16s ease-in-out infinite alternate; will-change: transform; }
+.ks-water i:nth-child(1) { width: 300px; height: 260px; top: 40px; left: -90px; background: radial-gradient(circle at 35% 30%, rgba(255,255,255,.30), rgba(150,215,230,.12) 55%, transparent 72%); }
+.ks-water i:nth-child(2) { width: 260px; height: 300px; top: 340px; right: -100px; background: radial-gradient(circle at 40% 35%, rgba(255,255,255,.24), rgba(217,119,87,.16) 55%, transparent 74%); animation-delay: -5s; }
+.ks-water i:nth-child(3) { width: 320px; height: 240px; bottom: -40px; left: -40px; background: radial-gradient(circle at 55% 40%, rgba(255,255,255,.22), rgba(120,200,190,.12) 55%, transparent 74%); animation-delay: -9s; }
+@keyframes ks-flow { to { transform: translate3d(34px, -30px, 0) rotate(24deg) scale(1.12); } }
+html:root[data-look="glass"].k-lite .ks-water i { animation: none; }
+@media (prefers-reduced-motion: reduce) { .ks-water i { animation: none; } }
+
+/* Portada, login, bienvenida: sin fondo propio, se ve el carbón */
+html:root[data-look="glass"] body :is(.krypton-ocean, .krypton-liquid) { background: transparent !important; }
+html:root[data-look="glass"] body :is(.krypton-ocean, .krypton-liquid)::before,
+html:root[data-look="glass"] body :is(.krypton-ocean, .krypton-liquid)::after { display: none !important; }
+html:root[data-look="glass"] body * { text-shadow: none !important; }
+
+/* Vidrio: tarjetas, paneles, caja de escribir */
+html:root[data-look="glass"] body :is(.k-glass, .k-glass-panel, .k-glass-card, .krypton-brand-capsule, .krypton-composer) {
+  background: var(--ks-ripple), var(--ks-fill) !important;
+  border: 1px solid rgba(255,255,255,.28) !important;
+  box-shadow: var(--ks-edge) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+html:root[data-look="glass"] body [class*="k-glass"]::before,
+html:root[data-look="glass"] body [class*="k-glass"]::after,
+html:root[data-look="glass"] body .krypton-brand-capsule::before,
+html:root[data-look="glass"] body .krypton-brand-capsule::after { display: none !important; }
+html:root[data-look="glass"] body .krypton-composer:focus-within { border-color: rgba(255,255,255,.55) !important; }
+
+/* Botones de vidrio en forma de píldora */
+html:root[data-look="glass"] body .k-glass-button {
+  color: #fff;
+  background: rgba(255,255,255,.11) !important;
+  border: 1px solid rgba(255,255,255,.30) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.45) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  transition: transform .25s cubic-bezier(.34,1.56,.64,1), filter .2s;
+}
+html:root[data-look="glass"] body .k-glass-button:hover { filter: brightness(1.14); }
+html:root[data-look="glass"] body .k-glass-button:active { transform: scale(.95); }
+
+/* Campos de texto */
+html:root[data-look="glass"] body :is(input:not([type="range"]):not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="color"]), select, textarea):not(.krypton-composer textarea):not(.marusa-shell *) {
+  color: #fff !important;
+  background-color: rgba(255,255,255,.07) !important;
+  border: 1px solid rgba(255,255,255,.22) !important;
+}
+html:root[data-look="glass"] body select option { background: #262522; color: #f4f2ec; }
+
+/* Textos */
+html:root[data-look="glass"] body .krypton-eyebrow:not(.marusa-shell *) { color: rgba(244,242,236,.62) !important; font-weight: 500; }
+
+/* Chat */
+html:root[data-look="glass"] body .krypton-msg-user:not(.marusa-shell *) {
+  background: var(--ks-fill) !important;
+  border: 1px solid rgba(255,255,255,.26) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.45) !important;
+}
+html:root[data-look="glass"] body .krypton-md a { color: #a9e0ea; text-decoration: underline; text-underline-offset: 3px; }
+html:root[data-look="glass"] body .krypton-md pre { background: rgba(0,0,0,.35); }
+html:root[data-look="glass"] body .krypton-md blockquote { border-left-color: rgba(255,255,255,.35); }
+
+/* Menús, cajón lateral y ventanas: casi opacos para que se lean encima del contenido */
+html:root[data-look="glass"] body :is(.krypton-navigation-menu.k-glass-panel.k-glass-panel, .krypton-attach-menu.k-glass-panel.krypton-attach-menu),
+html:root[data-look="glass"] body .fixed .k-glass-panel:not(.krypton-composer),
+html:root[data-look="glass"] body .fixed :is([class*="bg-[#1b1a18]"], .bg-neutral-900, .kp-card) {
+  background: var(--ks-ripple), linear-gradient(150deg, rgba(70,69,66,.97), rgba(38,37,35,.98) 45%, rgba(50,49,46,.97)) !important;
+  border: 1px solid rgba(255,255,255,.28) !important;
+  box-shadow: var(--ks-edge) !important;
+}
+html:root[data-look="glass"] body [class*="bg-[#0b0b0d]"] {
+  background: var(--ks-ripple), linear-gradient(160deg, #34332f, #1b1a18 40%, #252422) !important;
+  border-right: 1px solid rgba(255,255,255,.24);
+  box-shadow: inset -1.5px 0 0 rgba(255,255,255,.16);
+}
+
+/* Avisos y guía de módulos: sin violeta */
+html:root[data-look="glass"] body .kx-modal::before { background: conic-gradient(from var(--kx-a), transparent 0 58%, rgba(255,255,255,.9) 78%, rgba(143,211,223,.85) 90%, transparent 100%); }
+html:root[data-look="glass"] body .kguide { background: var(--ks-ripple), var(--ks-fill) !important; border-color: rgba(255,255,255,.28) !important; box-shadow: var(--ks-edge) !important; }
+
+/* Chat y Tools: sin el fondo negro, se ve el carbón con las gotas */
+html:root[data-look="glass"] body .sky { background: transparent !important; }
+
+/* Etiquetas de Plataforma sin morado */
+html:root[data-look="glass"] body :is(.kb-know, .kb-soon) { color: #bfeaf2; background: rgba(143,211,223,.16); border-color: rgba(143,211,223,.45); }
