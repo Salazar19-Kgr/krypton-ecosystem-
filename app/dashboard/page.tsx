@@ -99,7 +99,7 @@ export default function DashboardPage() {
         <div className="mt-6 flex items-center justify-center gap-3 text-sm text-white/50">
           <svg
             viewBox="0 0 32 32"
-            className="h-7 w-7 text-white/80"
+            className="h-7 w-7 shrink-0 text-white/80"
             fill="none"
             stroke="currentColor"
             strokeWidth="1.2"
@@ -113,7 +113,11 @@ export default function DashboardPage() {
             <circle cx="23" cy="20" r="1.4" fill="currentColor" />
             <circle cx="16" cy="28.8" r="1.4" fill="currentColor" />
           </svg>
-          <span>© 2026 Krypton Ecosystem</span>
+          <span className="text-center text-[11px] leading-5 tracking-wide">
+            © 2026 ECOSISTEMAS DE KRYPTON Y PLATAFORMAS, INC.
+            <br />
+            KRYPTON ECOSYSTEM · TODOS LOS DERECHOS RESERVADOS
+          </span>
         </div>
       </footer>
     </KryptonShell>
