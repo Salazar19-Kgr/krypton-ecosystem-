@@ -184,7 +184,6 @@ export default function SettingsPage() {
             <p className="mt-4 flex flex-wrap gap-4 text-xs text-white/80"><Link href="/terms" className="underline underline-offset-4">Términos y condiciones</Link><Link href="/privacy" className="underline underline-offset-4">Política de privacidad</Link></p>
           </div>
 
-          <p className="pb-4 text-center text-xs text-white/70">Krypton Ecosystem · versión beta</p>
         </div>
       </section>
     </KryptonShell>

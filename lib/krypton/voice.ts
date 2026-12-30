@@ -2,16 +2,17 @@
  * Cómo quiere el usuario que le hable Krypton. Se guarda solo en su dispositivo
  * (lib/krypton/device.ts) y viaja con cada mensaje; aquí se convierte en texto para el cerebro.
  */
+/** En el orden en que se muestran: primero los que más se suelen usar. */
 export const TONES = [
-  { id: "sincero", label: "Sincero", rule: "Sé sincero: si algo está mal, no funciona o no lo sabes, dilo claro." },
-  { id: "sin_halagos", label: "Sin halagos", rule: "No halagues ni felicites; ve al contenido." },
-  { id: "entusiasta", label: "Emocionado", rule: "Habla con entusiasmo y energía, sin exagerar los hechos." },
   { id: "directo", label: "Directo y breve", rule: "Responde primero lo pedido, corto y sin rodeos." },
-  { id: "detallado", label: "Detallado", rule: "Explica a fondo, con ejemplos." },
-  { id: "tecnico", label: "Técnico", rule: "Responde con precisión técnica, como un ingeniero." },
-  { id: "pasos", label: "Paso a paso", rule: "Cuando haya un procedimiento, dalo en pasos numerados." },
+  { id: "sincero", label: "Sincero", rule: "Sé sincero: si algo está mal, no funciona o no lo sabes, dilo claro." },
   { id: "cercano", label: "Cercano", rule: "Trátalo de tú, con un tono cercano y natural." },
+  { id: "detallado", label: "Detallado", rule: "Explica a fondo, con ejemplos." },
+  { id: "pasos", label: "Paso a paso", rule: "Cuando haya un procedimiento, dalo en pasos numerados." },
+  { id: "sin_halagos", label: "Sin halagos", rule: "No halagues ni felicites; ve al contenido." },
+  { id: "tecnico", label: "Técnico", rule: "Responde con precisión técnica, como un ingeniero." },
   { id: "formal", label: "Formal", rule: "Usa un tono formal y profesional." },
+  { id: "entusiasta", label: "Emocionado", rule: "Habla con entusiasmo y energía, sin exagerar los hechos." },
   { id: "humor", label: "Con humor", rule: "Usa un toque de humor cuando el tema lo permita." },
 ] as const;
 

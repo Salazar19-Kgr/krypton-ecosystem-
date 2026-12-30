@@ -84,11 +84,11 @@ export default function BrainCard() {
           </div>
         )}
 
-        <div className="mt-5 flex flex-wrap gap-2">
+        <div className="k-scroll-x mt-5 flex gap-2">
           {TONES.map((t) => {
             const on = !!me?.tonos.includes(t.id);
             return (
-              <button key={t.id} type="button" disabled={!me} aria-pressed={on} onClick={() => toggle(t.id)} className={"rounded-full border px-4 py-2 text-sm transition " + (on ? "border-white bg-white text-black" : "border-white/25 hover:border-white/60")}>
+              <button key={t.id} type="button" disabled={!me} aria-pressed={on} onClick={() => toggle(t.id)} className={"shrink-0 whitespace-nowrap rounded-full border px-4 py-2 text-sm transition " + (on ? "border-white bg-white text-black" : "border-white/25 hover:border-white/60")}>
                 {t.label}
               </button>
             );
