@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { canUse, type PaidModule } from "../../lib/access";
 import PlanNotice from "../plans/PlanNotice";
 
@@ -16,6 +16,9 @@ export default function PlanGate() {
   const pathname = usePathname() || "";
   const router = useRouter();
   const [blocked, setBlocked] = useState<PaidModule | null>(null);
+  // Aviso tras el rebote del servidor (lib/guard.ts): sale de una vez, sin consultar el plan otra vez.
+  const aviso = useSearchParams()?.get("aviso");
+  const bounced: PaidModule | null = aviso === "marusa" || aviso === "code" ? aviso : null;
 
   useEffect(() => {
     const mod = moduleOf(pathname);
@@ -53,6 +56,7 @@ export default function PlanGate() {
     };
   }, [pathname]);
 
-  if (!blocked) return null;
-  return <PlanNotice mod={blocked} dismissible={false} secondaryLabel="Volver al inicio" onSecondary={() => router.push("/dashboard")} />;
+  const mod = bounced ?? blocked;
+  if (!mod) return null;
+  return <PlanNotice mod={mod} dismissible={!!bounced} secondaryLabel={bounced ? "Cerrar" : "Volver al inicio"} onSecondary={() => router.replace("/dashboard")} />;
 }

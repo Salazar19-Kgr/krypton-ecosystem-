@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { Suspense, useEffect } from "react";
 import { usePathname } from "next/navigation";
 import ProfileGate from "./ProfileGate";
 import CountryGate from "./CountryGate";
@@ -24,7 +24,9 @@ export default function ThemeScope() {
     <>
       <ProfileGate />
       <CountryGate />
-      <PlanGate />
+      <Suspense fallback={null}>
+        <PlanGate />
+      </Suspense>
       <PlanExpiredNotice />
     </>
   );
