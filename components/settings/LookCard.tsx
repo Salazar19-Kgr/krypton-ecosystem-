@@ -60,7 +60,7 @@ export default function LookCard() {
 
   return (
     <>
-      <div className="k-glass-card rounded-3xl p-6">
+      <div className="k-set">
         <p className="krypton-eyebrow">APARIENCIA</p>
         <p className="mt-3 text-sm leading-6 text-white/75">
           Elige cómo quieres ver Krypton. El cambio se guarda en tu cuenta.
@@ -88,7 +88,7 @@ export default function LookCard() {
         </div>
       </div>
 
-      <div className="k-glass-card rounded-3xl p-6">
+      <div className="k-set">
         <p className="krypton-eyebrow">APLICACIÓN</p>
         <h2 className="mt-3 text-lg font-medium">Instala Krypton</h2>
         <p className="mt-2 text-sm leading-6 text-white/75">

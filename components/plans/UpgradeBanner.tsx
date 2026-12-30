@@ -38,8 +38,8 @@ export default function UpgradeBanner() {
       : "";
 
   return (
-    <div className="space-y-3">
-      <Link href="/plans" className="k-glass-card flex items-center justify-between gap-4 rounded-3xl p-5">
+    <div>
+      <Link href="/plans" className="k-set flex items-center justify-between gap-4">
         <div>
           <p className="krypton-eyebrow">TU PLAN · {(NAMES[plan] ?? "Free").toUpperCase()}</p>
           {usage && <p className="mt-2 text-sm text-white/80">{usage}</p>}
@@ -52,7 +52,7 @@ export default function UpgradeBanner() {
         </span>
       </Link>
       {admin && (
-        <Link href="/admin" className="k-glass-card flex items-center justify-between gap-4 rounded-3xl p-5">
+        <Link href="/admin" className="k-set flex items-center justify-between gap-4">
           <div>
             <p className="krypton-eyebrow">ADMINISTRACIÓN</p>
             <p className="mt-2 text-sm text-white/75">Pagos, métodos de pago y suscripciones.</p>

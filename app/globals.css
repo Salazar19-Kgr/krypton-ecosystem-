@@ -1652,3 +1652,7 @@ html:not([data-look="glass"]) .krypton-brand-capsule::after { display: none !imp
 
 /* ===== Dibujos hechos con caracteres de caja: líneas pegadas ===== */
 .k-codewrap pre[data-diagram],.k-codewrap pre[data-diagram] code{line-height:1.12 !important;letter-spacing:0 !important;font-variant-ligatures:none !important;font-family:"DejaVu Sans Mono","Noto Sans Mono","Roboto Mono",ui-monospace,Menlo,Consolas,monospace !important}
+
+/* Configuración: opciones en bloques planos, sin tarjetas. */
+.k-set { display: block; padding: 28px 2px; border-top: 1px solid rgba(255, 255, 255, 0.12); }
+a.k-set.flex { display: flex; }

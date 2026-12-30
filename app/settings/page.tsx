@@ -81,10 +81,9 @@ export default function SettingsPage() {
         <p className="mt-4 text-sm leading-7 text-white/75">
           Controla tu cuenta, las animaciones y tus datos.
         </p>
-        <div className="mt-6"><UpgradeBanner /></div>
-
-        <div className="mt-8 space-y-4">
-          <div className="k-glass-card rounded-3xl p-6">
+        <div className="mt-6">
+          <UpgradeBanner />
+          <div className="k-set">
             <div className="flex items-start justify-between">
               <p className="krypton-eyebrow">CUENTA</p>
               {avatar ? (
@@ -107,7 +106,7 @@ export default function SettingsPage() {
             </button>
           </div>
 
-          <div className="k-glass-card rounded-3xl p-6">
+          <div className="k-set">
             <p className="krypton-eyebrow">ANIMACIONES</p>
             <p className="mt-3 text-sm leading-6 text-white/75">
               Elige cómo quieres ver Krypton. El cambio se guarda en este dispositivo.
@@ -132,7 +131,7 @@ export default function SettingsPage() {
           </div>
 
           {owner && (
-            <Link href="/developer" className="k-glass-card block rounded-3xl p-6">
+            <Link href="/developer" className="k-set">
               <p className="krypton-eyebrow">KRYPTON DEVELOPER</p>
               <p className="mt-3 text-sm leading-6 text-white/75">Accesos, inicio de sesión y usuarios de tus productos.</p>
             </Link>
@@ -144,7 +143,7 @@ export default function SettingsPage() {
 
           <RegionCard />
 
-          <div className="k-glass-card rounded-3xl p-6">
+          <div className="k-set">
             <p className="krypton-eyebrow">CONVERSACIONES</p>
             <p className="mt-3 text-sm leading-6 text-white/75">
               Borra todo tu historial de forma permanente. Esta acción no se puede deshacer.
@@ -159,7 +158,7 @@ export default function SettingsPage() {
             {notice && <p className="mt-3 text-sm text-white/85">{notice}</p>}
           </div>
 
-          <div className="k-glass-card rounded-3xl p-6">
+          <div className="k-set">
             <p className="krypton-eyebrow">AYUDA Y CONTACTO</p>
             <p className="mt-3 text-sm leading-6 text-white/75">
               ¿Algo no funciona o tienes una idea? Escríbenos por WhatsApp.

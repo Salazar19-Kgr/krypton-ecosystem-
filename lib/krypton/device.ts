@@ -4,7 +4,8 @@
 import { createClient } from "@/lib/supabase/client";
 import type { Voice } from "@/lib/krypton/voice";
 
-export type Profile = Voice & { uid: string; correo: string; actualizado: number };
+/** `recordar`: el usuario activó la memoria y aceptó que se guarde en su dispositivo. */
+export type Profile = Voice & { uid: string; correo: string; actualizado: number; recordar?: boolean };
 
 const DB = "krypton-cerebro";
 const STORE = "perfiles";
@@ -58,7 +59,7 @@ export async function readVoice(): Promise<Voice | undefined> {
   try {
     const account = await currentAccount();
     const p = account ? await readProfile(account.uid) : undefined;
-    return p ? { tonos: p.tonos, instrucciones: p.instrucciones, recuerdos: p.recuerdos } : undefined;
+    return p ? { tonos: p.tonos, instrucciones: p.instrucciones, recuerdos: p.recordar ? p.recuerdos : "" } : undefined;
   } catch {
     return undefined;
   }
