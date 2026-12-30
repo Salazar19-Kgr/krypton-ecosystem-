@@ -17,6 +17,7 @@ import ChatSky from "@/components/chat/ChatSky";
 import NetworkSphere from "@/components/chat/NetworkSphere";
 import { SparkIcon, ClockIcon } from "@/components/chat/ChatIcons";
 import { createClient } from "@/lib/supabase/client";
+import { readVoice } from "@/lib/krypton/device";
 import CareerSurvey from "@/components/chat/CareerSurvey";
 import ChoiceAsk, { needsDrawChoice } from "@/components/chat/ChoiceAsk";
 import { maybeStudy } from "@/lib/krypton/study";
@@ -369,6 +370,7 @@ export default function ChatPage() {
           conversationId,
           history,
           images: apiImages.map((item) => ({ mimeType: item.mimeType, data: item.data })),
+          voz: await readVoice(),
         }),
       });
 
@@ -415,7 +417,7 @@ export default function ChatPage() {
       const response = await fetchWithRetry("/api/chat/stream", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message: text, conversationId, history, images, career }),
+        body: JSON.stringify({ message: text, conversationId, history, images, career, voz: await readVoice() }),
       });
       if (response.status === 401) {
         window.location.replace("/login");

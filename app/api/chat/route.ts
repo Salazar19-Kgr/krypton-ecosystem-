@@ -8,6 +8,7 @@ import { runKrypton } from "@/lib/krypton/brain";
 import { analyzeImages, type ImagePart } from "@/lib/krypton/vision";
 import { wantsImage, createImageLimited } from "@/lib/krypton/imagegen";
 import type { ChatMsg } from "@/lib/krypton/llm";
+import { voicePrompt } from "@/lib/krypton/voice";
 
 const MAX_MESSAGE = 12000;
 const MAX_HISTORY = 20;
@@ -19,6 +20,7 @@ type Body = {
   message?: string;
   conversationId?: string | null;
   history?: { role: "user" | "model"; content: string }[];
+  voz?: unknown;
   images?: ImagePart[];
 };
 
@@ -136,7 +138,7 @@ export async function POST(request: Request) {
       ? await visionPlus(message, history, images)
       : (IMAGES_ENABLED && wantsImage(message) && !isTextArt(message))
         ? await createImageLimited(supabase, user.id, message)
-        : await runKrypton(message, history, (await Promise.all([kbRules(supabase), kbContext(supabase, message)])).join("") + coreContext(message, history));
+        : await runKrypton(message, history, (await Promise.all([kbRules(supabase), kbContext(supabase, message)])).join("") + coreContext(message, history) + voicePrompt(body.voz));
 
     // Guardar en el historial (si falla, el usuario igual recibe su respuesta)
     let title: string | null = null;

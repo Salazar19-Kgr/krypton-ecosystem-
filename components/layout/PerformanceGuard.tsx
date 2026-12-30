@@ -1,10 +1,10 @@
 "use client";
 
 import { useEffect } from "react";
-import { applyColor, readColor, readMotion } from "@/lib/ui/motion";
+import { readMotion } from "@/lib/ui/motion";
 
 /**
- * Aplica las preferencias de Configuración (animaciones y brillo).
+ * Aplica las preferencias de Configuración (animaciones).
  * Activadas: siempre en movimiento, también al hacer scroll. Desactivadas: modo ligero.
  * Automático: se reduce solo si el teléfono va lento y pausa mientras haces scroll.
  */
@@ -14,8 +14,6 @@ export default function PerformanceGuard() {
     const mode = readMotion();
     root.classList.toggle("k-motion", mode === "on");
     root.classList.toggle("k-lite", mode === "off");
-
-    applyColor(readColor());
 
     let scrollTimer: ReturnType<typeof setTimeout> | undefined;
     const onScroll = () => {

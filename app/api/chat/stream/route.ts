@@ -12,6 +12,7 @@ import { generate, type ChatMsg, type GeminiContent } from "@/lib/krypton/llm";
 import { generateSmart } from "@/lib/krypton/math";
 import { analyzeImages, type ImagePart } from "@/lib/krypton/vision";
 import { prepareVision } from "@/lib/krypton/visionplus";
+import { voicePrompt } from "@/lib/krypton/voice";
 import type { Source } from "@/lib/krypton/tools";
 
 const MAX_MESSAGE = 12000;
@@ -26,6 +27,7 @@ type Body = {
   history?: { role: "user" | "model"; content: string }[];
   images?: ImagePart[];
   career?: string;
+  voz?: unknown;
 };
 type Row = { role: string; content: string };
 
@@ -176,7 +178,7 @@ export async function POST(request: Request) {
               full = v.direct.trim();
               send({ t: "d", v: full });
             } else {
-              full = await out(v.system + regionPrompt(user.user_metadata as Record<string, unknown>) + extra(), v.contents, async () => (await analyzeImages(message, history, images)).text);
+              full = await out(v.system + regionPrompt(user.user_metadata as Record<string, unknown>) + extra() + voicePrompt(body.voz), v.contents, async () => (await analyzeImages(message, history, images)).text);
             }
           } else if (imageIntent(message) || imageFollowUp(message, history)) {
             send({ t: "s", v: "Creando tu imagen" });
@@ -190,7 +192,7 @@ export async function POST(request: Request) {
             });
             ctxP.catch(() => {});
             const prep = await prepareKrypton(message, ctxP, (st) => send({ t: "s", v: st }), userLang(user.user_metadata as Record<string, unknown>));
-            prep.system += regionPrompt(user.user_metadata as Record<string, unknown>) + extra();
+            prep.system += regionPrompt(user.user_metadata as Record<string, unknown>) + extra() + voicePrompt(body.voz);
             lap.prep = Date.now() - t0;
             sources = prep.sources;
             const msgs: ChatMsg[] = [...history, { role: "user", content: message }];

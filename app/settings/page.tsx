@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import UpgradeBanner from "@/components/plans/UpgradeBanner";
 import Link from "next/link";
 import KryptonShell from "@/components/layout/KryptonShell";
+import BrainCard from "@/components/settings/BrainCard";
 import LookCard from "@/components/settings/LookCard";
 import RegionCard from "@/components/settings/RegionCard";
 import { createClient } from "@/lib/supabase/client";
@@ -136,6 +137,8 @@ export default function SettingsPage() {
               <p className="mt-3 text-sm leading-6 text-white/75">Accesos, inicio de sesión y usuarios de tus productos.</p>
             </Link>
           )}
+
+          <BrainCard />
 
           <LookCard />
 

@@ -1,9 +1,8 @@
 "use client";
 
-import { useEffect, useState, type CSSProperties } from "react";
+import { useEffect, useState } from "react";
 import InstallButton from "@/components/app/InstallButton";
 import { createClient } from "@/lib/supabase/client";
-import { applyColor, readColor } from "@/lib/ui/motion";
 
 type Info = { version: string; apk: string; apkSizeMB: number };
 
@@ -40,14 +39,12 @@ const LOOKS: { id: Look; name: string; hint: string; bg: string; dot: string }[]
   { id: "glass", name: "Sistema", hint: "Carbón y vidrio líquido", bg: "radial-gradient(70% 80% at 12% 10%,rgba(255,255,255,.30),transparent 70%), radial-gradient(60% 70% at 95% 90%,rgba(217,119,87,.28),transparent 70%), #1b1a18", dot: "#8fd3df" },
 ];
 
-/** Tarjetas de Configuración: volumen de color de los fondos y descarga de la app. */
+/** Tarjetas de Configuración: apariencia y descarga de la app. */
 export default function LookCard() {
-  const [color, setColor] = useState(90);
   const [info, setInfo] = useState<Info | null>(null);
   const [look, setLook] = useState<Look>("core");
 
   useEffect(() => {
-    setColor(readColor());
     setLook(readLook());
     fetch(`/version.json?t=${Date.now()}`, { cache: "no-store" })
       .then((res) => res.json())
@@ -60,13 +57,6 @@ export default function LookCard() {
     window.addEventListener("krypton-look", onLook);
     return () => window.removeEventListener("krypton-look", onLook);
   }, []);
-
-  function change(next: number) {
-    setColor(next);
-    applyColor(next);
-  }
-
-  const fill = { "--fill": `${((color - 40) / 80) * 100}%` } as CSSProperties;
 
   return (
     <>
@@ -96,43 +86,6 @@ export default function LookCard() {
             </button>
           ))}
         </div>
-      </div>
-
-      <div className="k-glass-card rounded-3xl p-6">
-        <p className="krypton-eyebrow">COLOR</p>
-        <p className="mt-3 text-sm leading-6 text-white/75">
-          Ajusta qué tan intenso se ve el color de los fondos. Un valor medio se ve sereno y profesional.
-        </p>
-
-        <div className="mt-5">
-          <div className="flex items-center justify-between text-sm">
-            <span>Volumen de color</span>
-            <span className="text-white/80">{color}%</span>
-          </div>
-          <input
-            type="range"
-            min={40}
-            max={120}
-            step={1}
-            value={color}
-            onChange={(e) => change(Number(e.target.value))}
-            className="krypton-range mt-3"
-            style={fill}
-            aria-label="Volumen de color"
-          />
-          <div className="mt-2 flex justify-between text-xs text-white/65">
-            <span>Suave</span>
-            <span>Vivo</span>
-          </div>
-        </div>
-
-        <button
-          type="button"
-          onClick={() => change(90)}
-          className="k-glass-button mt-6 rounded-full px-5 py-2.5 text-sm"
-        >
-          Restablecer
-        </button>
       </div>
 
       <div className="k-glass-card rounded-3xl p-6">
